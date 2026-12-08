@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikTok Live Horse Race</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      background: #1e293b;
+      padding: 12px 16px;
+      border-radius: 12px;
+    }
+    .status {
+      font-size: 14px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #334155;
+    }
+    .status.connected { background: #15803d; color: #fff; }
+    .controls button {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #3b82f6;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      margin-left: 6px;
+    }
+    .controls button.reset { background: #ef4444; }
+    .track {
+      background: #14532d;
+      border: 3px solid #22c55e;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .lane {
+      position: relative;
+      height: 64px;
+      border-bottom: 2px dashed rgba(255,255,255,0.25);
+      display: flex;
+      align-items: center;
+      padding-right: 48px;
+    }
+    .lane:last-child { border-bottom: none; }
+    .lane-label {
+      width: 110px;
+      font-weight: bold;
+      font-size: 14px;
+      z-index: 2;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 4px 8px;
+      border-radius: 6px;
+      margin-right: 8px;
+    }
+    .finish-line {
+      position: absolute;
+      right: 36px;
+      top: 0;
+      bottom: 0;
+      width: 8px;
+      background: repeating-linear-gradient(
+        to bottom,
+        #fff 0px, #fff 8px,
+        #000 8px, #000 16px
+      );
+    }
+    .horse {
+      position: relative;
+      left: 0%;
+      font-size: 34px;
+      transition: left 0.25s ease-out;
+      user-select: none;
+    }
+    .feed {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      max-height: 160px;
+      overflow-y: auto;
+      font-size: 13px;
+    }
+    .feed div { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .winner-banner {
+      display: none;
+      background: #f59e0b;
+      color: #0f172a;
+      font-weight: bold;
+      text-align: center;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h2>🏇 TikTok Live Horse Race</h2>
+      <small>Comment <b>1, 2, 3, 4</b> to move horses • Send <b>Gift</b> for boost!</small>
+    </div>
+    <div style="display:flex;align-items:center;flex-wrap:wrap;">
+      <span id="wsStatus" class="status">Connecting...</span>
+      <div class="controls">
+        <button onclick="testMove(Math.floor(Math.random()*4)+1, 5)">Test Move</button>
+        <button class="reset" onclick="resetRace()">Reset Race</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="winnerBanner" class="winner-banner"></div>
+
+  <div class="track" id="track"></div>
+
+  <div class="feed" id="feed">
+    <div><b>Live Events:</b> Waiting for TikTok comments & gifts...</div>
+  </div>
+
+  <script>
+    const WS_URL = 'wss://tiktok-horse-race-srwp.onrender.com';
+    const horses = [
+      { id: 1, name: 'Horse 1 (Red)', emoji: '🐎', pos: 0 },
+      { id: 2, name: 'Horse 2 (Blue)', emoji: '🏇', pos: 0 },
+      { id: 3, name: 'Horse 3 (Gold)', emoji: '🐴', pos: 0 },
+      { id: 4, name: 'Horse 4 (Dark)', emoji: '🦄', pos: 0 }
+    ];
+
+    let raceFinished = false;
+    const trackEl = document.getElementById('track');
+    const feedEl = document.getElementById('feed');
+    const statusEl = document.getElementById('wsStatus');
+    const winnerEl = document.getElementById('winnerBanner');
+
+    function renderTrack() {
+      trackEl.innerHTML = '';
+      horses.forEach(h => {
+        const lane = document.createElement('div');
+        lane.className = 'lane';
+        lane.innerHTML = `
+          <div class="lane-label">#${h.id} ${h.name.split(' ')[1]}</div>
+          <div class="horse" id="horse-${h.id}" style="left: ${h.pos}%;">${h.emoji}</div>
+          <div class="finish-line"></div>
+        `;
+        trackEl.appendChild(lane);
+      });
+    }
+
+    function logEvent(text) {
+      const item = document.createElement('div');
+      item.textContent = text;
+      feedEl.prepend(item);
+      if (feedEl.children.length > 40) {
+        feedEl.removeChild(feedEl.lastChild);
+      }
+    }
+
+    function moveHorse(id, steps) {
+      if (raceFinished) return;
+      const horse = horses.find(h => h.id === id);
+      if (!horse) return;
+
+      horse.pos = Math.min(92, horse.pos + steps);
+      const el = document.getElementById(`horse-${horse.id}`);
+      if (el) el.style.left = `${horse.pos}%`;
+
+      if (horse.pos >= 92) {
+        raceFinished = true;
+        winnerEl.style.display = 'block';
+        winnerEl.textContent = `🏆 Winner: ${horse.name} wins the race!`;
+        logEvent(`🏆 ${horse.name} finished first!`);
+      }
+    }
+
+    function testMove(id, steps) {
+      moveHorse(id, steps);
+      logEvent(`🧪 Manual test: Moved Horse #${id} by +${steps}%`);
+    }
+
+    function resetRace() {
+      raceFinished = false;
+      winnerEl.style.display = 'none';
+      horses.forEach(h => h.pos = 0);
+      renderTrack();
+      logEvent('🔄 Race reset! Ready for next round.');
+    }
+
+    function connectWS() {
+      const ws = new WebSocket(WS_URL);
+      ws.onopen = () => {
+        statusEl.textContent = 'Connected to Server';
+        statusEl.className = 'status connected';
+        logEvent('✅ Connected to WebSocket Server.');
+      };
+      ws.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          if (data.type === 'chat') {
+            logEvent(`💬 ${data.nickname}: ${data.comment}`);
+            const match = (data.comment || '').match(/\b([1-4])\b/);
+            if (match) {
+              moveHorse(parseInt(match[1], 10), 4);
+            }
+          } else if (data.type === 'gift') {
+            const count = data.repeatCount || 1;
+            const targetId = ((count - 1) % 4) + 1;
+            const boost = Math.min(20, count * 5);
+            logEvent(`🎁 ${data.nickname} sent ${data.giftName} x${count} -> Boost #${targetId} (+${boost}%)`);
+            moveHorse(targetId, boost);
+          } else if (data.type === 'status') {
+            logEvent(`📡 Server Status: ${data.message}`);
+          }
+        } catch (e) {}
+      };
+      ws.onclose = () => {
+        statusEl.textContent = 'Reconnecting...';
+        statusEl.className = 'status';
+        setTimeout(connectWS, 3000);
+      };
+    }
+
+    renderTrack();
+    connectWS();
+  </script>
+</body>
+</html>
