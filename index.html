@@ -39,19 +39,19 @@
     .flag-badge{display:inline-flex;align-items:center;gap:3px;background:rgba(0,0,0,.68);border:1px solid rgba(255,255,255,.38);border-radius:6px;padding:2px 6px;font-size:13px;font-weight:700;white-space:nowrap}
     .score-pill{font-size:11px;background:rgba(255,213,79,.22);color:#ffe082;padding:1px 5px;border-radius:4px}
 
-    /* Compact horse + animated 4 legs */
-    .horse-svg{width:64px;height:44px;overflow:visible;flex-shrink:0;animation:hJump .34s infinite ease-in-out}
-    .leg-f1,.leg-f2,.leg-b1,.leg-b2,.mane-flow,.tail-flow{animation:hStride .34s infinite ease-in-out}
-    .leg-f1{transform-origin:37px 22px}
-    .leg-f2{transform-origin:35px 22px}
-    .leg-b1{transform-origin:19px 22px}
-    .leg-b2{transform-origin:17px 22px}
-    .mane-flow{transform-origin:34px 12px}
+    /* Glowing galloping horse + animated 4 legs */
+    .horse-svg{width:72px;height:44px;overflow:visible;flex-shrink:0;animation:hBob .36s infinite ease-in-out}
+    .leg-f1,.leg-f2,.leg-b1,.leg-b2,.mane-flow,.tail-flow{animation:hGallop .36s infinite ease-in-out}
+    .leg-f1{transform-origin:42px 21px}
+    .leg-f2{transform-origin:40px 21px}
+    .leg-b1{transform-origin:20px 21px}
+    .leg-b2{transform-origin:18px 21px}
+    .mane-flow{transform-origin:38px 11px}
     .tail-flow{transform-origin:15px 17px}
-    .runner.moving .horse-svg,.runner.moving .leg-f1,.runner.moving .leg-f2,.runner.moving .leg-b1,.runner.moving .leg-b2,.runner.moving .mane-flow,.runner.moving .tail-flow{animation-duration:.21s}
+    .runner.moving .horse-svg,.runner.moving .leg-f1,.runner.moving .leg-f2,.runner.moving .leg-b1,.runner.moving .leg-b2,.runner.moving .mane-flow,.runner.moving .tail-flow{animation-duration:.22s}
     .runner.boosting .horse-svg,.runner.boosting .leg-f1,.runner.boosting .leg-f2,.runner.boosting .leg-b1,.runner.boosting .leg-b2,.runner.boosting .mane-flow,.runner.boosting .tail-flow{animation-duration:.15s}
-    @keyframes hJump{0%,100%{transform:translateY(0px) rotate(2deg)}50%{transform:translateY(-6px) rotate(8deg)}}
-    @keyframes hStride{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-16deg)}}
+    @keyframes hBob{0%,100%{transform:translateY(0px) rotate(1deg)}50%{transform:translateY(-3px) rotate(3deg)}}
+    @keyframes hGallop{0%,100%{transform:rotate(12deg)}50%{transform:rotate(-14deg)}}
 
     .finish-line{position:absolute;top:0;bottom:0;right:36px;width:14px;z-index:4;background-image:linear-gradient(45deg,#fff 25%,transparent 25%),linear-gradient(-45deg,#fff 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#111 75%),linear-gradient(-45deg,transparent 75%,#111 75%);background-size:14px 14px;background-color:#111;opacity:.9}
     .photo-finish-banner{display:none;position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.58);align-items:center;justify-content:center;flex-direction:column;text-align:center;backdrop-filter:blur(2px)}
@@ -105,32 +105,35 @@
     ];
 
     const HORSES = [
-      { id: 1,  code: "ID", name: "INDONESIA", flag: "🇮🇩", giftIcon: "🌹", giftName: "Rose",         fill: "#fff5f7", shade: "#f8bbd0", glow: "#ff80ab", score: 0, progress: 0, gifts: [] },
-      { id: 2,  code: "VN", name: "VIETNAM",   flag: "🇻🇳", giftIcon: "🥰", giftName: "Heart",        fill: "#fff9e6", shade: "#ffe082", glow: "#ffd54f", score: 0, progress: 0, gifts: [] },
-      { id: 3,  code: "PH", name: "FILIPINA",  flag: "🇵🇭", giftIcon: "", giftName: "GG",           fill: "#f3e5f5", shade: "#ce93d8", glow: "#ea80fc", score: 0, progress: 0, gifts: [] },
-      { id: 4,  code: "TH", name: "THAILAND",  flag: "🇹🇭", giftIcon: "🎵", giftName: "TikTok",       fill: "#e0f7fa", shade: "#80deea", glow: "#00e5ff", score: 0, progress: 0, gifts: [] },
-      { id: 5,  code: "TW", name: "TAIWAN",    flag: "🇹🇼", giftIcon: "🌴", giftName: "Sunset",       fill: "#fff3e0", shade: "#ffcc80", glow: "#ffab40", score: 0, progress: 0, gifts: [] },
-      { id: 6,  code: "GT", name: "GUATEMALA", flag: "🇬🇹", giftIcon: "🐱", giftName: "Cat",          fill: "#ffffff", shade: "#cfd8dc", glow: "#80d8ff", score: 0, progress: 0, gifts: [] },
-      { id: 7,  code: "MM", name: "MYANMAR",   flag: "🇲🇲", giftIcon: "🍦", giftName: "Ice Cream",    fill: "#fffde7", shade: "#fff59d", glow: "#ffff8d", score: 0, progress: 0, gifts: [] },
-      { id: 8,  code: "AU", name: "AUSTRALIA", flag: "🇦🇺", giftIcon: "🧋", giftName: "Coffee",       fill: "#fbe9e7", shade: "#ffab91", glow: "#ff9e80", score: 0, progress: 0, gifts: [] },
+      { id: 1,  code: "ID", name: "INDONESIA", flag: "🇮🇩", giftIcon: "🌹", giftName: "Rose",         fill: "#fff5f7", shade: "#f48fb1", glow: "#ff80ab", score: 0, progress: 0, gifts: [] },
+      { id: 2,  code: "VN", name: "VIETNAM",   flag: "🇻🇳", giftIcon: "🥰", giftName: "Heart",        fill: "#fff9e6", shade: "#ffd54f", glow: "#ffd54f", score: 0, progress: 0, gifts: [] },
+      { id: 3,  code: "PH", name: "FILIPINA",  flag: "🇵🇭", giftIcon: "🎮", giftName: "GG",           fill: "#f8e8ff", shade: "#ce93d8", glow: "#ea80fc", score: 0, progress: 0, gifts: [] },
+      { id: 4,  code: "TH", name: "THAILAND",  flag: "🇹🇭", giftIcon: "🎵", giftName: "TikTok",       fill: "#e0f7fa", shade: "#4dd0e1", glow: "#00e5ff", score: 0, progress: 0, gifts: [] },
+      { id: 5,  code: "TW", name: "TAIWAN",    flag: "🇹🇼", giftIcon: "🌴", giftName: "Sunset",       fill: "#fff3e0", shade: "#ffb74d", glow: "#ffab40", score: 0, progress: 0, gifts: [] },
+      { id: 6,  code: "GT", name: "GUATEMALA", flag: "🇬🇹", giftIcon: "🐱", giftName: "Cat",          fill: "#f1fff2", shade: "#69f0ae", glow: "#69f0ae", score: 0, progress: 0, gifts: [] },
+      { id: 7,  code: "MM", name: "MYANMAR",   flag: "🇲🇲", giftIcon: "🍦", giftName: "Ice Cream",    fill: "#fffde7", shade: "#fff176", glow: "#ffff8d", score: 0, progress: 0, gifts: [] },
+      { id: 8,  code: "AU", name: "AUSTRALIA", flag: "🇦🇺", giftIcon: "🧋", giftName: "Coffee",       fill: "#e3f2fd", shade: "#64b5f6", glow: "#40c4ff", score: 0, progress: 0, gifts: [] },
       { id: 9,  code: "UK", name: "UK",        flag: "🇬🇧", giftIcon: "🌞", giftName: "Good Evening", fill: "#ffffff", shade: "#ffe082", glow: "#ffd740", score: 0, progress: 0, gifts: [] },
-      { id: 10, code: "HN", name: "HONDURAS",  flag: "🇭🇳", giftIcon: "🌹", giftName: "Rose",         fill: "#e8f5e9", shade: "#a5d6a7", glow: "#69f0ae", score: 0, progress: 0, gifts: [] },
-      { id: 11, code: "MX", name: "MEXICO",    flag: "🇲🇽", giftIcon: "🥰", giftName: "Heart",        fill: "#fff8e1", shade: "#ffd54f", glow: "#ffe57f", score: 0, progress: 0, gifts: [] },
-      { id: 12, code: "US", name: "USA",       flag: "🇺🇸", giftIcon: "🎮", giftName: "GG",           fill: "#ede7f6", shade: "#b39ddb", glow: "#b388ff", score: 0, progress: 0, gifts: [] }
+      { id: 10, code: "HN", name: "HONDURAS",  flag: "🇭🇳", giftIcon: "🌹", giftName: "Rose",         fill: "#e8f5e9", shade: "#81c784", glow: "#69f0ae", score: 0, progress: 0, gifts: [] },
+      { id: 11, code: "MX", name: "MEXICO",    flag: "🇲🇽", giftIcon: "🥰", giftName: "Heart",        fill: "#fff8e1", shade: "#ffcc80", glow: "#ffe57f", score: 0, progress: 0, gifts: [] },
+      { id: 12, code: "US", name: "USA",       flag: "🇺🇸", giftIcon: "🎮", giftName: "GG",           fill: "#ede7f6", shade: "#9575cd", glow: "#b388ff", score: 0, progress: 0, gifts: [] }
     ];
 
     function createHorseSVG(h) {
-      return `<svg class="horse-svg" viewBox="0 0 66 44" style="filter:drop-shadow(0 0 6px ${h.glow || "#ffd54f"})">
-        <path class="tail-flow" d="M15 17 C9 15 4 19 2 27 C6 24 10 22 15 20 Z" fill="${h.fill || "#fff"}"/>
-        <path class="leg-b2" d="M17 21 L11 29 L13 30 L19 22 Z" fill="${h.shade || "#cfd8dc"}"/>
-        <path class="leg-b1" d="M19 21 L15 31 L17 32 L21 22 Z" fill="${h.fill || "#fff"}"/>
-        <path class="leg-f2" d="M35 21 L42 29 L44 28 L37 20 Z" fill="${h.shade || "#cfd8dc"}"/>
-        <path class="leg-f1" d="M37 21 L46 27 L47 25 L39 19 Z" fill="${h.fill || "#fff"}"/>
-        <path d="M15 18 C16 14 23 13 31 14 C36 14.5 39 16.5 40 19.5 C39 22 35 23 27 23 C19 23 15 21.5 15 18 Z" fill="${h.fill || "#fff"}"/>
-        <path class="mane-flow" d="M34 11 C29 9 25 11 23 14 C27 13 30 13.5 34 15 Z" fill="${h.shade || "#e0e0e0"}"/>
-        <path d="M34 17 C36.5 13 39 9.5 42 8.5 C45 8 48.5 9.5 51 11.5 C52 12.5 51.5 14.5 49.5 15 C47.5 15.5 45.5 14.5 43.5 15.5 C41.5 16.5 40.5 19 39 20.5 Z" fill="${h.fill || "#fff"}"/>
-        <path d="M42.5 8.8 L44 4.8 L45.5 9 Z" fill="${h.fill || "#fff"}"/>
-        <circle cx="47.2" cy="11.2" r="1.1" fill="#111"/>
+      const c = h.fill || "#ffffff";
+      const s = h.shade || "#e1bee7";
+      const g = h.glow || "#ea80fc";
+      return `<svg class="horse-svg" viewBox="0 0 76 44" style="filter:drop-shadow(0 0 5px ${g}) drop-shadow(0 0 10px ${g})">
+        <path class="tail-flow" d="M15 17 C9 15 4 19 2 27 C6 24 10 22 14 20 C11 24 10 27 11 30 C14 26 15 22 16 19 Z" fill="${c}"/>
+        <path class="leg-b2" d="M18 20 L12 27 L7 33 L8.5 34.2 L14 28.5 L20 21.5 Z" fill="${s}"/>
+        <path class="leg-b1" d="M20 20 L16 28 L14 35 L15.8 35.8 L18 29.5 L21.5 21.5 Z" fill="${c}"/>
+        <path class="leg-f2" d="M40 20 L48 26 L55 31 L56.5 29.5 L50 24.5 L42 19 Z" fill="${s}"/>
+        <path class="leg-f1" d="M42 20 L51 25 L62 32 L63.5 30.2 L53 23.2 L43.5 18.8 Z" fill="${c}"/>
+        <path d="M15 17.5 C16.5 14 23 13.5 31 14.2 C36.5 14.7 40.5 16 42.5 18.5 C43 20.8 40.5 22 35 22 C28 22 21.5 21.5 16.5 20.5 C15 19.8 14.5 18.6 15 17.5 Z" fill="${c}"/>
+        <path class="mane-flow" d="M38 11 C32.5 8.5 27 10 24.5 13 C29 12 33.5 12.5 37 14.2 Z" fill="${s}"/>
+        <path d="M37.5 16.5 C40.5 12.5 43.5 9 47 8 C50.5 8 54.5 9.6 58.5 11.5 C59.5 12.2 59 13.8 57.2 14.2 C54.5 14.5 51.8 13.8 49.5 14.3 C47 14.8 45 17 43 19.5 C41.5 20.5 39.5 20 37.5 16.5 Z" fill="${c}"/>
+        <path d="M47.2 8.2 L49.2 4.2 L50.8 8.5 Z" fill="${c}"/>
+        <circle cx="52.5" cy="10.6" r="1.1" fill="#111"/>
       </svg>`;
     }
 
