@@ -158,6 +158,8 @@
         #2bc447 72px,
         #2bc447 144px
       );
+      background-position-x: 0px;
+      transition: background-position-x 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       padding: 6px 0;
     }
 
@@ -168,6 +170,7 @@
       display: flex;
       align-items: center;
       border-bottom: 1px dashed rgba(255, 255, 255, 0.25);
+      overflow: hidden;
     }
 
     .lane:last-child {
@@ -226,15 +229,17 @@
       position: absolute;
       left: 58%;
       top: 50%;
-      transform: translate(-50%, -50%);
+      transform: translate(calc(-50% + var(--wm-shift, 0px)), -50%);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       font-size: 17px;
       font-weight: 900;
       letter-spacing: 3.5px;
-      color: rgba(255, 224, 102, 0.42);
+      color: rgba(255, 224, 102, 0.44);
       text-shadow: 0 0 10px rgba(255, 193, 7, 0.35), 0 1px 2px rgba(0, 0, 0, 0.45);
       pointer-events: none;
       user-select: none;
       white-space: nowrap;
+      z-index: 2;
     }
 
     .runner {
@@ -303,7 +308,6 @@
       border-radius: 4px;
     }
 
-    /* Reference screenshot style leaping horse with outstretched front & rear legs */
     .horse-svg {
       width: 58px;
       height: 42px;
@@ -541,52 +545,33 @@
     function createHorseSVG(h) {
       return `
         <svg class="horse-svg" viewBox="0 0 60 42" style="filter: drop-shadow(0 0 5px ${h.glow}) drop-shadow(0 0 11px ${h.glow});" xmlns="http://www.w3.org/2000/svg">
-          <!-- Long sweeping tail trailing backward-upward -->
           <path class="tail-flow" d="M14.5 16.5 C8 15 2.5 19 0 26.5 C4.5 24 8.5 22.5 12.5 21.5 C10.5 24.5 9.5 27.5 9.5 30.5 C12.5 26.5 14.5 22.5 16 18.5 Z" fill="${h.fill}" />
-
-          <!-- Far hind leg kicking back & up -->
           <g class="leg-b2">
             <path d="M14.5 19.5 L6.5 25.5 L4.2 28.5 L6.2 29.8 L9.2 26.8 L16.5 21.2 Z" fill="${h.fill}" opacity="0.82" />
           </g>
-
-          <!-- Near hind leg kicking back & down -->
           <g class="leg-b1">
             <path d="M17.5 20.5 L10.5 29.5 L8.2 33.5 L10.5 34.5 L13.5 30.5 L19.8 21.8 Z" fill="${h.fill}" />
           </g>
-
-          <!-- Far foreleg reaching straight forward in mid-air -->
           <g class="leg-f2">
             <path d="M35.5 19.5 L46.5 22.5 L51.5 24.2 L52.2 22.2 L47.2 20.5 L36.8 18 Z" fill="${h.fill}" opacity="0.82" />
           </g>
-
-          <!-- Near foreleg reaching forward & slightly down -->
           <g class="leg-f1">
             <path d="M37.5 20.5 L49.5 25.5 L54.8 28.2 L55.8 26.2 L50.5 23.5 L39 19 Z" fill="${h.fill}" />
           </g>
-
-          <!-- Sleek mid-air galloping torso -->
           <path d="M14 16.5
                    C15.5 13 21.5 12.8 28.5 13.8
                    C33.5 14.5 37.5 15.8 39.5 18.2
                    C39.2 21 35.5 22.5 30.5 22.2
                    C25.5 21.8 20.5 22.8 15.5 21.5
                    C13.8 20.5 13.5 18.2 14 16.5 Z" fill="${h.fill}" />
-
-          <!-- Flowing mane streaming backward -->
           <path class="mane-flow" d="M35.5 9.5 C29.5 5.5 23.5 7.5 20.5 11.5 C25 10.2 30 11.2 34 13.8 Z" fill="${h.fill}" opacity="0.92" />
-
-          <!-- Upward-angled athletic neck & head -->
           <path d="M35.5 15.5
                    L42.5 6.8
                    L51.5 9.2
                    L50.2 12.6
                    L44.2 12.5
                    L38.8 18.5 Z" fill="${h.fill}" />
-
-          <!-- Ear -->
           <path d="M42.8 7.2 L44.5 3.2 L46.2 7.8 Z" fill="${h.fill}" />
-
-          <!-- Eye -->
           <circle cx="46.5" cy="9.2" r="1.15" fill="#111111" />
         </svg>
       `;
@@ -602,6 +587,7 @@
 
     let raceFinished = false;
     let autoTimer = null;
+    let trackScrollPx = 0;
 
     function resolveGiftIcon(giftName = "") {
       const lower = String(giftName).toLowerCase();
@@ -650,6 +636,7 @@
 
         const watermark = document.createElement("div");
         watermark.className = "lane-watermark";
+        watermark.id = `wm-${h.id}`;
         watermark.textContent = h.name;
 
         const runner = document.createElement("div");
@@ -700,6 +687,19 @@
         .join("");
     }
 
+    function updateSceneryScroll() {
+      const avgProgress = HORSES.reduce((sum, h) => sum + h.progress, 0) / HORSES.length;
+      trackScrollPx = -(avgProgress * 2.2);
+      raceTrack.style.backgroundPositionX = `${trackScrollPx}px`;
+
+      HORSES.forEach((h) => {
+        const wm = document.getElementById(`wm-${h.id}`);
+        if (!wm) return;
+        const laneShift = -((h.progress * 1.35) + (avgProgress * 0.65));
+        wm.style.setProperty("--wm-shift", `${laneShift}px`);
+      });
+    }
+
     function renderPositions() {
       const trackWidth = raceTrack.clientWidth || 780;
       const maxTravel = Math.max(120, trackWidth - START_LEFT - FINISH_LINE_OFFSET);
@@ -715,6 +715,8 @@
         scoreEl.textContent = h.score;
         renderGiftsBehind(h);
       });
+
+      updateSceneryScroll();
     }
 
     function renderAll() {
