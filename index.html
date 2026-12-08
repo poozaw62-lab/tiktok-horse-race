@@ -5,421 +5,56 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TikTok Live Flag Horse Race</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+    body{background:#090d10;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:10px}
+    .app-shell{width:100%;max-width:1000px;background:#11181f;border:1px solid #23303d;border-radius:14px;overflow:hidden;box-shadow:0 12px 35px rgba(0,0,0,.55)}
+    .top-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:linear-gradient(90deg,#151f29,#1b2836);border-bottom:1px solid #273747}
+    .leaderboard{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .leader-card{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.14);padding:5px 10px;border-radius:999px;font-size:13px;font-weight:700}
+    .leader-card.rank-1{border-color:#ffd54f;box-shadow:0 0 12px rgba(255,213,79,.35)}
+    .leader-card.rank-2{border-color:#cfd8dc}
+    .leader-card.rank-3{border-color:#ffab91}
+    .leader-score{background:#263545;color:#7ef9a9;padding:2px 7px;border-radius:999px;font-size:12px}
+    .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .status-badge{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#2b1d1d;color:#ff8a80;border:1px solid #5c2b2b}
+    .status-badge.connected{background:#143322;color:#69f0ae;border-color:#256442}
+    button{border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer}
+    .btn-auto{background:#2e7d32;color:#fff}.btn-auto.active{background:#f57c00;color:#fff}
+    .btn-test{background:#1e88e5;color:#fff}.btn-reset{background:#e53935;color:#fff}
+    .arena-wrapper{position:relative;width:100%;overflow-x:auto;background:#1b5e20}
+    .race-track{position:relative;width:100%;min-width:780px;background:repeating-linear-gradient(90deg,#2e7d32 0,#2e7d32 72px,#388e3c 72px,#388e3c 144px);background-position-x:0;transition:background-position-x .45s cubic-bezier(.22,1,.36,1);padding:6px 0}
+    .lane{position:relative;width:100%;height:58px;display:flex;align-items:center;border-bottom:1px dashed rgba(255,255,255,.22);overflow:hidden}
+    .lane:last-child{border-bottom:none}
+    .left-gift-guide{position:relative;z-index:3;margin-left:8px;display:inline-flex;align-items:center;gap:6px;background:rgba(9,13,16,.72);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px 9px 3px 4px;flex-shrink:0;user-select:none}
+    .guide-gift-icon{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:rgba(255,213,79,.18);border:1.5px solid rgba(255,213,79,.85);font-size:20px;line-height:1}
+    .guide-country-text{display:flex;flex-direction:column;line-height:1.1}
+    .guide-flag-row{font-size:12px;font-weight:800;color:#fff;white-space:nowrap}
+    .guide-gift-label{font-size:10px;font-weight:600;color:#ffd54f;white-space:nowrap}
+    .lane-watermark{position:absolute;left:58%;top:50%;transform:translate(calc(-50% + var(--wm-shift,0px)),-50%);transition:transform .45s cubic-bezier(.22,1,.36,1);font-size:16px;font-weight:900;letter-spacing:3px;color:rgba(255,255,255,.18);pointer-events:none;user-select:none;white-space:nowrap;z-index:2}
+    .runner{position:absolute;left:138px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:7px;z-index:5;transition:left .45s cubic-bezier(.22,1,.36,1);will-change:left}
+    .gift-trail{display:inline-flex;align-items:center;gap:5px;background:rgba(0,0,0,.45);border-radius:999px;padding:3px 8px;min-height:44px}
+    .gift-badge{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,213,79,.95);font-size:25px;line-height:1;flex-shrink:0}
+    .flag-badge{display:inline-flex;align-items:center;gap:3px;background:rgba(0,0,0,.68);border:1px solid rgba(255,255,255,.38);border-radius:6px;padding:2px 6px;font-size:13px;font-weight:700;white-space:nowrap}
+    .score-pill{font-size:11px;background:rgba(255,213,79,.22);color:#ffe082;padding:1px 5px;border-radius:4px}
 
-    body {
-      background: #090d10;
-      color: #ffffff;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 10px;
-    }
+    /* Leaping horse + animated 4 legs */
+    .horse-svg{width:68px;height:44px;overflow:visible;flex-shrink:0;animation:hJump .32s infinite ease-in-out}
+    .leg-f1,.leg-f2,.leg-b1,.leg-b2,.mane-flow,.tail-flow{animation:hStride .32s infinite ease-in-out}
+    .leg-f1{transform-origin:39px 20px}.leg-f2{transform-origin:38px 19px}
+    .leg-b1{transform-origin:18px 20px}.leg-b2{transform-origin:16px 19px}
+    .mane-flow{transform-origin:37px 11px}.tail-flow{transform-origin:16px 17px}
+    .runner.moving .horse-svg,.runner.moving .leg-f1,.runner.moving .leg-f2,.runner.moving .leg-b1,.runner.moving .leg-b2,.runner.moving .mane-flow,.runner.moving .tail-flow{animation-duration:.20s}
+    .runner.boosting .horse-svg,.runner.boosting .leg-f1,.runner.boosting .leg-f2,.runner.boosting .leg-b1,.runner.boosting .leg-b2,.runner.boosting .mane-flow,.runner.boosting .tail-flow{animation-duration:.15s}
+    @keyframes hJump{0%,100%{transform:translateY(1px) rotate(4deg)}50%{transform:translateY(-7px) rotate(12deg)}}
+    @keyframes hStride{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-16deg)}}
 
-    .app-shell {
-      width: 100%;
-      max-width: 1000px;
-      background: #11181f;
-      border: 1px solid #23303d;
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
-    }
-
-    .top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      background: linear-gradient(90deg, #151f29, #1b2836);
-      border-bottom: 1px solid #273747;
-    }
-
-    .leaderboard {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .leader-card {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(0, 0, 0, 0.42);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .leader-card.rank-1 {
-      border-color: #ffd54f;
-      box-shadow: 0 0 12px rgba(255, 213, 79, 0.35);
-    }
-
-    .leader-card.rank-2 {
-      border-color: #cfd8dc;
-    }
-
-    .leader-card.rank-3 {
-      border-color: #ffab91;
-    }
-
-    .leader-score {
-      background: #263545;
-      color: #7ef9a9;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 12px;
-    }
-
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .status-badge {
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: #2b1d1d;
-      color: #ff8a80;
-      border: 1px solid #5c2b2b;
-    }
-
-    .status-badge.connected {
-      background: #143322;
-      color: #69f0ae;
-      border-color: #256442;
-    }
-
-    button {
-      border: none;
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-
-    button:active {
-      transform: scale(0.96);
-    }
-
-    .btn-auto {
-      background: #2e7d32;
-      color: #fff;
-    }
-
-    .btn-auto.active {
-      background: #f57c00;
-      color: #fff;
-    }
-
-    .btn-test {
-      background: #1e88e5;
-      color: #fff;
-    }
-
-    .btn-reset {
-      background: #e53935;
-      color: #fff;
-    }
-
-    .arena-wrapper {
-      position: relative;
-      width: 100%;
-      overflow-x: auto;
-      background: #1b5e20;
-    }
-
-    .race-track {
-      position: relative;
-      width: 100%;
-      min-width: 780px;
-      background: repeating-linear-gradient(
-        90deg,
-        #2e7d32 0px,
-        #2e7d32 72px,
-        #388e3c 72px,
-        #388e3c 144px
-      );
-      background-position-x: 0px;
-      transition: background-position-x 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      padding: 6px 0;
-    }
-
-    .lane {
-      position: relative;
-      width: 100%;
-      height: 58px;
-      display: flex;
-      align-items: center;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.22);
-      overflow: hidden;
-    }
-
-    .lane:last-child {
-      border-bottom: none;
-    }
-
-    /* Left-side Gift + Flag + Country guide box so viewers know which gift = which country */
-    .left-gift-guide {
-      position: relative;
-      z-index: 3;
-      margin-left: 8px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(9, 13, 16, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 999px;
-      padding: 3px 9px 3px 4px;
-      flex-shrink: 0;
-      user-select: none;
-    }
-
-    .guide-gift-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: rgba(255, 213, 79, 0.18);
-      border: 1.5px solid rgba(255, 213, 79, 0.85);
-      font-size: 20px;
-      line-height: 1;
-    }
-
-    .guide-country-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.1;
-    }
-
-    .guide-flag-row {
-      font-size: 12px;
-      font-weight: 800;
-      color: #ffffff;
-      white-space: nowrap;
-    }
-
-    .guide-gift-label {
-      font-size: 10px;
-      font-weight: 600;
-      color: #ffd54f;
-      white-space: nowrap;
-    }
-
-    .lane-watermark {
-      position: absolute;
-      left: 58%;
-      top: 50%;
-      transform: translate(calc(-50% + var(--wm-shift, 0px)), -50%);
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      font-size: 16px;
-      font-weight: 900;
-      letter-spacing: 3px;
-      color: rgba(255, 255, 255, 0.18);
-      pointer-events: none;
-      user-select: none;
-      white-space: nowrap;
-      z-index: 2;
-    }
-
-    /* Gifts behind (left) -> Flag + Score behind Horse -> Horse at front (right) */
-    .runner {
-      position: absolute;
-      left: 138px;
-      top: 50%;
-      transform: translateY(-50%);
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      z-index: 5;
-      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: left;
-    }
-
-    .gift-trail {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: rgba(0, 0, 0, 0.45);
-      border-radius: 999px;
-      padding: 3px 8px;
-      min-height: 44px;
-    }
-
-    .gift-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.22);
-      border: 2px solid rgba(255, 213, 79, 0.95);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
-      font-size: 25px;
-      line-height: 1;
-      flex-shrink: 0;
-      animation: badgePop 0.35s ease;
-    }
-
-    @keyframes badgePop {
-      0% { transform: scale(0.4); opacity: 0.3; }
-      75% { transform: scale(1.15); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    .flag-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      background: rgba(0, 0, 0, 0.68);
-      border: 1px solid rgba(255, 255, 255, 0.38);
-      border-radius: 6px;
-      padding: 2px 6px;
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .score-pill {
-      font-size: 11px;
-      background: rgba(255, 213, 79, 0.22);
-      color: #ffe082;
-      padding: 1px 5px;
-      border-radius: 4px;
-    }
-
-    /* Lively galloping motion facing right */
-    .horse-emoji {
-      font-size: 32px;
-      line-height: 1;
-      display: inline-block;
-      transform-origin: center bottom;
-      animation: gallopIdle 0.42s infinite ease-in-out;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
-    }
-
-    .runner.moving .horse-emoji {
-      animation: gallopFast 0.22s infinite ease-in-out;
-      filter: drop-shadow(0 0 8px rgba(126, 249, 169, 0.75));
-    }
-
-    .runner.boosting .horse-emoji {
-      animation: gallopBoost 0.24s infinite ease-in-out;
-      filter: drop-shadow(0 0 12px #fff176) drop-shadow(0 0 20px #ff9800);
-    }
-
-    @keyframes gallopIdle {
-      0%, 100% {
-        transform: scaleX(-1) translateY(0px) rotate(0deg);
-      }
-      50% {
-        transform: scaleX(-1) translateY(-3px) rotate(5deg);
-      }
-    }
-
-    @keyframes gallopFast {
-      0%, 100% {
-        transform: scaleX(-1) translateY(0px) rotate(-4deg) scale(1.06);
-      }
-      50% {
-        transform: scaleX(-1) translateY(-7px) rotate(10deg) scale(1.12);
-      }
-    }
-
-    @keyframes gallopBoost {
-      0%, 100% {
-        transform: scaleX(-1) translateY(-2px) rotate(-5deg) scale(1.22);
-      }
-      50% {
-        transform: scaleX(-1) translateY(-10px) rotate(13deg) scale(1.32);
-      }
-    }
-
-    .finish-line {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      right: 36px;
-      width: 14px;
-      z-index: 4;
-      background-image:
-        linear-gradient(45deg, #fff 25%, transparent 25%),
-        linear-gradient(-45deg, #fff 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #111 75%),
-        linear-gradient(-45deg, transparent 75%, #111 75%);
-      background-size: 14px 14px;
-      background-color: #111;
-      opacity: 0.9;
-    }
-
-    .photo-finish-banner {
-      display: none;
-      position: absolute;
-      inset: 0;
-      z-index: 20;
-      background: rgba(0, 0, 0, 0.58);
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      text-align: center;
-      backdrop-filter: blur(2px);
-    }
-
-    .photo-finish-banner.show {
-      display: flex;
-    }
-
-    .photo-finish-title {
-      font-size: 38px;
-      font-weight: 900;
-      letter-spacing: 4px;
-      color: #fff176;
-      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
-    }
-
-    .photo-finish-sub {
-      margin-top: 8px;
-      font-size: 16px;
-      font-weight: 700;
-      color: #ffffff;
-    }
-
-    .feed-box {
-      padding: 10px 14px;
-      background: #0d1318;
-      border-top: 1px solid #23303d;
-      max-height: 120px;
-      overflow-y: auto;
-      font-size: 12px;
-      line-height: 1.55;
-      color: #cfd8dc;
-    }
-
-    .feed-item.boost {
-      color: #ffd54f;
-      font-weight: 700;
-    }
+    .finish-line{position:absolute;top:0;bottom:0;right:36px;width:14px;z-index:4;background-image:linear-gradient(45deg,#fff 25%,transparent 25%),linear-gradient(-45deg,#fff 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#111 75%),linear-gradient(-45deg,transparent 75%,#111 75%);background-size:14px 14px;background-color:#111;opacity:.9}
+    .photo-finish-banner{display:none;position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.58);align-items:center;justify-content:center;flex-direction:column;text-align:center;backdrop-filter:blur(2px)}
+    .photo-finish-banner.show{display:flex}
+    .photo-finish-title{font-size:38px;font-weight:900;letter-spacing:4px;color:#fff176}
+    .photo-finish-sub{margin-top:8px;font-size:16px;font-weight:700;color:#fff}
+    .feed-box{padding:10px 14px;background:#0d1318;border-top:1px solid #23303d;max-height:120px;overflow-y:auto;font-size:12px;line-height:1.55;color:#cfd8dc}
+    .feed-item.boost{color:#ffd54f;font-weight:700}
   </style>
 </head>
 <body>
@@ -433,7 +68,6 @@
         <button class="btn-reset" id="btnReset">Reset Race</button>
       </div>
     </div>
-
     <div class="arena-wrapper" id="arenaWrapper">
       <div class="race-track" id="raceTrack">
         <div class="finish-line"></div>
@@ -443,7 +77,6 @@
         </div>
       </div>
     </div>
-
     <div class="feed-box" id="feedBox">
       <div>Live Events: Waiting for TikTok comments &amp; gifts...</div>
     </div>
@@ -467,19 +100,33 @@
     ];
 
     const HORSES = [
-      { id: 1,  code: "ID", name: "INDONESIA", flag: "🇮🇩", giftIcon: "🌹", giftName: "Rose",         horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 2,  code: "VN", name: "VIETNAM",   flag: "🇻🇳", giftIcon: "🥰", giftName: "Heart",        horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 3,  code: "PH", name: "FILIPINA",  flag: "🇵🇭", giftIcon: "🎮", giftName: "GG",           horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 4,  code: "TH", name: "THAILAND",  flag: "🇹🇭", giftIcon: "🎵", giftName: "TikTok",       horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 5,  code: "TW", name: "TAIWAN",    flag: "🇹🇼", giftIcon: "🌴", giftName: "Sunset",       horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 6,  code: "GT", name: "GUATEMALA", flag: "🇬🇹", giftIcon: "🐱", giftName: "Cat",          horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 7,  code: "MM", name: "MYANMAR",   flag: "🇲🇲", giftIcon: "🍦", giftName: "Ice Cream",    horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 8,  code: "AU", name: "AUSTRALIA", flag: "🇦🇺", giftIcon: "🧋", giftName: "Coffee",       horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 9,  code: "UK", name: "UK",        flag: "🇬🇧", giftIcon: "🌞", giftName: "Good Evening", horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 10, code: "HN", name: "HONDURAS",  flag: "🇭🇳", giftIcon: "🌹", giftName: "Rose",         horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 11, code: "MX", name: "MEXICO",    flag: "🇲🇽", giftIcon: "🥰", giftName: "Heart",        horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 12, code: "US", name: "USA",       flag: "🇺🇸", giftIcon: "🎮", giftName: "GG",           horse: "🐎", score: 0, progress: 0, gifts: [] }
+      { id: 1,  code: "ID", name: "INDONESIA", flag: "🇮🇩", giftIcon: "🌹", giftName: "Rose",         fill: "#fff5f7", shade: "#f8bbd0", glow: "#ff80ab", score: 0, progress: 0, gifts: [] },
+      { id: 2,  code: "VN", name: "VIETNAM",   flag: "🇻🇳", giftIcon: "🥰", giftName: "Heart",        fill: "#fff9e6", shade: "#ffe082", glow: "#ffd54f", score: 0, progress: 0, gifts: [] },
+      { id: 3,  code: "PH", name: "FILIPINA",  flag: "🇵🇭", giftIcon: "🎮", giftName: "GG",           fill: "#f3e5f5", shade: "#ce93d8", glow: "#ea80fc", score: 0, progress: 0, gifts: [] },
+      { id: 4,  code: "TH", name: "THAILAND",  flag: "🇹🇭", giftIcon: "🎵", giftName: "TikTok",       fill: "#e0f7fa", shade: "#80deea", glow: "#00e5ff", score: 0, progress: 0, gifts: [] },
+      { id: 5,  code: "TW", name: "TAIWAN",    flag: "🇹🇼", giftIcon: "🌴", giftName: "Sunset",       fill: "#fff3e0", shade: "#ffcc80", glow: "#ffab40", score: 0, progress: 0, gifts: [] },
+      { id: 6,  code: "GT", name: "GUATEMALA", flag: "🇬🇹", giftIcon: "🐱", giftName: "Cat",          fill: "#ffffff", shade: "#cfd8dc", glow: "#80d8ff", score: 0, progress: 0, gifts: [] },
+      { id: 7,  code: "MM", name: "MYANMAR",   flag: "🇲🇲", giftIcon: "🍦", giftName: "Ice Cream",    fill: "#fffde7", shade: "#fff59d", glow: "#ffff8d", score: 0, progress: 0, gifts: [] },
+      { id: 8,  code: "AU", name: "AUSTRALIA", flag: "🇦🇺", giftIcon: "🧋", giftName: "Coffee",       fill: "#fbe9e7", shade: "#ffab91", glow: "#ff9e80", score: 0, progress: 0, gifts: [] },
+      { id: 9,  code: "UK", name: "UK",        flag: "🇬🇧", giftIcon: "🌞", giftName: "Good Evening", fill: "#ffffff", shade: "#ffe082", glow: "#ffd740", score: 0, progress: 0, gifts: [] },
+      { id: 10, code: "HN", name: "HONDURAS",  flag: "🇭🇳", giftIcon: "🌹", giftName: "Rose",         fill: "#e8f5e9", shade: "#a5d6a7", glow: "#69f0ae", score: 0, progress: 0, gifts: [] },
+      { id: 11, code: "MX", name: "MEXICO",    flag: "🇲🇽", giftIcon: "🥰", giftName: "Heart",        fill: "#fff8e1", shade: "#ffd54f", glow: "#ffe57f", score: 0, progress: 0, gifts: [] },
+      { id: 12, code: "US", name: "USA",       flag: "🇺🇸", giftIcon: "🎮", giftName: "GG",           fill: "#ede7f6", shade: "#b39ddb", glow: "#b388ff", score: 0, progress: 0, gifts: [] }
     ];
+
+    function createHorseSVG(h) {
+      return `<svg class="horse-svg" viewBox="0 0 72 44" style="filter:drop-shadow(0 0 7px ${h.glow || "#00e5ff"})">
+        <path class="tail-flow" d="M16 17 C9 14 3 18 0 25 C6 22 11 21 17 19 Z" fill="${h.fill || "#fff"}"/>
+        <path class="leg-b2" d="M16 19 L2 23 L3 25 L17 21 Z" fill="${h.shade || "#ccc"}"/>
+        <path class="leg-b1" d="M18 20 L5 29 L7 31 L20 22 Z" fill="${h.fill || "#fff"}"/>
+        <path class="leg-f2" d="M38 19 L60 19 L60 21 L38 21 Z" fill="${h.shade || "#ccc"}"/>
+        <path class="leg-f1" d="M39 20 L61 25 L60 27 L39 22 Z" fill="${h.fill || "#fff"}"/>
+        <path d="M15 17 C17 13 34 13 41 17 C42 20 39 22 23 22 C16 22 14 20 15 17 Z" fill="${h.fill || "#fff"}"/>
+        <path class="mane-flow" d="M37 10 C30 6 24 8 21 11 C27 10 32 11 36 13 Z" fill="${h.fill || "#fff"}"/>
+        <path d="M37 16 C40 11 43 7 46 6 L57 10 C58 11 57 13 55 13 L45 14 L42 18 Z" fill="${h.fill || "#fff"}"/>
+        <path d="M46 7 L48 2 L50 8 Z" fill="${h.fill || "#fff"}"/>
+      </svg>`;
+    }
 
     const raceTrack = document.getElementById("raceTrack");
     const leaderboardEl = document.getElementById("leaderboard");
@@ -491,7 +138,6 @@
 
     let raceFinished = false;
     let autoTimer = null;
-    let trackScrollPx = 0;
 
     function resolveGiftIcon(giftName = "") {
       const lower = String(giftName).toLowerCase();
@@ -512,14 +158,11 @@
       div.className = "feed-item" + (isBoost ? " boost" : "");
       div.textContent = text;
       feedBox.prepend(div);
-      while (feedBox.children.length > 40) {
-        feedBox.removeChild(feedBox.lastChild);
-      }
+      while (feedBox.children.length > 40) feedBox.removeChild(feedBox.lastChild);
     }
 
     function buildTrack() {
       raceTrack.querySelectorAll(".lane").forEach((el) => el.remove());
-
       HORSES.forEach((h) => {
         const lane = document.createElement("div");
         lane.className = "lane";
@@ -527,13 +170,7 @@
 
         const leftGuide = document.createElement("div");
         leftGuide.className = "left-gift-guide";
-        leftGuide.innerHTML = `
-          <span class="guide-gift-icon">${h.giftIcon}</span>
-          <span class="guide-country-text">
-            <span class="guide-flag-row">${h.id}. ${h.flag} ${h.code}</span>
-            <span class="guide-gift-label">${h.giftName}</span>
-          </span>
-        `;
+        leftGuide.innerHTML = `<span class="guide-gift-icon">${h.giftIcon}</span><span class="guide-country-text"><span class="guide-flag-row">${h.id}. ${h.flag} ${h.code}</span><span class="guide-gift-label">${h.giftName}</span></span>`;
 
         const watermark = document.createElement("div");
         watermark.className = "lane-watermark";
@@ -543,80 +180,48 @@
         const runner = document.createElement("div");
         runner.className = "runner";
         runner.id = `runner-${h.id}`;
-        runner.innerHTML = `
-          <span class="gift-trail" id="gifts-${h.id}"></span>
-          <span class="flag-badge">
-            <span>${h.flag}</span>
-            <span class="score-pill" id="score-${h.id}">0</span>
-          </span>
-          <span class="horse-emoji">${h.horse}</span>
-        `;
+        runner.innerHTML = `<span class="gift-trail" id="gifts-${h.id}"></span><span class="flag-badge"><span>${h.flag}</span><span class="score-pill" id="score-${h.id}">0</span></span>${createHorseSVG(h)}`;
 
         lane.appendChild(leftGuide);
         lane.appendChild(watermark);
         lane.appendChild(runner);
         raceTrack.appendChild(lane);
       });
-
       renderAll();
     }
 
     function renderLeaderboard() {
       const sorted = [...HORSES].sort((a, b) => b.score - a.score || b.progress - a.progress);
-      const top3 = sorted.slice(0, 3);
       const medals = ["🥇", "🥈", "🥉"];
-
-      leaderboardEl.innerHTML = top3
-        .map((h, idx) => `
-          <div class="leader-card rank-${idx + 1}">
-            <span>${medals[idx]}</span>
-            <span>${h.flag}</span>
-            <span>${h.code}</span>
-            <span class="leader-score">${h.score}</span>
-          </div>
-        `)
-        .join("");
+      leaderboardEl.innerHTML = sorted.slice(0, 3).map((h, i) => `<div class="leader-card rank-${i + 1}"><span>${medals[i]}</span><span>${h.flag}</span><span>${h.code}</span><span class="leader-score">${h.score}</span></div>`).join("");
     }
 
     function renderGiftsBehind(horse) {
       const trail = document.getElementById(`gifts-${horse.id}`);
       if (!trail) return;
-
-      const shown = horse.gifts.slice(-3);
-      trail.innerHTML = shown
-        .map((g) => `<span class="gift-badge" title="${g.label}">${g.icon}</span>`)
-        .join("");
+      trail.innerHTML = horse.gifts.slice(-3).map((g) => `<span class="gift-badge" title="${g.label}">${g.icon}</span>`).join("");
     }
 
     function updateSceneryScroll() {
-      const avgProgress = HORSES.reduce((sum, h) => sum + h.progress, 0) / HORSES.length;
-      trackScrollPx = -(avgProgress * 2.2);
-      raceTrack.style.backgroundPositionX = `${trackScrollPx}px`;
-
+      const avg = HORSES.reduce((s, h) => s + h.progress, 0) / HORSES.length;
+      raceTrack.style.backgroundPositionX = `${-(avg * 2.2)}px`;
       HORSES.forEach((h) => {
         const wm = document.getElementById(`wm-${h.id}`);
-        if (!wm) return;
-        const laneShift = -((h.progress * 1.35) + (avgProgress * 0.65));
-        wm.style.setProperty("--wm-shift", `${laneShift}px`);
+        if (wm) wm.style.setProperty("--wm-shift", `${-((h.progress * 1.35) + (avg * 0.65))}px`);
       });
     }
 
     function renderPositions() {
-      const trackWidth = raceTrack.clientWidth || 780;
-      const maxTravel = Math.max(120, trackWidth - START_LEFT - FINISH_LINE_OFFSET);
-
+      const maxTravel = Math.max(120, (raceTrack.clientWidth || 780) - START_LEFT - FINISH_LINE_OFFSET);
       HORSES.forEach((h) => {
         const runner = document.getElementById(`runner-${h.id}`);
         const scoreEl = document.getElementById(`score-${h.id}`);
         if (!runner || !scoreEl) return;
-
         const clamped = Math.max(0, Math.min(100, h.progress));
-        const leftPx = START_LEFT + (clamped / 100) * maxTravel;
-        runner.style.left = `${leftPx}px`;
+        runner.style.left = `${START_LEFT + (clamped / 100) * maxTravel}px`;
         scoreEl.textContent = h.score;
         renderGiftsBehind(h);
       });
-
       updateSceneryScroll();
     }
 
@@ -637,13 +242,9 @@
     function moveHorse(horseId, { step = 4, points = 1, giftIcon = null, giftLabel = "", isGift = false }) {
       if (raceFinished) return;
       const horse = HORSES.find((h) => h.id === Number(horseId)) || HORSES[0];
-
       horse.score += Number(points) || 1;
       horse.progress = Math.min(100, horse.progress + Number(step));
-
-      if (isGift && giftIcon) {
-        horse.gifts.push({ icon: giftIcon, label: giftLabel || "Gift" });
-      }
+      if (isGift && giftIcon) horse.gifts.push({ icon: giftIcon, label: giftLabel || "Gift" });
 
       const runner = document.getElementById(`runner-${horse.id}`);
       if (runner) {
@@ -652,45 +253,26 @@
         runner.classList.add(isGift ? "boosting" : "moving");
         setTimeout(() => runner.classList.remove("moving", "boosting"), 750);
       }
-
       renderAll();
-
-      if (horse.progress >= 92 && !raceFinished) {
-        triggerPhotoFinish(horse);
-      }
+      if (horse.progress >= 92 && !raceFinished) triggerPhotoFinish(horse);
     }
 
     function stopAutoRun() {
-      if (autoTimer) {
-        clearInterval(autoTimer);
-        autoTimer = null;
-      }
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
       btnAuto.textContent = "Auto Run";
       btnAuto.classList.remove("active");
     }
 
     function toggleAutoRun() {
-      if (autoTimer) {
-        stopAutoRun();
-        addFeed("⏸️ Auto Run stopped.");
-        return;
-      }
+      if (autoTimer) { stopAutoRun(); addFeed("⏸️ Auto Run stopped."); return; }
       if (raceFinished) resetRace();
       btnAuto.textContent = "Stop Auto";
       btnAuto.classList.add("active");
       addFeed("▶️ Auto Run started! Horses galloping forward...");
-
       autoTimer = setInterval(() => {
-        if (raceFinished) {
-          stopAutoRun();
-          return;
-        }
-        const randomHorse = HORSES[Math.floor(Math.random() * HORSES.length)];
-        moveHorse(randomHorse.id, {
-          step: 4 + Math.floor(Math.random() * 5),
-          points: 1,
-          isGift: false
-        });
+        if (raceFinished) { stopAutoRun(); return; }
+        const h = HORSES[Math.floor(Math.random() * HORSES.length)];
+        moveHorse(h.id, { step: 4 + Math.floor(Math.random() * 5), points: 1, isGift: false });
       }, 600);
     }
 
@@ -698,99 +280,47 @@
       stopAutoRun();
       raceFinished = false;
       photoFinishEl.classList.remove("show");
-      HORSES.forEach((h) => {
-        h.score = 0;
-        h.progress = 0;
-        h.gifts = [];
-      });
+      HORSES.forEach((h) => { h.score = 0; h.progress = 0; h.gifts = []; });
       renderAll();
       addFeed("🔄 Race reset! All horses and gift trails back at the starting gate.");
     }
 
     btnAuto.addEventListener("click", toggleAutoRun);
-
     document.getElementById("btnTest").addEventListener("click", () => {
       if (raceFinished) resetRace();
-      const randomHorse = HORSES[Math.floor(Math.random() * HORSES.length)];
-      const iconToShow = randomHorse.giftIcon || "🌹";
-      const labelToShow = randomHorse.giftName || "Rose";
-      moveHorse(randomHorse.id, {
-        step: 14,
-        points: 10,
-        giftIcon: iconToShow,
-        giftLabel: labelToShow,
-        isGift: true
-      });
-      addFeed(`🎁 [TEST] ${iconToShow} ${labelToShow} -> ${randomHorse.flag} ${randomHorse.name} jumped forward!`, true);
+      const h = HORSES[Math.floor(Math.random() * HORSES.length)];
+      moveHorse(h.id, { step: 14, points: 10, giftIcon: h.giftIcon || "🌹", giftLabel: h.giftName || "Rose", isGift: true });
+      addFeed(`🎁 [TEST] ${h.giftIcon} ${h.giftName} -> ${h.flag} ${h.name} jumped forward!`, true);
     });
-
     document.getElementById("btnReset").addEventListener("click", resetRace);
     window.addEventListener("resize", renderPositions);
 
     function connectWS() {
       const ws = new WebSocket(WS_URL);
-
-      ws.onopen = () => {
-        connStatus.textContent = "Connected to Server";
-        connStatus.classList.add("connected");
-        addFeed("✅ Connected to WebSocket Server.");
-      };
-
+      ws.onopen = () => { connStatus.textContent = "Connected to Server"; connStatus.classList.add("connected"); addFeed("✅ Connected to WebSocket Server."); };
       ws.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data);
-
-          if (data.type === "reset") {
-            resetRace();
-            return;
-          }
-
+          if (data.type === "reset") { resetRace(); return; }
           if (data.type === "gift") {
             const horseId = data.horseId || ((data.uniqueId || "x").charCodeAt(0) % HORSES.length) + 1;
             const targetHorse = HORSES.find((h) => h.id === Number(horseId)) || HORSES[0];
             const coins = Number(data.diamondCount || data.repeatCount || 1);
-            const jumpStep = Math.min(24, Math.max(8, coins * 3));
             const icon = resolveGiftIcon(data.giftName) || targetHorse.giftIcon;
-            moveHorse(targetHorse.id, {
-              step: jumpStep,
-              points: Math.max(1, coins),
-              giftIcon: icon,
-              giftLabel: data.giftName || targetHorse.giftName,
-              isGift: true
-            });
+            moveHorse(targetHorse.id, { step: Math.min(24, Math.max(8, coins * 3)), points: Math.max(1, coins), giftIcon: icon, giftLabel: data.giftName || targetHorse.giftName, isGift: true });
             addFeed(`🎁 ${data.nickname || data.uniqueId} sent ${icon} ${data.giftName || "Gift"} (x${data.repeatCount || 1}) -> ${targetHorse.flag} ${targetHorse.name} jumped!`, true);
-            return;
-          }
-
-          if (data.type === "comment") {
+          } else if (data.type === "comment") {
             const matchNum = String(data.comment || "").trim().match(/^([1-9]|1[0-2])$/);
             if (matchNum) {
-              const horseId = Number(matchNum[1]);
-              const targetHorse = HORSES.find((h) => h.id === horseId) || HORSES[0];
-              moveHorse(targetHorse.id, {
-                step: 4,
-                points: 1,
-                isGift: false
-              });
+              const targetHorse = HORSES.find((h) => h.id === Number(matchNum[1])) || HORSES[0];
+              moveHorse(targetHorse.id, { step: 4, points: 1, isGift: false });
               addFeed(`💬 ${data.nickname || data.uniqueId}: "${data.comment}" -> ${targetHorse.flag} ${targetHorse.name} moved.`);
             }
           }
-        } catch (err) {
-          console.error("WS parse error:", err);
-        }
+        } catch (err) { console.error("WS parse error:", err); }
       };
-
-      ws.onclose = () => {
-        connStatus.textContent = "Disconnected";
-        connStatus.classList.remove("connected");
-        addFeed("⚠️ Disconnected. Reconnecting in 3s...");
-        setTimeout(connectWS, 3000);
-      };
-
-      ws.onerror = () => {
-        connStatus.textContent = "Connection Error";
-        connStatus.classList.remove("connected");
-      };
+      ws.onclose = () => { connStatus.textContent = "Disconnected"; connStatus.classList.remove("connected"); addFeed("⚠️ Disconnected. Reconnecting in 3s..."); setTimeout(connectWS, 3000); };
+      ws.onerror = () => { connStatus.textContent = "Connection Error"; connStatus.classList.remove("connected"); };
     }
 
     buildTrack();
