@@ -208,7 +208,7 @@
       flex-shrink: 0;
     }
 
-    /* Moving Horse + Flag */
+    /* Moving Horse + Flag facing RIGHT toward finish line */
     .runner {
       position: absolute;
       left: 84px;
@@ -222,16 +222,17 @@
       will-change: left;
     }
 
-    .runner.boosting .horse-emoji {
-      transform: scale(1.28) rotate(-8deg);
-      filter: drop-shadow(0 0 10px #fff176) drop-shadow(0 0 18px #ff9800);
-    }
-
     .horse-emoji {
       font-size: 26px;
       line-height: 1;
-      transition: transform 0.22s ease, filter 0.22s ease;
       display: inline-block;
+      transform: scaleX(-1);
+      transition: transform 0.22s ease, filter 0.22s ease;
+    }
+
+    .runner.boosting .horse-emoji {
+      transform: scaleX(-1) scale(1.28) rotate(8deg);
+      filter: drop-shadow(0 0 10px #fff176) drop-shadow(0 0 18px #ff9800);
     }
 
     .flag-badge {
@@ -352,22 +353,22 @@
 
   <script>
     const WS_URL = "wss://tiktok-horse-race-srwp.onrender.com";
-    const FINISH_LINE_OFFSET = 78; // px from right edge
+    const FINISH_LINE_OFFSET = 78;
     const START_LEFT = 84;
 
     const HORSES = [
-      { id: 1,  code: "ID", name: "INDONESIA",   flag: "🇮🇩", horse: "🐎", score: 0, progress: 0, gifters: [] },
-      { id: 2,  code: "VN", name: "VIETNAM",     flag: "🇻🇳", horse: "🏇", score: 0, progress: 0, gifters: [] },
-      { id: 3,  code: "PH", name: "PHILIPPINES", flag: "🇵🇭", horse: "🐎", score: 0, progress: 0, gifters: [] },
-      { id: 4,  code: "TH", name: "THAILAND",    flag: "🇹🇭", horse: "🏇", score: 0, progress: 0, gifters: [] },
-      { id: 5,  code: "TW", name: "TAIWAN",      flag: "🇹🇼", horse: "🐎", score: 0, progress: 0, gifters: [] },
-      { id: 6,  code: "MM", name: "MYANMAR",     flag: "🇲🇲", horse: "🏇", score: 0, progress: 0, gifters: [] },
-      { id: 7,  code: "AU", name: "AUSTRALIA",   flag: "🇦🇺", horse: "🐎", score: 0, progress: 0, gifters: [] },
-      { id: 8,  code: "GB", name: "UNITED KINGDOM", flag: "🇬🇧", horse: "🏇", score: 0, progress: 0, gifters: [] },
-      { id: 9,  code: "MX", name: "MEXICO",      flag: "🇲🇽", horse: "🐎", score: 0, progress: 0, gifters: [] },
-      { id: 10, code: "US", name: "USA",         flag: "🇺🇸", horse: "🏇", score: 0, progress: 0, gifters: [] },
-      { id: 11, code: "KR", name: "KOREA",       flag: "🇰🇷", horse: "🐎", score: 0, progress: 0, gifters: [] },
-      { id: 12, code: "JP", name: "JAPAN",       flag: "🇯🇵", horse: "🏇", score: 0, progress: 0, gifters: [] }
+      { id: 1,  code: "ID", name: "INDONESIA",  flag: "🇮🇩", horse: "🐎", score: 0, progress: 0, gifters: [] },
+      { id: 2,  code: "VN", name: "VIETNAM",    flag: "🇻🇳", horse: "🐎", score: 0, progress: 0, gifters: [] },
+      { id: 3,  code: "PH", name: "FILIPINA",   flag: "🇵🇭", horse: "🐎", score: 0, progress: 0, gifters: [] },
+      { id: 4,  code: "TH", name: "THAILAND",   flag: "🇹🇭", horse: "🐎", score: 0, progress: 0, gifters: [] },
+      { id: 5,  code: "TW", name: "TAIWAN",     flag: "🇹🇼", horse: "🐎", score: 0, progress: 0, gifters: [] },
+      { id: 6,  code: "GT", name: "GUATEMALA",  flag: "🇬🇹", horse: "🐎", score: 0, progress: 0, gifters: [] },
+      { id: 7,  code: "MM", name: "MYANMAR",    flag: "🇲🇲", horse: "🐎", score: 0, progress: 0, gifters: [] },
+      { id: 8,  code: "AU", name: "AUSTRALIA",  flag: "🇦🇺", horse: "🐎", score: 0, progress: 0, gifters: [] },
+      { id: 9,  code: "UK", name: "UK",         flag: "🇬🇧", horse: "🐎", score: 0, progress: 0, gifters: [] },
+      { id: 10, code: "HN", name: "HONDURAS",   flag: "🇭🇳", horse: "🐎", score: 0, progress: 0, gifters: [] },
+      { id: 11, code: "MX", name: "MEXICO",     flag: "🇲🇽", horse: "🐎", score: 0, progress: 0, gifters: [] },
+      { id: 12, code: "US", name: "USA",        flag: "🇺🇸", horse: "🐎", score: 0, progress: 0, gifters: [] }
     ];
 
     const raceTrack = document.getElementById("raceTrack");
@@ -526,7 +527,6 @@
       addFeed("🔄 Race reset! All flags back at the starting gate.");
     }
 
-    // Simulate a gift jump when testing
     document.getElementById("btnTest").addEventListener("click", () => {
       if (raceFinished) resetRace();
       const randomHorse = HORSES[Math.floor(Math.random() * HORSES.length)];
