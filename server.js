@@ -17,7 +17,7 @@ const wss = new WebSocketServer({ server });
 
 function broadcast(data) {
   const msg = JSON.stringify(data);
-  wss.clients.forEach(client => {
+  wss.clients.forEach((client) => {
     if (client.readyState === 1) {
       client.send(msg);
     }
@@ -28,34 +28,41 @@ const tiktokLive = new WebcastPushConnection(TIKTOK_USERNAME);
 
 function connectTikTok() {
   console.log(`Connecting to TikTok Live: ${TIKTOK_USERNAME}...`);
-  tiktokLive.connect().then(state => {
-    console.log(`Successfully connected to TikTok Live! Room ID: ${state.roomId}`);
-    broadcast({ type: 'status', message: 'Connected to TikTok Live' });
-  }).catch(err => {
-    console.log(`Connection failed: ${err.message}. Retrying in 10s...`);
-    setTimeout(connectTikTok, 10000);
-  });
+  tiktokLive
+    .connect()
+    .then((state) => {
+      console.log(`Successfully connected to TikTok Live! Room ID: ${state.roomId}`);
+      broadcast({ type: 'status', message: 'Connected to TikTok Live' });
+    })
+    .catch((err) => {
+      console.log(`Connection failed: ${err.message}. Retrying in 10s...`);
+      setTimeout(connectTikTok, 10000);
+    });
 }
 
-tiktokLive.on('chat', data => {
-  const text = (data.comment || '').trim().toUpperCase();
+tiktokLive.on('chat', (data) => {
+  const text = (data.comment || '').trim();
   broadcast({
-    type: 'chat',
+    type: 'comment',
     comment: text,
     nickname: data.nickname,
-    uniqueId: data.uniqueId
+    uniqueId: data.uniqueId,
+    profilePictureUrl: data.profilePictureUrl || ''
   });
 });
 
-tiktokLive.on('gift', data => {
+tiktokLive.on('gift', (data) => {
   if (data.giftType === 1 && !data.repeatEnd) return;
+  const repeatCount = data.repeatCount || 1;
+  const diamondPerGift = data.diamondCount || 1;
   broadcast({
     type: 'gift',
     giftName: data.giftName,
-    repeatCount: data.repeatCount || 1,
-    diamondCount: data.diamondCount || 1,
+    repeatCount,
+    diamondCount: diamondPerGift * repeatCount,
     nickname: data.nickname,
-    uniqueId: data.uniqueId
+    uniqueId: data.uniqueId,
+    profilePictureUrl: data.profilePictureUrl || ''
   });
 });
 
