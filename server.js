@@ -3,10 +3,10 @@ const { WebSocketServer } = require('ws');
 const { WebcastPushConnection } = require('tiktok-live-connector');
 
 // ⚠️ အောက်က 'YOUR_TIKTOK_USERNAME' နေရာမှာ ကိုယ့် TikTok username ပြောင်းထည့်ပါ (@ မပါရပါ)
-const TIKTOK_USERNAME = 'YOUR_TIKTOK_USERNAME'; 
+const TIKTOK_USERNAME = 'YOUR_TIKTOK_USERNAME';
 
 const server = http.createServer((req, res) => {
-  res.writeHead(200, { 
+  res.writeHead(200, {
     'Content-Type': 'text/plain',
     'Access-Control-Allow-Origin': '*'
   });
