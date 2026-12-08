@@ -24,7 +24,7 @@
 
     .app-shell {
       width: 100%;
-      max-width: 1000px;
+      max-width: 1020px;
       background: #11181f;
       border: 1px solid #23303d;
       border-radius: 14px;
@@ -174,7 +174,7 @@
       border-bottom: none;
     }
 
-    /* Left-side Gift + Flag + Country guide box */
+    /* Left-side Gift guide so viewers immediately see which gift = which country */
     .left-gift-guide {
       position: relative;
       z-index: 3;
@@ -199,14 +199,14 @@
       border-radius: 50%;
       background: rgba(255, 213, 79, 0.18);
       border: 1.5px solid rgba(255, 213, 79, 0.85);
-      font-size: 20px;
+      font-size: 21px;
       line-height: 1;
     }
 
     .guide-country-text {
       display: flex;
       flex-direction: column;
-      line-height: 1.1;
+      line-height: 1.12;
     }
 
     .guide-flag-row {
@@ -237,7 +237,7 @@
       white-space: nowrap;
     }
 
-    /* Gifts behind (left) -> Flag + Score behind Horse -> Glowing Animated Horse at front (right) */
+    /* Gifts behind (left) -> Flag + Score behind Horse -> Galloping Horse at front (right) */
     .runner {
       position: absolute;
       left: 138px;
@@ -304,88 +304,101 @@
       border-radius: 4px;
     }
 
-    /* Glowing galloping horse matching reference video style */
+    /* Reference video style galloping horse with flowing mane & long tail */
     .horse-svg {
-      width: 42px;
-      height: 36px;
+      width: 48px;
+      height: 38px;
       overflow: visible;
       flex-shrink: 0;
-      animation: horseGallopBob 0.32s infinite ease-in-out;
+      animation: gallopSurge 0.32s infinite ease-in-out;
     }
 
     .runner.moving .horse-svg {
-      animation: horseGallopFast 0.18s infinite ease-in-out;
+      animation: gallopSprint 0.2s infinite ease-in-out;
     }
 
     .runner.boosting .horse-svg {
-      animation: horseGallopBoost 0.16s infinite ease-in-out;
+      animation: gallopTurbo 0.17s infinite ease-in-out;
     }
 
-    .leg-front-1 {
+    .mane-flow {
+      transform-origin: 29px 10px;
+      animation: maneWave 0.28s infinite ease-in-out;
+    }
+
+    .tail-flow {
+      transform-origin: 11px 16px;
+      animation: tailWave 0.28s infinite ease-in-out;
+    }
+
+    .leg-f1 {
       transform-origin: 33px 22px;
-      animation: legRunA 0.32s infinite ease-in-out;
+      animation: strideA 0.32s infinite ease-in-out;
     }
-    .leg-front-2 {
+    .leg-f2 {
       transform-origin: 29px 22px;
-      animation: legRunB 0.32s infinite ease-in-out;
+      animation: strideB 0.32s infinite ease-in-out;
     }
-    .leg-back-1 {
-      transform-origin: 14px 22px;
-      animation: legRunB 0.32s infinite ease-in-out;
+    .leg-b1 {
+      transform-origin: 15px 22px;
+      animation: strideB 0.32s infinite ease-in-out;
     }
-    .leg-back-2 {
-      transform-origin: 10px 22px;
-      animation: legRunA 0.32s infinite ease-in-out;
-    }
-    .horse-tail {
-      transform-origin: 7px 16px;
-      animation: tailFlick 0.32s infinite ease-in-out;
+    .leg-b2 {
+      transform-origin: 11px 22px;
+      animation: strideA 0.32s infinite ease-in-out;
     }
 
-    .runner.moving .leg-front-1,
-    .runner.moving .leg-front-2,
-    .runner.moving .leg-back-1,
-    .runner.moving .leg-back-2,
-    .runner.moving .horse-tail {
-      animation-duration: 0.18s;
+    .runner.moving .mane-flow,
+    .runner.moving .tail-flow,
+    .runner.moving .leg-f1,
+    .runner.moving .leg-f2,
+    .runner.moving .leg-b1,
+    .runner.moving .leg-b2 {
+      animation-duration: 0.2s;
     }
 
-    .runner.boosting .leg-front-1,
-    .runner.boosting .leg-front-2,
-    .runner.boosting .leg-back-1,
-    .runner.boosting .leg-back-2,
-    .runner.boosting .horse-tail {
-      animation-duration: 0.14s;
+    .runner.boosting .mane-flow,
+    .runner.boosting .tail-flow,
+    .runner.boosting .leg-f1,
+    .runner.boosting .leg-f2,
+    .runner.boosting .leg-b1,
+    .runner.boosting .leg-b2 {
+      animation-duration: 0.16s;
     }
 
-    @keyframes legRunA {
-      0%, 100% { transform: rotate(34deg); }
-      50% { transform: rotate(-36deg); }
+    @keyframes maneWave {
+      0%, 100% { transform: rotate(8deg) skewX(-4deg); }
+      50% { transform: rotate(-14deg) skewX(8deg); }
     }
 
-    @keyframes legRunB {
-      0%, 100% { transform: rotate(-34deg); }
-      50% { transform: rotate(34deg); }
+    @keyframes tailWave {
+      0%, 100% { transform: rotate(16deg) scaleX(1.06); }
+      50% { transform: rotate(-20deg) scaleX(0.94); }
     }
 
-    @keyframes tailFlick {
-      0%, 100% { transform: rotate(16deg); }
-      50% { transform: rotate(-18deg); }
+    @keyframes strideA {
+      0%, 100% { transform: rotate(38deg); }
+      50% { transform: rotate(-42deg); }
     }
 
-    @keyframes horseGallopBob {
-      0%, 100% { transform: translateY(0px) rotate(-2deg); }
-      50% { transform: translateY(-4px) rotate(5deg); }
+    @keyframes strideB {
+      0%, 100% { transform: rotate(-38deg); }
+      50% { transform: rotate(40deg); }
     }
 
-    @keyframes horseGallopFast {
-      0%, 100% { transform: translateY(0px) rotate(-4deg) scale(1.06); }
-      50% { transform: translateY(-7px) rotate(9deg) scale(1.12); }
+    @keyframes gallopSurge {
+      0%, 100% { transform: translateY(1px) rotate(-3deg); }
+      50% { transform: translateY(-5px) rotate(6deg); }
     }
 
-    @keyframes horseGallopBoost {
-      0%, 100% { transform: translateY(-2px) rotate(-5deg) scale(1.2); }
-      50% { transform: translateY(-9px) rotate(12deg) scale(1.28); }
+    @keyframes gallopSprint {
+      0%, 100% { transform: translateY(0px) rotate(-5deg) scale(1.08); }
+      50% { transform: translateY(-8px) rotate(10deg) scale(1.14); }
+    }
+
+    @keyframes gallopTurbo {
+      0%, 100% { transform: translateY(-2px) rotate(-6deg) scale(1.22); }
+      50% { transform: translateY(-10px) rotate(13deg) scale(1.3); }
     }
 
     .finish-line {
@@ -483,57 +496,73 @@
 
   <script>
     const WS_URL = "wss://tiktok-horse-race-srwp.onrender.com";
-    const FINISH_LINE_OFFSET = 220;
+    const FINISH_LINE_OFFSET = 225;
     const START_LEFT = 138;
 
     const GIFT_ICONS = [
       { name: "Rose", icon: "🌹" },
-      { name: "Heart", icon: "🥰" },
+      { name: "Love You", icon: "🥰" },
       { name: "GG", icon: "🎮" },
       { name: "TikTok", icon: "🎵" },
-      { name: "Sunset", icon: "🌴" },
+      { name: "South Coast Vibes", icon: "🌴" },
       { name: "Cat", icon: "🐱" },
       { name: "Ice Cream", icon: "🍦" },
       { name: "Coffee", icon: "🧋" },
-      { name: "Good Evening", icon: "🌞" }
+      { name: "Good Evening", icon: "🌞" },
+      { name: "Orange Juice", icon: "🍹" }
     ];
 
     const HORSES = [
-      { id: 1,  code: "ID", name: "INDONESIA", flag: "🇮🇩", giftIcon: "🌹", giftName: "Rose",         fill: "#fff9c4", glow: "#ffd54f", score: 0, progress: 0, gifts: [] },
-      { id: 2,  code: "VN", name: "VIETNAM",   flag: "🇻🇳", giftIcon: "🥰", giftName: "Heart",        fill: "#ffe082", glow: "#ffb300", score: 0, progress: 0, gifts: [] },
-      { id: 3,  code: "PH", name: "FILIPINA",  flag: "🇵🇭", giftIcon: "🎮", giftName: "GG",           fill: "#e8f5e9", glow: "#69f0ae", score: 0, progress: 0, gifts: [] },
-      { id: 4,  code: "TH", name: "THAILAND",  flag: "🇹🇭", giftIcon: "🎵", giftName: "TikTok",       fill: "#ffffff", glow: "#fff59d", score: 0, progress: 0, gifts: [] },
-      { id: 5,  code: "TW", name: "TAIWAN",    flag: "🇹🇼", giftIcon: "🌴", giftName: "Sunset",       fill: "#fff3e0", glow: "#ffab40", score: 0, progress: 0, gifts: [] },
-      { id: 6,  code: "GT", name: "GUATEMALA", flag: "🇬🇹", giftIcon: "🐱", giftName: "Cat",          fill: "#f1f8e9", glow: "#b2ff59", score: 0, progress: 0, gifts: [] },
-      { id: 7,  code: "MM", name: "MYANMAR",   flag: "🇲🇲", giftIcon: "🍦", giftName: "Ice Cream",    fill: "#fffde7", glow: "#ffd740", score: 0, progress: 0, gifts: [] },
-      { id: 8,  code: "AU", name: "AUSTRALIA", flag: "🇦🇺", giftIcon: "🧋", giftName: "Coffee",       fill: "#e0f7fa", glow: "#84ffff", score: 0, progress: 0, gifts: [] },
-      { id: 9,  code: "UK", name: "UK",        flag: "🇬🇧", giftIcon: "🌞", giftName: "Good Evening", fill: "#ffffff", glow: "#ffe082", score: 0, progress: 0, gifts: [] },
-      { id: 10, code: "HN", name: "HONDURAS",  flag: "🇭🇳", giftIcon: "🌹", giftName: "Rose",         fill: "#fff8e1", glow: "#ffc107", score: 0, progress: 0, gifts: [] },
-      { id: 11, code: "MX", name: "MEXICO",    flag: "🇲🇽", giftIcon: "🥰", giftName: "Heart",        fill: "#e8f5e9", glow: "#00e676", score: 0, progress: 0, gifts: [] },
-      { id: 12, code: "US", name: "USA",       flag: "🇺🇸", giftIcon: "🎮", giftName: "GG",           fill: "#ffffff", glow: "#ff8a80", score: 0, progress: 0, gifts: [] }
+      { id: 1,  code: "ID", name: "INDONESIA", flag: "🇮🇩", giftIcon: "🥰", giftName: "Love You",          fill: "#fff9c4", glow: "#ffd54f", score: 0, progress: 0, gifts: [] },
+      { id: 2,  code: "VN", name: "VIETNAM",   flag: "🇻🇳", giftIcon: "🎮", giftName: "GG",                fill: "#ffe082", glow: "#ffb300", score: 0, progress: 0, gifts: [] },
+      { id: 3,  code: "PH", name: "FILIPINA",  flag: "🇵🇭", giftIcon: "🎵", giftName: "TikTok",            fill: "#e8f5e9", glow: "#69f0ae", score: 0, progress: 0, gifts: [] },
+      { id: 4,  code: "TH", name: "THAILAND",  flag: "🇹🇭", giftIcon: "🌴", giftName: "South Coast Vibes", fill: "#ffffff", glow: "#fff59d", score: 0, progress: 0, gifts: [] },
+      { id: 5,  code: "TW", name: "TAIWAN",    flag: "🇹🇼", giftIcon: "🐱", giftName: "Cat",               fill: "#fff3e0", glow: "#ffab40", score: 0, progress: 0, gifts: [] },
+      { id: 6,  code: "GT", name: "GUATEMALA", flag: "🇬🇹", giftIcon: "🍦", giftName: "Ice Cream",         fill: "#f1f8e9", glow: "#b2ff59", score: 0, progress: 0, gifts: [] },
+      { id: 7,  code: "MM", name: "MYANMAR",   flag: "🇲🇲", giftIcon: "🌹", giftName: "Rose",              fill: "#fffde7", glow: "#ffd740", score: 0, progress: 0, gifts: [] },
+      { id: 8,  code: "AU", name: "AUSTRALIA", flag: "🇦🇺", giftIcon: "🧋", giftName: "Coffee",            fill: "#e0f7fa", glow: "#84ffff", score: 0, progress: 0, gifts: [] },
+      { id: 9,  code: "UK", name: "UK",        flag: "🇬🇧", giftIcon: "🌞", giftName: "Good Evening",      fill: "#ffffff", glow: "#ffe082", score: 0, progress: 0, gifts: [] },
+      { id: 10, code: "HN", name: "HONDURAS",  flag: "🇭🇳", giftIcon: "🍹", giftName: "Orange Juice",      fill: "#fff8e1", glow: "#ffc107", score: 0, progress: 0, gifts: [] },
+      { id: 11, code: "MX", name: "MEXICO",    flag: "🇲🇽", giftIcon: "🥰", giftName: "Love You",          fill: "#e8f5e9", glow: "#00e676", score: 0, progress: 0, gifts: [] },
+      { id: 12, code: "US", name: "USA",       flag: "🇺🇸", giftIcon: "🎮", giftName: "GG",                fill: "#ffffff", glow: "#ff8a80", score: 0, progress: 0, gifts: [] }
     ];
 
     function createHorseSVG(h) {
       return `
-        <svg class="horse-svg" viewBox="0 0 44 36" style="filter: drop-shadow(0 0 6px ${h.glow}) drop-shadow(0 0 11px ${h.glow});" xmlns="http://www.w3.org/2000/svg">
-          <path class="horse-tail" d="M9 15 Q2 14 1 23 Q5 21 9 18 Z" fill="${h.fill}" />
-          <g class="leg-back-2">
-            <rect x="8.5" y="20" width="3" height="11" rx="1.5" fill="${h.fill}" opacity="0.85" />
+        <svg class="horse-svg" viewBox="0 0 48 38" style="filter: drop-shadow(0 0 6px ${h.glow}) drop-shadow(0 0 12px ${h.glow});" xmlns="http://www.w3.org/2000/svg">
+          <!-- Flowing long tail -->
+          <path class="tail-flow" d="M11 16 Q3 13 0 24 Q4 22 7 28 Q9 22 12 19 Z" fill="${h.fill}" />
+
+          <!-- Back legs -->
+          <g class="leg-b2">
+            <path d="M11 21 L7 31 L10 32 L13.5 22 Z" fill="${h.fill}" opacity="0.82" />
           </g>
-          <g class="leg-back-1">
-            <rect x="12.5" y="20" width="3.2" height="11.5" rx="1.5" fill="${h.fill}" />
+          <g class="leg-b1">
+            <path d="M15 21 L12 32 L15.5 33 L18 22 Z" fill="${h.fill}" />
           </g>
-          <g class="leg-front-2">
-            <rect x="28" y="20" width="3" height="11" rx="1.5" fill="${h.fill}" opacity="0.85" />
+
+          <!-- Front legs (reaching forward in gallop) -->
+          <g class="leg-f2">
+            <path d="M29 21 L35 29 L37.5 27.5 L32 20 Z" fill="${h.fill}" opacity="0.82" />
           </g>
-          <g class="leg-front-1">
-            <rect x="32" y="20" width="3.2" height="11.5" rx="1.5" fill="${h.fill}" />
+          <g class="leg-f1">
+            <path d="M33 21 L41 28 L43.5 26 L36 19.5 Z" fill="${h.fill}" />
           </g>
-          <ellipse cx="21" cy="17.5" rx="12.5" ry="6" fill="${h.fill}" />
-          <path d="M27 11.5 Q31.5 7 35 9.5 L32.5 14 Z" fill="${h.fill}" />
-          <path d="M28.5 15 L36 7 L41.5 9.5 L39.5 14 L33 17 Z" fill="${h.fill}" />
-          <polygon points="35.5,7 37,3 38.8,7.5" fill="${h.fill}" />
-          <circle cx="38.2" cy="9.8" r="1.1" fill="#111111" />
+
+          <!-- Sleek running body -->
+          <ellipse cx="23" cy="18.5" rx="13" ry="5.8" fill="${h.fill}" />
+
+          <!-- Flowing long mane -->
+          <path class="mane-flow" d="M29 11 Q23 6 19 10 Q24 11 27 14 Z" fill="${h.fill}" opacity="0.92" />
+
+          <!-- Neck & Head angled forward -->
+          <path d="M30 15.5 L38 7.5 L45.5 10.5 L43.5 14.5 L38.5 14 L34 18 Z" fill="${h.fill}" />
+
+          <!-- Ear -->
+          <polygon points="37.5,7.8 39,3.5 41,8.2" fill="${h.fill}" />
+
+          <!-- Eye -->
+          <circle cx="41.2" cy="10.3" r="1.15" fill="#111111" />
         </svg>
       `;
     }
@@ -552,14 +581,15 @@
     function resolveGiftIcon(giftName = "") {
       const lower = String(giftName).toLowerCase();
       if (lower.includes("rose")) return "🌹";
-      if (lower.includes("heart") || lower.includes("love") || lower.includes("kiss")) return "🥰";
+      if (lower.includes("love") || lower.includes("heart") || lower.includes("kiss")) return "🥰";
       if (lower.includes("gg")) return "🎮";
       if (lower.includes("tiktok")) return "🎵";
-      if (lower.includes("sunset") || lower.includes("palm") || lower.includes("beach")) return "🌴";
+      if (lower.includes("coast") || lower.includes("vibes") || lower.includes("sunset") || lower.includes("palm")) return "🌴";
       if (lower.includes("cat") || lower.includes("kitten")) return "🐱";
       if (lower.includes("ice") || lower.includes("cream") || lower.includes("cone")) return "🍦";
-      if (lower.includes("coffee") || lower.includes("tea") || lower.includes("drink") || lower.includes("cola")) return "🧋";
+      if (lower.includes("coffee") || lower.includes("tea") || lower.includes("drink")) return "🧋";
       if (lower.includes("evening") || lower.includes("sun")) return "🌞";
+      if (lower.includes("orange") || lower.includes("juice")) return "🍹";
       return GIFT_ICONS[Math.floor(Math.random() * GIFT_ICONS.length)].icon;
     }
 
@@ -690,7 +720,7 @@
         runner.classList.remove("moving", "boosting");
         void runner.offsetWidth;
         runner.classList.add(isGift ? "boosting" : "moving");
-        setTimeout(() => runner.classList.remove("moving", "boosting"), 750);
+        setTimeout(() => runner.classList.remove("moving", "boosting"), 800);
       }
 
       renderAll();
@@ -718,7 +748,7 @@
       if (raceFinished) resetRace();
       btnAuto.textContent = "Stop Auto";
       btnAuto.classList.add("active");
-      addFeed("▶️ Auto Run started! Horses galloping forward...");
+      addFeed("▶️ Auto Run started! Horses surging forward...");
 
       autoTimer = setInterval(() => {
         if (raceFinished) {
@@ -731,7 +761,7 @@
           points: 1,
           isGift: false
         });
-      }, 600);
+      }, 550);
     }
 
     function resetRace() {
