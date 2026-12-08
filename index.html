@@ -150,7 +150,7 @@
     .race-track {
       position: relative;
       width: 100%;
-      min-width: 720px;
+      min-width: 740px;
       background: repeating-linear-gradient(
         90deg,
         #2e7d32 0px,
@@ -164,7 +164,7 @@
     .lane {
       position: relative;
       width: 100%;
-      height: 54px;
+      height: 58px;
       display: flex;
       align-items: center;
       border-bottom: 1px dashed rgba(255, 255, 255, 0.22);
@@ -188,6 +188,7 @@
       white-space: nowrap;
     }
 
+    /* Moving unit: Gifts behind (left) -> Flag + Score behind Horse -> Horse at front (right) */
     .runner {
       position: absolute;
       left: 14px;
@@ -195,7 +196,7 @@
       transform: translateY(-50%);
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       z-index: 5;
       transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: left;
@@ -204,24 +205,24 @@
     .gift-trail {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      background: rgba(0, 0, 0, 0.42);
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.45);
       border-radius: 999px;
-      padding: 3px 7px;
-      min-height: 38px;
+      padding: 3px 8px;
+      min-height: 42px;
     }
 
     .gift-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 34px;
-      height: 34px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.18);
-      border: 2px solid rgba(255, 213, 79, 0.85);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
-      font-size: 21px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 213, 79, 0.9);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+      font-size: 24px;
       line-height: 1;
       flex-shrink: 0;
     }
@@ -248,7 +249,7 @@
     }
 
     .horse-emoji {
-      font-size: 28px;
+      font-size: 30px;
       line-height: 1;
       display: inline-block;
       transform: scaleX(-1);
@@ -355,7 +356,7 @@
 
   <script>
     const WS_URL = "wss://tiktok-horse-race-srwp.onrender.com";
-    const FINISH_LINE_OFFSET = 195;
+    const FINISH_LINE_OFFSET = 205;
     const START_LEFT = 14;
 
     const GIFT_ICONS = [
@@ -480,7 +481,7 @@
     }
 
     function renderPositions() {
-      const trackWidth = raceTrack.clientWidth || 720;
+      const trackWidth = raceTrack.clientWidth || 740;
       const maxTravel = Math.max(120, trackWidth - START_LEFT - FINISH_LINE_OFFSET);
 
       HORSES.forEach((h) => {
@@ -621,3 +622,53 @@
           }
 
           if (data.type === "gift") {
+            const horseId = data.horseId || ((data.uniqueId || "x").charCodeAt(0) % HORSES.length) + 1;
+            const coins = Number(data.diamondCount || data.repeatCount || 1);
+            const jumpStep = Math.min(24, Math.max(8, coins * 3));
+            const icon = resolveGiftIcon(data.giftName);
+            moveHorse(horseId, {
+              step: jumpStep,
+              points: Math.max(1, coins),
+              giftIcon: icon,
+              giftLabel: data.giftName || "Gift",
+              isGift: true
+            });
+            addFeed(`🎁 ${data.nickname || data.uniqueId} sent ${icon} ${data.giftName || "Gift"} (x${data.repeatCount || 1}) -> Horse #${horseId} jumped!`, true);
+            return;
+          }
+
+          if (data.type === "comment") {
+            const matchNum = String(data.comment || "").trim().match(/^([1-9]|1[0-2])$/);
+            if (matchNum) {
+              const horseId = Number(matchNum[1]);
+              moveHorse(horseId, {
+                step: 4,
+                points: 1,
+                isGift: false
+              });
+              addFeed(`💬 ${data.nickname || data.uniqueId}: "${data.comment}" -> Horse #${horseId} moved.`);
+            }
+          }
+        } catch (err) {
+          console.error("WS parse error:", err);
+        }
+      };
+
+      ws.onclose = () => {
+        connStatus.textContent = "Disconnected";
+        connStatus.classList.remove("connected");
+        addFeed("⚠️ Disconnected. Reconnecting in 3s...");
+        setTimeout(connectWS, 3000);
+      };
+
+      ws.onerror = () => {
+        connStatus.textContent = "Connection Error";
+        connStatus.classList.remove("connected");
+      };
+    }
+
+    buildTrack();
+    connectWS();
+  </script>
+</body>
+</html>
