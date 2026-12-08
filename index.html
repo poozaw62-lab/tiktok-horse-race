@@ -24,7 +24,7 @@
 
     .app-shell {
       width: 100%;
-      max-width: 980px;
+      max-width: 1000px;
       background: #11181f;
       border: 1px solid #23303d;
       border-radius: 14px;
@@ -150,7 +150,7 @@
     .race-track {
       position: relative;
       width: 100%;
-      min-width: 760px;
+      min-width: 780px;
       background: repeating-linear-gradient(
         90deg,
         #2e7d32 0px,
@@ -174,9 +174,57 @@
       border-bottom: none;
     }
 
+    .left-gift-guide {
+      position: relative;
+      z-index: 3;
+      margin-left: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(9, 13, 16, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 3px 9px 3px 4px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .guide-gift-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 213, 79, 0.18);
+      border: 1.5px solid rgba(255, 213, 79, 0.85);
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .guide-country-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .guide-flag-row {
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .guide-gift-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: #ffd54f;
+      white-space: nowrap;
+    }
+
     .lane-watermark {
       position: absolute;
-      left: 56%;
+      left: 58%;
       top: 50%;
       transform: translate(-50%, -50%);
       font-size: 16px;
@@ -188,10 +236,10 @@
       white-space: nowrap;
     }
 
-    /* Gifts behind (left) -> Flag + Score behind Horse -> Horse at front (right) */
+    /* Gifts behind (left) -> Flag + Score behind Horse -> Animated Horse at front (right) */
     .runner {
       position: absolute;
-      left: 14px;
+      left: 138px;
       top: 50%;
       transform: translateY(-50%);
       display: flex;
@@ -255,51 +303,91 @@
       border-radius: 4px;
     }
 
-    /* Lively galloping motion facing right */
-    .horse-emoji {
-      font-size: 32px;
-      line-height: 1;
-      display: inline-block;
-      transform-origin: center bottom;
-      animation: gallopIdle 0.42s infinite ease-in-out;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+    /* Animated SVG Horse with moving legs */
+    .horse-svg {
+      width: 48px;
+      height: 40px;
+      overflow: visible;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
+      animation: horseBounce 0.42s infinite ease-in-out;
     }
 
-    .runner.moving .horse-emoji {
-      animation: gallopFast 0.22s infinite ease-in-out;
-      filter: drop-shadow(0 0 8px rgba(126, 249, 169, 0.75));
+    .runner.moving .horse-svg {
+      animation: horseBounceFast 0.22s infinite ease-in-out;
+      filter: drop-shadow(0 0 8px rgba(126, 249, 169, 0.8));
     }
 
-    .runner.boosting .horse-emoji {
-      animation: gallopBoost 0.24s infinite ease-in-out;
+    .runner.boosting .horse-svg {
+      animation: horseBounceBoost 0.2s infinite ease-in-out;
       filter: drop-shadow(0 0 12px #fff176) drop-shadow(0 0 20px #ff9800);
     }
 
-    @keyframes gallopIdle {
-      0%, 100% {
-        transform: scaleX(-1) translateY(0px) rotate(0deg);
-      }
-      50% {
-        transform: scaleX(-1) translateY(-3px) rotate(5deg);
-      }
+    .leg-front-1 {
+      transform-origin: 36px 24px;
+      animation: legSwingA 0.38s infinite ease-in-out;
+    }
+    .leg-front-2 {
+      transform-origin: 32px 24px;
+      animation: legSwingB 0.38s infinite ease-in-out;
+    }
+    .leg-back-1 {
+      transform-origin: 15px 24px;
+      animation: legSwingB 0.38s infinite ease-in-out;
+    }
+    .leg-back-2 {
+      transform-origin: 11px 24px;
+      animation: legSwingA 0.38s infinite ease-in-out;
+    }
+    .horse-tail {
+      transform-origin: 8px 18px;
+      animation: tailSwish 0.38s infinite ease-in-out;
     }
 
-    @keyframes gallopFast {
-      0%, 100% {
-        transform: scaleX(-1) translateY(0px) rotate(-4deg) scale(1.06);
-      }
-      50% {
-        transform: scaleX(-1) translateY(-7px) rotate(10deg) scale(1.12);
-      }
+    .runner.moving .leg-front-1,
+    .runner.moving .leg-front-2,
+    .runner.moving .leg-back-1,
+    .runner.moving .leg-back-2,
+    .runner.moving .horse-tail {
+      animation-duration: 0.2s;
     }
 
-    @keyframes gallopBoost {
-      0%, 100% {
-        transform: scaleX(-1) translateY(-2px) rotate(-5deg) scale(1.22);
-      }
-      50% {
-        transform: scaleX(-1) translateY(-10px) rotate(13deg) scale(1.32);
-      }
+    .runner.boosting .leg-front-1,
+    .runner.boosting .leg-front-2,
+    .runner.boosting .leg-back-1,
+    .runner.boosting .leg-back-2,
+    .runner.boosting .horse-tail {
+      animation-duration: 0.16s;
+    }
+
+    @keyframes legSwingA {
+      0%, 100% { transform: rotate(28deg); }
+      50% { transform: rotate(-32deg); }
+    }
+
+    @keyframes legSwingB {
+      0%, 100% { transform: rotate(-30deg); }
+      50% { transform: rotate(30deg); }
+    }
+
+    @keyframes tailSwish {
+      0%, 100% { transform: rotate(14deg); }
+      50% { transform: rotate(-16deg); }
+    }
+
+    @keyframes horseBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.5px); }
+    }
+
+    @keyframes horseBounceFast {
+      0%, 100% { transform: translateY(0px) scale(1.05); }
+      50% { transform: translateY(-6px) scale(1.1); }
+    }
+
+    @keyframes horseBounceBoost {
+      0%, 100% { transform: translateY(-1px) scale(1.2); }
+      50% { transform: translateY(-8px) scale(1.28); }
     }
 
     .finish-line {
@@ -397,8 +485,8 @@
 
   <script>
     const WS_URL = "wss://tiktok-horse-race-srwp.onrender.com";
-    const FINISH_LINE_OFFSET = 215;
-    const START_LEFT = 14;
+    const FINISH_LINE_OFFSET = 225;
+    const START_LEFT = 138;
 
     const GIFT_ICONS = [
       { name: "Rose", icon: "🌹" },
@@ -413,19 +501,62 @@
     ];
 
     const HORSES = [
-      { id: 1,  code: "ID", name: "INDONESIA", flag: "🇮🇩", horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 2,  code: "VN", name: "VIETNAM",   flag: "🇻🇳", horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 3,  code: "PH", name: "FILIPINA",  flag: "🇵🇭", horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 4,  code: "TH", name: "THAILAND",  flag: "🇹🇭", horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 5,  code: "TW", name: "TAIWAN",    flag: "🇹🇼", horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 6,  code: "GT", name: "GUATEMALA", flag: "🇬🇹", horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 7,  code: "MM", name: "MYANMAR",   flag: "🇲🇲", horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 8,  code: "AU", name: "AUSTRALIA", flag: "🇦🇺", horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 9,  code: "UK", name: "UK",        flag: "🇬🇧", horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 10, code: "HN", name: "HONDURAS",  flag: "🇭🇳", horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 11, code: "MX", name: "MEXICO",    flag: "🇲🇽", horse: "🐎", score: 0, progress: 0, gifts: [] },
-      { id: 12, code: "US", name: "USA",       flag: "🇺🇸", horse: "🐎", score: 0, progress: 0, gifts: [] }
+      { id: 1,  code: "ID", name: "INDONESIA", flag: "🇮🇩", giftIcon: "🌹", giftName: "Rose",         color: "#8d4925", mane: "#3e1f0d", score: 0, progress: 0, gifts: [] },
+      { id: 2,  code: "VN", name: "VIETNAM",   flag: "🇻🇳", giftIcon: "🥰", giftName: "Heart",        color: "#c67d3b", mane: "#4a2511", score: 0, progress: 0, gifts: [] },
+      { id: 3,  code: "PH", name: "FILIPINA",  flag: "🇵🇭", giftIcon: "🎮", giftName: "GG",           color: "#5c3a21", mane: "#241409", score: 0, progress: 0, gifts: [] },
+      { id: 4,  code: "TH", name: "THAILAND",  flag: "🇹🇭", giftIcon: "🎵", giftName: "TikTok",       color: "#d99b52", mane: "#5c3614", score: 0, progress: 0, gifts: [] },
+      { id: 5,  code: "TW", name: "TAIWAN",    flag: "🇹🇼", giftIcon: "🌴", giftName: "Sunset",       color: "#7a4424", mane: "#2d1609", score: 0, progress: 0, gifts: [] },
+      { id: 6,  code: "GT", name: "GUATEMALA", flag: "🇬🇹", giftIcon: "🐱", giftName: "Cat",          color: "#a85c2c", mane: "#3d1e0c", score: 0, progress: 0, gifts: [] },
+      { id: 7,  code: "MM", name: "MYANMAR",   flag: "🇲🇲", giftIcon: "🍦", giftName: "Ice Cream",    color: "#6e472b", mane: "#2b190d", score: 0, progress: 0, gifts: [] },
+      { id: 8,  code: "AU", name: "AUSTRALIA", flag: "🇦🇺", giftIcon: "🧋", giftName: "Coffee",       color: "#b87333", mane: "#472910", score: 0, progress: 0, gifts: [] },
+      { id: 9,  code: "UK", name: "UK",        flag: "🇬🇧", giftIcon: "🌞", giftName: "Good Evening", color: "#4e342e", mane: "#1c120f", score: 0, progress: 0, gifts: [] },
+      { id: 10, code: "HN", name: "HONDURAS",  flag: "🇭🇳", giftIcon: "🌹", giftName: "Rose",         color: "#9c5529", mane: "#381c0b", score: 0, progress: 0, gifts: [] },
+      { id: 11, code: "MX", name: "MEXICO",    flag: "🇲🇽", giftIcon: "🥰", giftName: "Heart",        color: "#854822", mane: "#33190a", score: 0, progress: 0, gifts: [] },
+      { id: 12, code: "US", name: "USA",       flag: "🇺🇸", giftIcon: "🎮", giftName: "GG",           color: "#6b3e26", mane: "#29150b", score: 0, progress: 0, gifts: [] }
     ];
+
+    function createHorseSVG(h) {
+      return `
+        <svg class="horse-svg" viewBox="0 0 48 40" xmlns="http://www.w3.org/2000/svg">
+          <!-- Tail -->
+          <path class="horse-tail" d="M10 17 Q2 16 1 26 Q5 24 10 21 Z" fill="${h.mane}" />
+
+          <!-- Back legs -->
+          <g class="leg-back-2">
+            <rect x="9" y="23" width="3.5" height="12" rx="1.5" fill="${h.mane}" />
+            <rect x="9" y="33.5" width="3.5" height="2.2" rx="0.8" fill="#181818" />
+          </g>
+          <g class="leg-back-1">
+            <rect x="13" y="23" width="3.8" height="12.5" rx="1.5" fill="${h.color}" />
+            <rect x="13" y="34" width="3.8" height="2.2" rx="0.8" fill="#181818" />
+          </g>
+
+          <!-- Front legs -->
+          <g class="leg-front-2">
+            <rect x="30.5" y="23" width="3.5" height="12" rx="1.5" fill="${h.mane}" />
+            <rect x="30.5" y="33.5" width="3.5" height="2.2" rx="0.8" fill="#181818" />
+          </g>
+          <g class="leg-front-1">
+            <rect x="34.5" y="23" width="3.8" height="12.5" rx="1.5" fill="${h.color}" />
+            <rect x="34.5" y="34" width="3.8" height="2.2" rx="0.8" fill="#181818" />
+          </g>
+
+          <!-- Body -->
+          <ellipse cx="23" cy="20" rx="14" ry="6.8" fill="${h.color}" />
+
+          <!-- Mane -->
+          <path d="M29 13 Q34 8 38 11 L35 16 Z" fill="${h.mane}" />
+
+          <!-- Neck & Head facing right -->
+          <path d="M31 17 L39 8 L45 11 L43 16 L36 19 Z" fill="${h.color}" />
+          <!-- Ear -->
+          <polygon points="38,8 39.5,3.5 41.5,8.5" fill="${h.mane}" />
+          <!-- Eye -->
+          <circle cx="41.5" cy="11.2" r="1.3" fill="#ffffff" />
+          <circle cx="41.8" cy="11.2" r="0.7" fill="#111111" />
+        </svg>
+      `;
+    }
 
     const raceTrack = document.getElementById("raceTrack");
     const leaderboardEl = document.getElementById("leaderboard");
@@ -470,6 +601,16 @@
         lane.className = "lane";
         lane.dataset.horseId = h.id;
 
+        const leftGuide = document.createElement("div");
+        leftGuide.className = "left-gift-guide";
+        leftGuide.innerHTML = `
+          <span class="guide-gift-icon">${h.giftIcon}</span>
+          <span class="guide-country-text">
+            <span class="guide-flag-row">${h.id}. ${h.flag} ${h.code}</span>
+            <span class="guide-gift-label">${h.giftName}</span>
+          </span>
+        `;
+
         const watermark = document.createElement("div");
         watermark.className = "lane-watermark";
         watermark.textContent = h.name;
@@ -483,9 +624,10 @@
             <span>${h.flag}</span>
             <span class="score-pill" id="score-${h.id}">0</span>
           </span>
-          <span class="horse-emoji">${h.horse}</span>
+          ${createHorseSVG(h)}
         `;
 
+        lane.appendChild(leftGuide);
         lane.appendChild(watermark);
         lane.appendChild(runner);
         raceTrack.appendChild(lane);
@@ -522,7 +664,7 @@
     }
 
     function renderPositions() {
-      const trackWidth = raceTrack.clientWidth || 760;
+      const trackWidth = raceTrack.clientWidth || 780;
       const maxTravel = Math.max(120, trackWidth - START_LEFT - FINISH_LINE_OFFSET);
 
       HORSES.forEach((h) => {
@@ -630,15 +772,16 @@
     document.getElementById("btnTest").addEventListener("click", () => {
       if (raceFinished) resetRace();
       const randomHorse = HORSES[Math.floor(Math.random() * HORSES.length)];
-      const sampleGift = GIFT_ICONS[Math.floor(Math.random() * GIFT_ICONS.length)];
+      const iconToShow = randomHorse.giftIcon || "🌹";
+      const labelToShow = randomHorse.giftName || "Rose";
       moveHorse(randomHorse.id, {
         step: 14,
         points: 10,
-        giftIcon: sampleGift.icon,
-        giftLabel: sampleGift.name,
+        giftIcon: iconToShow,
+        giftLabel: labelToShow,
         isGift: true
       });
-      addFeed(`🎁 [TEST] ${sampleGift.icon} ${sampleGift.name} -> ${randomHorse.flag} ${randomHorse.name} jumped forward!`, true);
+      addFeed(`🎁 [TEST] ${iconToShow} ${labelToShow} -> ${randomHorse.flag} ${randomHorse.name} jumped forward!`, true);
     });
 
     document.getElementById("btnReset").addEventListener("click", resetRace);
@@ -664,17 +807,18 @@
 
           if (data.type === "gift") {
             const horseId = data.horseId || ((data.uniqueId || "x").charCodeAt(0) % HORSES.length) + 1;
+            const targetHorse = HORSES.find((h) => h.id === Number(horseId)) || HORSES[0];
             const coins = Number(data.diamondCount || data.repeatCount || 1);
             const jumpStep = Math.min(24, Math.max(8, coins * 3));
-            const icon = resolveGiftIcon(data.giftName);
-            moveHorse(horseId, {
+            const icon = resolveGiftIcon(data.giftName) || targetHorse.giftIcon;
+            moveHorse(targetHorse.id, {
               step: jumpStep,
               points: Math.max(1, coins),
               giftIcon: icon,
-              giftLabel: data.giftName || "Gift",
+              giftLabel: data.giftName || targetHorse.giftName,
               isGift: true
             });
-            addFeed(`🎁 ${data.nickname || data.uniqueId} sent ${icon} ${data.giftName || "Gift"} (x${data.repeatCount || 1}) -> Horse #${horseId} jumped!`, true);
+            addFeed(`🎁 ${data.nickname || data.uniqueId} sent ${icon} ${data.giftName || "Gift"} (x${data.repeatCount || 1}) -> ${targetHorse.flag} ${targetHorse.name} jumped!`, true);
             return;
           }
 
@@ -682,12 +826,13 @@
             const matchNum = String(data.comment || "").trim().match(/^([1-9]|1[0-2])$/);
             if (matchNum) {
               const horseId = Number(matchNum[1]);
-              moveHorse(horseId, {
+              const targetHorse = HORSES.find((h) => h.id === horseId) || HORSES[0];
+              moveHorse(targetHorse.id, {
                 step: 4,
                 points: 1,
                 isGift: false
               });
-              addFeed(`💬 ${data.nickname || data.uniqueId}: "${data.comment}" -> Horse #${horseId} moved.`);
+              addFeed(`💬 ${data.nickname || data.uniqueId}: "${data.comment}" -> ${targetHorse.flag} ${targetHorse.name} moved.`);
             }
           }
         } catch (err) {
