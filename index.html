@@ -144,19 +144,20 @@
       position: relative;
       width: 100%;
       overflow-x: auto;
-      background: #1b5e20;
+      background: #1ea838;
     }
 
+    /* Lush green turf track */
     .race-track {
       position: relative;
       width: 100%;
       min-width: 780px;
       background: repeating-linear-gradient(
         90deg,
-        #2e7d32 0px,
-        #2e7d32 72px,
-        #388e3c 72px,
-        #388e3c 144px
+        #22b13d 0px,
+        #22b13d 72px,
+        #2bc447 72px,
+        #2bc447 144px
       );
       padding: 6px 0;
     }
@@ -167,7 +168,7 @@
       height: 58px;
       display: flex;
       align-items: center;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.22);
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.25);
     }
 
     .lane:last-child {
@@ -223,21 +224,23 @@
       white-space: nowrap;
     }
 
+    /* Golden country name watermark */
     .lane-watermark {
       position: absolute;
       left: 58%;
       top: 50%;
       transform: translate(-50%, -50%);
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 900;
-      letter-spacing: 3px;
-      color: rgba(255, 255, 255, 0.16);
+      letter-spacing: 3.5px;
+      color: rgba(255, 224, 102, 0.42);
+      text-shadow: 0 0 10px rgba(255, 193, 7, 0.35), 0 1px 2px rgba(0, 0, 0, 0.45);
       pointer-events: none;
       user-select: none;
       white-space: nowrap;
     }
 
-    /* Gifts behind (left) -> Flag + Score behind Horse -> Galloping Horse at front (right) */
+    /* Gifts behind (left) -> Flag + Score behind Horse -> Muscular Galloping Horse at front (right) */
     .runner {
       position: absolute;
       left: 138px;
@@ -304,10 +307,10 @@
       border-radius: 4px;
     }
 
-    /* Reference video style galloping horse with flowing mane & long tail */
+    /* Muscular galloping horse with flowing mane & long tail */
     .horse-svg {
-      width: 48px;
-      height: 38px;
+      width: 52px;
+      height: 40px;
       overflow: visible;
       flex-shrink: 0;
       animation: gallopSurge 0.32s infinite ease-in-out;
@@ -322,7 +325,7 @@
     }
 
     .mane-flow {
-      transform-origin: 29px 10px;
+      transform-origin: 31px 9px;
       animation: maneWave 0.28s infinite ease-in-out;
     }
 
@@ -332,11 +335,11 @@
     }
 
     .leg-f1 {
-      transform-origin: 33px 22px;
+      transform-origin: 35px 22px;
       animation: strideA 0.32s infinite ease-in-out;
     }
     .leg-f2 {
-      transform-origin: 29px 22px;
+      transform-origin: 31px 22px;
       animation: strideB 0.32s infinite ease-in-out;
     }
     .leg-b1 {
@@ -496,7 +499,7 @@
 
   <script>
     const WS_URL = "wss://tiktok-horse-race-srwp.onrender.com";
-    const FINISH_LINE_OFFSET = 225;
+    const FINISH_LINE_OFFSET = 230;
     const START_LEFT = 138;
 
     const GIFT_ICONS = [
@@ -529,40 +532,49 @@
 
     function createHorseSVG(h) {
       return `
-        <svg class="horse-svg" viewBox="0 0 48 38" style="filter: drop-shadow(0 0 6px ${h.glow}) drop-shadow(0 0 12px ${h.glow});" xmlns="http://www.w3.org/2000/svg">
+        <svg class="horse-svg" viewBox="0 0 54 40" style="filter: drop-shadow(0 0 6px ${h.glow}) drop-shadow(0 0 12px ${h.glow});" xmlns="http://www.w3.org/2000/svg">
           <!-- Flowing long tail -->
-          <path class="tail-flow" d="M11 16 Q3 13 0 24 Q4 22 7 28 Q9 22 12 19 Z" fill="${h.fill}" />
+          <path class="tail-flow" d="M11 15.5 Q3 12 0 24 Q4 21.5 7.5 29 Q10 22 13 18.5 Z" fill="${h.fill}" />
 
-          <!-- Back legs -->
+          <!-- Muscular back legs with hooves -->
           <g class="leg-b2">
-            <path d="M11 21 L7 31 L10 32 L13.5 22 Z" fill="${h.fill}" opacity="0.82" />
+            <path d="M10.5 20.5 L6.5 31.5 L9.8 32.5 L14 21.5 Z" fill="${h.fill}" opacity="0.82" />
+            <path d="M6.2 31.2 L5.3 33.5 L8.8 34 L9.8 32.2 Z" fill="${h.fill}" opacity="0.85" />
           </g>
           <g class="leg-b1">
-            <path d="M15 21 L12 32 L15.5 33 L18 22 Z" fill="${h.fill}" />
+            <path d="M15 20.5 L11.5 32.5 L15.2 33.5 L18.5 21.5 Z" fill="${h.fill}" />
+            <path d="M11.2 32.2 L10.2 34.6 L14 35.2 L15.2 33.2 Z" fill="${h.fill}" />
           </g>
 
-          <!-- Front legs (reaching forward in gallop) -->
+          <!-- Muscular front legs with hooves -->
           <g class="leg-f2">
-            <path d="M29 21 L35 29 L37.5 27.5 L32 20 Z" fill="${h.fill}" opacity="0.82" />
+            <path d="M31 20.5 L38 29.5 L41 27.8 L34.5 19.5 Z" fill="${h.fill}" opacity="0.82" />
+            <path d="M38 29.5 L40.5 31.2 L42.5 29.2 L41 27.8 Z" fill="${h.fill}" opacity="0.85" />
           </g>
           <g class="leg-f1">
-            <path d="M33 21 L41 28 L43.5 26 L36 19.5 Z" fill="${h.fill}" />
+            <path d="M35.5 20.5 L44.5 28.5 L47.2 26.2 L38.8 19 Z" fill="${h.fill}" />
+            <path d="M44.5 28.5 L47.2 29.8 L49 27.6 L47.2 26.2 Z" fill="${h.fill}" />
           </g>
 
-          <!-- Sleek running body -->
-          <ellipse cx="23" cy="18.5" rx="13" ry="5.8" fill="${h.fill}" />
+          <!-- Sculpted muscular barrel, shoulder & hindquarters -->
+          <path d="M11 16.5 Q13 12.5 20 13 Q28 13.5 35 15 Q39.5 16.5 38.5 20.5 Q37 23.5 31 23.5 Q24 23 17 23.5 Q10.5 23 11 16.5 Z" fill="${h.fill}" />
+          <!-- Subtle muscle contour lines -->
+          <path d="M15 15.5 Q19.5 18.5 16.5 22.5" fill="none" stroke="#1b261d" stroke-width="0.9" stroke-opacity="0.28" stroke-linecap="round" />
+          <path d="M31 15 Q28.5 18.5 32.5 22.5" fill="none" stroke="#1b261d" stroke-width="0.9" stroke-opacity="0.28" stroke-linecap="round" />
 
           <!-- Flowing long mane -->
-          <path class="mane-flow" d="M29 11 Q23 6 19 10 Q24 11 27 14 Z" fill="${h.fill}" opacity="0.92" />
+          <path class="mane-flow" d="M31.5 10 Q24 4.5 18.5 9.5 Q25 10.5 29 14 Z" fill="${h.fill}" opacity="0.92" />
 
-          <!-- Neck & Head angled forward -->
-          <path d="M30 15.5 L38 7.5 L45.5 10.5 L43.5 14.5 L38.5 14 L34 18 Z" fill="${h.fill}" />
+          <!-- Strong arched neck & refined head facing right -->
+          <path d="M32 15.5 L40.5 6.5 L49.5 9.8 L47.2 14.2 L41.5 13.5 L36.5 18.5 Z" fill="${h.fill}" />
+          <!-- Nostril & jawline accent -->
+          <circle cx="47.6" cy="11.6" r="0.7" fill="#111111" opacity="0.55" />
 
-          <!-- Ear -->
-          <polygon points="37.5,7.8 39,3.5 41,8.2" fill="${h.fill}" />
+          <!-- Alert ear -->
+          <polygon points="40,6.8 41.8,2.2 44,7.5" fill="${h.fill}" />
 
           <!-- Eye -->
-          <circle cx="41.2" cy="10.3" r="1.15" fill="#111111" />
+          <circle cx="44.2" cy="9.4" r="1.2" fill="#111111" />
         </svg>
       `;
     }
