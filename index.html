@@ -178,7 +178,7 @@
       white-space: nowrap;
     }
 
-    /* Moving unit: Gifts behind (left), Horse + Flag in front (right) */
+    /* Moving unit: Gifts behind -> Flag + Score behind Horse -> Horse at front (right) */
     .runner {
       position: absolute;
       left: 14px;
@@ -186,7 +186,7 @@
       transform: translateY(-50%);
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       z-index: 5;
       transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: left;
@@ -217,25 +217,6 @@
       flex-shrink: 0;
     }
 
-    .horse-front {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .horse-emoji {
-      font-size: 28px;
-      line-height: 1;
-      display: inline-block;
-      transform: scaleX(-1);
-      transition: transform 0.22s ease, filter 0.22s ease;
-    }
-
-    .runner.boosting .horse-emoji {
-      transform: scaleX(-1) scale(1.28) rotate(8deg);
-      filter: drop-shadow(0 0 10px #fff176) drop-shadow(0 0 18px #ff9800);
-    }
-
     .flag-badge {
       display: inline-flex;
       align-items: center;
@@ -255,6 +236,19 @@
       color: #ffe082;
       padding: 1px 5px;
       border-radius: 4px;
+    }
+
+    .horse-emoji {
+      font-size: 28px;
+      line-height: 1;
+      display: inline-block;
+      transform: scaleX(-1);
+      transition: transform 0.22s ease, filter 0.22s ease;
+    }
+
+    .runner.boosting .horse-emoji {
+      transform: scaleX(-1) scale(1.28) rotate(8deg);
+      filter: drop-shadow(0 0 10px #fff176) drop-shadow(0 0 18px #ff9800);
     }
 
     /* Checkered Finish Line */
@@ -405,109 +399,3 @@
       if (lower.includes("coffee") || lower.includes("tea") || lower.includes("drink") || lower.includes("cola")) return "🧋";
       if (lower.includes("evening") || lower.includes("sun")) return "🌞";
       return GIFT_ICONS[Math.floor(Math.random() * GIFT_ICONS.length)].icon;
-    }
-
-    function addFeed(text, isBoost = false) {
-      const div = document.createElement("div");
-      div.className = "feed-item" + (isBoost ? " boost" : "");
-      div.textContent = text;
-      feedBox.prepend(div);
-      while (feedBox.children.length > 40) {
-        feedBox.removeChild(feedBox.lastChild);
-      }
-    }
-
-    function buildTrack() {
-      raceTrack.querySelectorAll(".lane").forEach((el) => el.remove());
-
-      HORSES.forEach((h) => {
-        const lane = document.createElement("div");
-        lane.className = "lane";
-        lane.dataset.horseId = h.id;
-
-        const watermark = document.createElement("div");
-        watermark.className = "lane-watermark";
-        watermark.textContent = h.name;
-
-        const runner = document.createElement("div");
-        runner.className = "runner";
-        runner.id = `runner-${h.id}`;
-        runner.innerHTML = `
-          <span class="gift-trail" id="gifts-${h.id}"></span>
-          <span class="horse-front">
-            <span class="horse-emoji">${h.horse}</span>
-            <span class="flag-badge">
-              <span>${h.flag}</span>
-              <span class="score-pill" id="score-${h.id}">0</span>
-            </span>
-          </span>
-        `;
-
-        lane.appendChild(watermark);
-        lane.appendChild(runner);
-        raceTrack.appendChild(lane);
-      });
-
-      renderAll();
-    }
-
-    function renderLeaderboard() {
-      const sorted = [...HORSES].sort((a, b) => b.score - a.score || b.progress - a.progress);
-      const top3 = sorted.slice(0, 3);
-      const medals = ["🥇", "🥈", "🥉"];
-
-      leaderboardEl.innerHTML = top3
-        .map((h, idx) => `
-          <div class="leader-card rank-${idx + 1}">
-            <span>${medals[idx]}</span>
-            <span>${h.flag}</span>
-            <span>${h.code}</span>
-            <span class="leader-score">${h.score}</span>
-          </div>
-        `)
-        .join("");
-    }
-
-    function renderGiftsBehind(horse) {
-      const trail = document.getElementById(`gifts-${horse.id}`);
-      if (!trail) return;
-
-      const shown = horse.gifts.slice(-3);
-      trail.innerHTML = shown
-        .map((g) => `<span class="gift-badge" title="${g.label}">${g.icon}</span>`)
-        .join("");
-    }
-
-    function renderPositions() {
-      const trackWidth = raceTrack.clientWidth || 720;
-      const maxTravel = Math.max(120, trackWidth - START_LEFT - FINISH_LINE_OFFSET);
-
-      HORSES.forEach((h) => {
-        const runner = document.getElementById(`runner-${h.id}`);
-        const scoreEl = document.getElementById(`score-${h.id}`);
-        if (!runner || !scoreEl) return;
-
-        const clamped = Math.max(0, Math.min(100, h.progress));
-        const leftPx = START_LEFT + (clamped / 100) * maxTravel;
-        runner.style.left = `${leftPx}px`;
-        scoreEl.textContent = h.score;
-        renderGiftsBehind(h);
-      });
-    }
-
-    function renderAll() {
-      renderLeaderboard();
-      renderPositions();
-    }
-
-    function triggerPhotoFinish(winner) {
-      if (raceFinished) return;
-      raceFinished = true;
-      photoFinishWinnerEl.textContent = `${winner.flag} ${winner.name} leads with ${winner.score} pts!`;
-      photoFinishEl.classList.add("show");
-      addFeed(`🏁 PHOTO FINISH! ${winner.flag} ${winner.name} is at the finish line!`, true);
-    }
-
-    function moveHorse(horseId, { step = 4, points = 1, giftIcon = null, giftLabel = "", isGift = false }) {
-      if (raceFinished) return;
-      const horse = HORSES.find((h) => h.id === Number(
