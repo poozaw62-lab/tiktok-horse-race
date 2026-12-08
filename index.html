@@ -141,7 +141,7 @@
 
     .race-track {
       position: relative;
-      min-width: 680px;
+      min-width: 720px;
       background: repeating-linear-gradient(
         90deg,
         #2e7d32 0px,
@@ -154,7 +154,7 @@
 
     .lane {
       position: relative;
-      height: 46px;
+      height: 54px;
       display: flex;
       align-items: center;
       border-bottom: 1px dashed rgba(255, 255, 255, 0.22);
@@ -166,7 +166,7 @@
 
     .lane-watermark {
       position: absolute;
-      left: 54%;
+      left: 56%;
       top: 50%;
       transform: translate(-50%, -50%);
       font-size: 15px;
@@ -181,12 +181,12 @@
     /* Moving unit: Gifts behind (left), Horse + Flag in front (right) */
     .runner {
       position: absolute;
-      left: 16px;
+      left: 14px;
       top: 50%;
       transform: translateY(-50%);
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       z-index: 5;
       transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: left;
@@ -195,23 +195,24 @@
     .gift-trail {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      background: rgba(0, 0, 0, 0.35);
+      gap: 4px;
+      background: rgba(0, 0, 0, 0.42);
       border-radius: 999px;
-      padding: 2px 6px;
-      min-height: 26px;
+      padding: 3px 7px;
+      min-height: 38px;
     }
 
     .gift-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 22px;
-      height: 22px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 213, 79, 0.65);
-      font-size: 13px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 2px solid rgba(255, 213, 79, 0.85);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      font-size: 21px;
       line-height: 1;
       flex-shrink: 0;
     }
@@ -223,7 +224,7 @@
     }
 
     .horse-emoji {
-      font-size: 26px;
+      font-size: 28px;
       line-height: 1;
       display: inline-block;
       transform: scaleX(-1);
@@ -312,7 +313,7 @@
       padding: 10px 14px;
       background: #0d1318;
       border-top: 1px solid #23303d;
-      max-height: 115px;
+      max-height: 120px;
       overflow-y: auto;
       font-size: 12px;
       line-height: 1.55;
@@ -353,8 +354,8 @@
 
   <script>
     const WS_URL = "wss://tiktok-horse-race-srwp.onrender.com";
-    const FINISH_LINE_OFFSET = 148;
-    const START_LEFT = 16;
+    const FINISH_LINE_OFFSET = 195;
+    const START_LEFT = 14;
 
     const GIFT_ICONS = [
       { name: "Rose", icon: "🌹" },
@@ -471,14 +472,14 @@
       const trail = document.getElementById(`gifts-${horse.id}`);
       if (!trail) return;
 
-      const shown = horse.gifts.slice(-4);
+      const shown = horse.gifts.slice(-3);
       trail.innerHTML = shown
         .map((g) => `<span class="gift-badge" title="${g.label}">${g.icon}</span>`)
         .join("");
     }
 
     function renderPositions() {
-      const trackWidth = raceTrack.clientWidth || 680;
+      const trackWidth = raceTrack.clientWidth || 720;
       const maxTravel = Math.max(120, trackWidth - START_LEFT - FINISH_LINE_OFFSET);
 
       HORSES.forEach((h) => {
@@ -509,125 +510,4 @@
 
     function moveHorse(horseId, { step = 4, points = 1, giftIcon = null, giftLabel = "", isGift = false }) {
       if (raceFinished) return;
-      const horse = HORSES.find((h) => h.id === Number(horseId)) || HORSES[0];
-
-      horse.score += Number(points) || 1;
-      horse.progress = Math.min(100, horse.progress + Number(step));
-
-      if (isGift && giftIcon) {
-        horse.gifts.push({ icon: giftIcon, label: giftLabel || "Gift" });
-      }
-
-      const runner = document.getElementById(`runner-${horse.id}`);
-      if (runner && isGift) {
-        runner.classList.remove("boosting");
-        void runner.offsetWidth;
-        runner.classList.add("boosting");
-        setTimeout(() => runner.classList.remove("boosting"), 650);
-      }
-
-      renderAll();
-
-      if (horse.progress >= 92 && !raceFinished) {
-        triggerPhotoFinish(horse);
-      }
-    }
-
-    function resetRace() {
-      raceFinished = false;
-      photoFinishEl.classList.remove("show");
-      HORSES.forEach((h) => {
-        h.score = 0;
-        h.progress = 0;
-        h.gifts = [];
-      });
-      renderAll();
-      addFeed("🔄 Race reset! All horses and gift trails back at the starting gate.");
-    }
-
-    document.getElementById("btnTest").addEventListener("click", () => {
-      if (raceFinished) resetRace();
-      const randomHorse = HORSES[Math.floor(Math.random() * HORSES.length)];
-      const sampleGift = GIFT_ICONS[Math.floor(Math.random() * GIFT_ICONS.length)];
-      moveHorse(randomHorse.id, {
-        step: 14,
-        points: 10,
-        giftIcon: sampleGift.icon,
-        giftLabel: sampleGift.name,
-        isGift: true
-      });
-      addFeed(`🎁 [TEST] ${sampleGift.icon} ${sampleGift.name} -> ${randomHorse.flag} ${randomHorse.name} jumped forward!`, true);
-    });
-
-    document.getElementById("btnReset").addEventListener("click", resetRace);
-    window.addEventListener("resize", renderPositions);
-
-    function connectWS() {
-      const ws = new WebSocket(WS_URL);
-
-      ws.onopen = () => {
-        connStatus.textContent = "Connected to Server";
-        connStatus.classList.add("connected");
-        addFeed("✅ Connected to WebSocket Server.");
-      };
-
-      ws.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-
-          if (data.type === "reset") {
-            resetRace();
-            return;
-          }
-
-          if (data.type === "gift") {
-            const horseId = data.horseId || ((data.uniqueId || "x").charCodeAt(0) % HORSES.length) + 1;
-            const coins = Number(data.diamondCount || data.repeatCount || 1);
-            const jumpStep = Math.min(24, Math.max(8, coins * 3));
-            const icon = resolveGiftIcon(data.giftName);
-            moveHorse(horseId, {
-              step: jumpStep,
-              points: Math.max(1, coins),
-              giftIcon: icon,
-              giftLabel: data.giftName || "Gift",
-              isGift: true
-            });
-            addFeed(`🎁 ${data.nickname || data.uniqueId} sent ${icon} ${data.giftName || "Gift"} (x${data.repeatCount || 1}) -> Horse #${horseId} jumped!`, true);
-            return;
-          }
-
-          if (data.type === "comment") {
-            const matchNum = String(data.comment || "").trim().match(/^([1-9]|1[0-2])$/);
-            if (matchNum) {
-              const horseId = Number(matchNum[1]);
-              moveHorse(horseId, {
-                step: 4,
-                points: 1,
-                isGift: false
-              });
-              addFeed(`💬 ${data.nickname || data.uniqueId}: "${data.comment}" -> Horse #${horseId} moved.`);
-            }
-          }
-        } catch (err) {
-          console.error("WS parse error:", err);
-        }
-      };
-
-      ws.onclose = () => {
-        connStatus.textContent = "Disconnected";
-        connStatus.classList.remove("connected");
-        addFeed("⚠️ Disconnected. Reconnecting in 3s...");
-        setTimeout(connectWS, 3000);
-      };
-
-      ws.onerror = () => {
-        connStatus.textContent = "Connection Error";
-        connStatus.classList.remove("connected");
-      };
-    }
-
-    buildTrack();
-    connectWS();
-  </script>
-</body>
-</html>
+      const horse = HORSES.find((h) => h.id === Number(
