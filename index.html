@@ -32,7 +32,6 @@
       box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
     }
 
-    /* Top Leaderboard Bar */
     .top-bar {
       display: flex;
       flex-wrap: wrap;
@@ -131,7 +130,6 @@
       color: #fff;
     }
 
-    /* Race Arena */
     .arena-wrapper {
       position: relative;
       width: 100%;
@@ -141,6 +139,7 @@
 
     .race-track {
       position: relative;
+      width: 100%;
       min-width: 720px;
       background: repeating-linear-gradient(
         90deg,
@@ -154,6 +153,7 @@
 
     .lane {
       position: relative;
+      width: 100%;
       height: 54px;
       display: flex;
       align-items: center;
@@ -178,7 +178,6 @@
       white-space: nowrap;
     }
 
-    /* Moving unit: Gifts behind -> Flag + Score behind Horse -> Horse at front (right) */
     .runner {
       position: absolute;
       left: 14px;
@@ -251,7 +250,6 @@
       filter: drop-shadow(0 0 10px #fff176) drop-shadow(0 0 18px #ff9800);
     }
 
-    /* Checkered Finish Line */
     .finish-line {
       position: absolute;
       top: 0;
@@ -269,7 +267,6 @@
       opacity: 0.9;
     }
 
-    /* Photo Finish Overlay */
     .photo-finish-banner {
       display: none;
       position: absolute;
@@ -302,7 +299,6 @@
       color: #ffffff;
     }
 
-    /* Live Event Feed */
     .feed-box {
       padding: 10px 14px;
       background: #0d1318;
@@ -399,3 +395,228 @@
       if (lower.includes("coffee") || lower.includes("tea") || lower.includes("drink") || lower.includes("cola")) return "🧋";
       if (lower.includes("evening") || lower.includes("sun")) return "🌞";
       return GIFT_ICONS[Math.floor(Math.random() * GIFT_ICONS.length)].icon;
+    }
+
+    function addFeed(text, isBoost = false) {
+      const div = document.createElement("div");
+      div.className = "feed-item" + (isBoost ? " boost" : "");
+      div.textContent = text;
+      feedBox.prepend(div);
+      while (feedBox.children.length > 40) {
+        feedBox.removeChild(feedBox.lastChild);
+      }
+    }
+
+    function buildTrack() {
+      raceTrack.querySelectorAll(".lane").forEach((el) => el.remove());
+
+      HORSES.forEach((h) => {
+        const lane = document.createElement("div");
+        lane.className = "lane";
+        lane.dataset.horseId = h.id;
+
+        const watermark = document.createElement("div");
+        watermark.className = "lane-watermark";
+        watermark.textContent = h.name;
+
+        const runner = document.createElement("div");
+        runner.className = "runner";
+        runner.id = `runner-${h.id}`;
+        runner.innerHTML = `
+          <span class="gift-trail" id="gifts-${h.id}"></span>
+          <span class="flag-badge">
+            <span>${h.flag}</span>
+            <span class="score-pill" id="score-${h.id}">0</span>
+          </span>
+          <span class="horse-emoji">${h.horse}</span>
+        `;
+
+        lane.appendChild(watermark);
+        lane.appendChild(runner);
+        raceTrack.appendChild(lane);
+      });
+
+      renderAll();
+    }
+
+    function renderLeaderboard() {
+      const sorted = [...HORSES].sort((a, b) => b.score - a.score || b.progress - a.progress);
+      const top3 = sorted.slice(0, 3);
+      const medals = ["🥇", "🥈", "🥉"];
+
+      leaderboardEl.innerHTML = top3
+        .map((h, idx) => `
+          <div class="leader-card rank-${idx + 1}">
+            <span>${medals[idx]}</span>
+            <span>${h.flag}</span>
+            <span>${h.code}</span>
+            <span class="leader-score">${h.score}</span>
+          </div>
+        `)
+        .join("");
+    }
+
+    function renderGiftsBehind(horse) {
+      const trail = document.getElementById(`gifts-${horse.id}`);
+      if (!trail) return;
+
+      const shown = horse.gifts.slice(-3);
+      trail.innerHTML = shown
+        .map((g) => `<span class="gift-badge" title="${g.label}">${g.icon}</span>`)
+        .join("");
+    }
+
+    function renderPositions() {
+      const trackWidth = raceTrack.clientWidth || 720;
+      const maxTravel = Math.max(120, trackWidth - START_LEFT - FINISH_LINE_OFFSET);
+
+      HORSES.forEach((h) => {
+        const runner = document.getElementById(`runner-${h.id}`);
+        const scoreEl = document.getElementById(`score-${h.id}`);
+        if (!runner || !scoreEl) return;
+
+        const clamped = Math.max(0, Math.min(100, h.progress));
+        const leftPx = START_LEFT + (clamped / 100) * maxTravel;
+        runner.style.left = `${leftPx}px`;
+        scoreEl.textContent = h.score;
+        renderGiftsBehind(h);
+      });
+    }
+
+    function renderAll() {
+      renderLeaderboard();
+      renderPositions();
+    }
+
+    function triggerPhotoFinish(winner) {
+      if (raceFinished) return;
+      raceFinished = true;
+      photoFinishWinnerEl.textContent = `${winner.flag} ${winner.name} leads with ${winner.score} pts!`;
+      photoFinishEl.classList.add("show");
+      addFeed(`🏁 PHOTO FINISH! ${winner.flag} ${winner.name} is at the finish line!`, true);
+    }
+
+    function moveHorse(horseId, { step = 4, points = 1, giftIcon = null, giftLabel = "", isGift = false }) {
+      if (raceFinished) return;
+      const horse = HORSES.find((h) => h.id === Number(horseId)) || HORSES[0];
+
+      horse.score += Number(points) || 1;
+      horse.progress = Math.min(100, horse.progress + Number(step));
+
+      if (isGift && giftIcon) {
+        horse.gifts.push({ icon: giftIcon, label: giftLabel || "Gift" });
+      }
+
+      const runner = document.getElementById(`runner-${horse.id}`);
+      if (runner && isGift) {
+        runner.classList.remove("boosting");
+        void runner.offsetWidth;
+        runner.classList.add("boosting");
+        setTimeout(() => runner.classList.remove("boosting"), 650);
+      }
+
+      renderAll();
+
+      if (horse.progress >= 92 && !raceFinished) {
+        triggerPhotoFinish(horse);
+      }
+    }
+
+    function resetRace() {
+      raceFinished = false;
+      photoFinishEl.classList.remove("show");
+      HORSES.forEach((h) => {
+        h.score = 0;
+        h.progress = 0;
+        h.gifts = [];
+      });
+      renderAll();
+      addFeed("🔄 Race reset! All horses and gift trails back at the starting gate.");
+    }
+
+    document.getElementById("btnTest").addEventListener("click", () => {
+      if (raceFinished) resetRace();
+      const randomHorse = HORSES[Math.floor(Math.random() * HORSES.length)];
+      const sampleGift = GIFT_ICONS[Math.floor(Math.random() * GIFT_ICONS.length)];
+      moveHorse(randomHorse.id, {
+        step: 14,
+        points: 10,
+        giftIcon: sampleGift.icon,
+        giftLabel: sampleGift.name,
+        isGift: true
+      });
+      addFeed(`🎁 [TEST] ${sampleGift.icon} ${sampleGift.name} -> ${randomHorse.flag} ${randomHorse.name} jumped forward!`, true);
+    });
+
+    document.getElementById("btnReset").addEventListener("click", resetRace);
+    window.addEventListener("resize", renderPositions);
+
+    function connectWS() {
+      const ws = new WebSocket(WS_URL);
+
+      ws.onopen = () => {
+        connStatus.textContent = "Connected to Server";
+        connStatus.classList.add("connected");
+        addFeed("✅ Connected to WebSocket Server.");
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+
+          if (data.type === "reset") {
+            resetRace();
+            return;
+          }
+
+          if (data.type === "gift") {
+            const horseId = data.horseId || ((data.uniqueId || "x").charCodeAt(0) % HORSES.length) + 1;
+            const coins = Number(data.diamondCount || data.repeatCount || 1);
+            const jumpStep = Math.min(24, Math.max(8, coins * 3));
+            const icon = resolveGiftIcon(data.giftName);
+            moveHorse(horseId, {
+              step: jumpStep,
+              points: Math.max(1, coins),
+              giftIcon: icon,
+              giftLabel: data.giftName || "Gift",
+              isGift: true
+            });
+            addFeed(`🎁 ${data.nickname || data.uniqueId} sent ${icon} ${data.giftName || "Gift"} (x${data.repeatCount || 1}) -> Horse #${horseId} jumped!`, true);
+            return;
+          }
+
+          if (data.type === "comment") {
+            const matchNum = String(data.comment || "").trim().match(/^([1-9]|1[0-2])$/);
+            if (matchNum) {
+              const horseId = Number(matchNum[1]);
+              moveHorse(horseId, {
+                step: 4,
+                points: 1,
+                isGift: false
+              });
+              addFeed(`💬 ${data.nickname || data.uniqueId}: "${data.comment}" -> Horse #${horseId} moved.`);
+            }
+          }
+        } catch (err) {
+          console.error("WS parse error:", err);
+        }
+      };
+
+      ws.onclose = () => {
+        connStatus.textContent = "Disconnected";
+        connStatus.classList.remove("connected");
+        addFeed("⚠️ Disconnected. Reconnecting in 3s...");
+        setTimeout(connectWS, 3000);
+      };
+
+      ws.onerror = () => {
+        connStatus.textContent = "Connection Error";
+        connStatus.classList.remove("connected");
+      };
+    }
+
+    buildTrack();
+    connectWS();
+  </script>
+</body>
+</html>
