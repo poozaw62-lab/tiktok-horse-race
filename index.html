@@ -154,7 +154,7 @@
 
     .lane {
       position: relative;
-      height: 44px;
+      height: 46px;
       display: flex;
       align-items: center;
       border-bottom: 1px dashed rgba(255, 255, 255, 0.22);
@@ -166,7 +166,7 @@
 
     .lane-watermark {
       position: absolute;
-      left: 52%;
+      left: 54%;
       top: 50%;
       transform: translate(-50%, -50%);
       font-size: 15px;
@@ -178,48 +178,48 @@
       white-space: nowrap;
     }
 
-    /* Back-side Gifter Queue on the Left */
-    .gifter-rail {
-      position: sticky;
-      left: 0;
-      z-index: 6;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding-left: 6px;
-      padding-right: 8px;
-      height: 100%;
-      background: linear-gradient(90deg, rgba(16, 46, 19, 0.92), rgba(16, 46, 19, 0.45), transparent);
-    }
-
-    .gifter-avatar {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 2px solid #ffd54f;
-      object-fit: cover;
-      background: #263238;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 700;
-      color: #fff;
-      flex-shrink: 0;
-    }
-
-    /* Moving Horse + Flag facing RIGHT toward finish line */
+    /* Moving unit: Gifts behind (left), Horse + Flag in front (right) */
     .runner {
       position: absolute;
-      left: 84px;
+      left: 16px;
       top: 50%;
       transform: translateY(-50%);
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
       z-index: 5;
       transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: left;
+    }
+
+    .gift-trail {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 999px;
+      padding: 2px 6px;
+      min-height: 26px;
+    }
+
+    .gift-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 213, 79, 0.65);
+      font-size: 13px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .horse-front {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .horse-emoji {
@@ -239,20 +239,20 @@
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      background: rgba(0, 0, 0, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.38);
       border-radius: 6px;
-      padding: 1px 5px;
+      padding: 2px 6px;
       font-size: 13px;
       font-weight: 700;
       white-space: nowrap;
     }
 
     .score-pill {
-      font-size: 10px;
-      background: rgba(255, 213, 79, 0.2);
+      font-size: 11px;
+      background: rgba(255, 213, 79, 0.22);
       color: #ffe082;
-      padding: 1px 4px;
+      padding: 1px 5px;
       border-radius: 4px;
     }
 
@@ -353,22 +353,34 @@
 
   <script>
     const WS_URL = "wss://tiktok-horse-race-srwp.onrender.com";
-    const FINISH_LINE_OFFSET = 78;
-    const START_LEFT = 84;
+    const FINISH_LINE_OFFSET = 148;
+    const START_LEFT = 16;
+
+    const GIFT_ICONS = [
+      { name: "Rose", icon: "🌹" },
+      { name: "Heart", icon: "🥰" },
+      { name: "GG", icon: "🎮" },
+      { name: "TikTok", icon: "🎵" },
+      { name: "Sunset", icon: "🌴" },
+      { name: "Cat", icon: "🐱" },
+      { name: "Ice Cream", icon: "🍦" },
+      { name: "Coffee", icon: "🧋" },
+      { name: "Good Evening", icon: "🌞" }
+    ];
 
     const HORSES = [
-      { id: 1,  code: "ID", name: "INDONESIA",  flag: "🇮🇩", horse: "🐎", score: 0, progress: 0, gifters: [] },
-      { id: 2,  code: "VN", name: "VIETNAM",    flag: "🇻🇳", horse: "🐎", score: 0, progress: 0, gifters: [] },
-      { id: 3,  code: "PH", name: "FILIPINA",   flag: "🇵🇭", horse: "🐎", score: 0, progress: 0, gifters: [] },
-      { id: 4,  code: "TH", name: "THAILAND",   flag: "🇹🇭", horse: "🐎", score: 0, progress: 0, gifters: [] },
-      { id: 5,  code: "TW", name: "TAIWAN",     flag: "🇹🇼", horse: "🐎", score: 0, progress: 0, gifters: [] },
-      { id: 6,  code: "GT", name: "GUATEMALA",  flag: "🇬🇹", horse: "🐎", score: 0, progress: 0, gifters: [] },
-      { id: 7,  code: "MM", name: "MYANMAR",    flag: "🇲🇲", horse: "🐎", score: 0, progress: 0, gifters: [] },
-      { id: 8,  code: "AU", name: "AUSTRALIA",  flag: "🇦🇺", horse: "🐎", score: 0, progress: 0, gifters: [] },
-      { id: 9,  code: "UK", name: "UK",         flag: "🇬🇧", horse: "🐎", score: 0, progress: 0, gifters: [] },
-      { id: 10, code: "HN", name: "HONDURAS",   flag: "🇭🇳", horse: "🐎", score: 0, progress: 0, gifters: [] },
-      { id: 11, code: "MX", name: "MEXICO",     flag: "🇲🇽", horse: "🐎", score: 0, progress: 0, gifters: [] },
-      { id: 12, code: "US", name: "USA",        flag: "🇺🇸", horse: "🐎", score: 0, progress: 0, gifters: [] }
+      { id: 1,  code: "ID", name: "INDONESIA", flag: "🇮🇩", horse: "🐎", score: 0, progress: 0, gifts: [] },
+      { id: 2,  code: "VN", name: "VIETNAM",   flag: "🇻🇳", horse: "🐎", score: 0, progress: 0, gifts: [] },
+      { id: 3,  code: "PH", name: "FILIPINA",  flag: "🇵🇭", horse: "🐎", score: 0, progress: 0, gifts: [] },
+      { id: 4,  code: "TH", name: "THAILAND",  flag: "🇹🇭", horse: "🐎", score: 0, progress: 0, gifts: [] },
+      { id: 5,  code: "TW", name: "TAIWAN",    flag: "🇹🇼", horse: "🐎", score: 0, progress: 0, gifts: [] },
+      { id: 6,  code: "GT", name: "GUATEMALA", flag: "🇬🇹", horse: "🐎", score: 0, progress: 0, gifts: [] },
+      { id: 7,  code: "MM", name: "MYANMAR",   flag: "🇲🇲", horse: "🐎", score: 0, progress: 0, gifts: [] },
+      { id: 8,  code: "AU", name: "AUSTRALIA", flag: "🇦🇺", horse: "🐎", score: 0, progress: 0, gifts: [] },
+      { id: 9,  code: "UK", name: "UK",        flag: "🇬🇧", horse: "🐎", score: 0, progress: 0, gifts: [] },
+      { id: 10, code: "HN", name: "HONDURAS",  flag: "🇭🇳", horse: "🐎", score: 0, progress: 0, gifts: [] },
+      { id: 11, code: "MX", name: "MEXICO",    flag: "🇲🇽", horse: "🐎", score: 0, progress: 0, gifts: [] },
+      { id: 12, code: "US", name: "USA",       flag: "🇺🇸", horse: "🐎", score: 0, progress: 0, gifts: [] }
     ];
 
     const raceTrack = document.getElementById("raceTrack");
@@ -379,6 +391,20 @@
     const photoFinishWinnerEl = document.getElementById("photoFinishWinner");
 
     let raceFinished = false;
+
+    function resolveGiftIcon(giftName = "") {
+      const lower = String(giftName).toLowerCase();
+      if (lower.includes("rose")) return "🌹";
+      if (lower.includes("heart") || lower.includes("love") || lower.includes("kiss")) return "🥰";
+      if (lower.includes("gg")) return "🎮";
+      if (lower.includes("tiktok")) return "🎵";
+      if (lower.includes("sunset") || lower.includes("palm") || lower.includes("beach")) return "🌴";
+      if (lower.includes("cat") || lower.includes("kitten")) return "🐱";
+      if (lower.includes("ice") || lower.includes("cream") || lower.includes("cone")) return "🍦";
+      if (lower.includes("coffee") || lower.includes("tea") || lower.includes("drink") || lower.includes("cola")) return "🧋";
+      if (lower.includes("evening") || lower.includes("sun")) return "🌞";
+      return GIFT_ICONS[Math.floor(Math.random() * GIFT_ICONS.length)].icon;
+    }
 
     function addFeed(text, isBoost = false) {
       const div = document.createElement("div");
@@ -402,23 +428,21 @@
         watermark.className = "lane-watermark";
         watermark.textContent = h.name;
 
-        const gifterRail = document.createElement("div");
-        gifterRail.className = "gifter-rail";
-        gifterRail.id = `gifters-${h.id}`;
-
         const runner = document.createElement("div");
         runner.className = "runner";
         runner.id = `runner-${h.id}`;
         runner.innerHTML = `
-          <span class="horse-emoji">${h.horse}</span>
-          <span class="flag-badge">
-            <span>${h.flag}</span>
-            <span class="score-pill" id="score-${h.id}">0</span>
+          <span class="gift-trail" id="gifts-${h.id}"></span>
+          <span class="horse-front">
+            <span class="horse-emoji">${h.horse}</span>
+            <span class="flag-badge">
+              <span>${h.flag}</span>
+              <span class="score-pill" id="score-${h.id}">0</span>
+            </span>
           </span>
         `;
 
         lane.appendChild(watermark);
-        lane.appendChild(gifterRail);
         lane.appendChild(runner);
         raceTrack.appendChild(lane);
       });
@@ -443,19 +467,13 @@
         .join("");
     }
 
-    function renderGifters(horse) {
-      const rail = document.getElementById(`gifters-${horse.id}`);
-      if (!rail) return;
+    function renderGiftsBehind(horse) {
+      const trail = document.getElementById(`gifts-${horse.id}`);
+      if (!trail) return;
 
-      rail.innerHTML = horse.gifters
-        .slice(-3)
-        .map((g) => {
-          if (g.avatarUrl) {
-            return `<img class="gifter-avatar" src="${g.avatarUrl}" alt="${g.user}" title="${g.user}" onerror="this.style.display='none'" />`;
-          }
-          const initial = (g.user || "?").trim().charAt(0).toUpperCase() || "🎁";
-          return `<span class="gifter-avatar" title="${g.user}">${initial}</span>`;
-        })
+      const shown = horse.gifts.slice(-4);
+      trail.innerHTML = shown
+        .map((g) => `<span class="gift-badge" title="${g.label}">${g.icon}</span>`)
         .join("");
     }
 
@@ -472,7 +490,7 @@
         const leftPx = START_LEFT + (clamped / 100) * maxTravel;
         runner.style.left = `${leftPx}px`;
         scoreEl.textContent = h.score;
-        renderGifters(h);
+        renderGiftsBehind(h);
       });
     }
 
@@ -489,15 +507,15 @@
       addFeed(`🏁 PHOTO FINISH! ${winner.flag} ${winner.name} is at the finish line!`, true);
     }
 
-    function moveHorse(horseId, { step = 4, points = 1, gifterUser = null, avatarUrl = null, isGift = false }) {
+    function moveHorse(horseId, { step = 4, points = 1, giftIcon = null, giftLabel = "", isGift = false }) {
       if (raceFinished) return;
       const horse = HORSES.find((h) => h.id === Number(horseId)) || HORSES[0];
 
       horse.score += Number(points) || 1;
       horse.progress = Math.min(100, horse.progress + Number(step));
 
-      if (gifterUser) {
-        horse.gifters.push({ user: gifterUser, avatarUrl });
+      if (isGift && giftIcon) {
+        horse.gifts.push({ icon: giftIcon, label: giftLabel || "Gift" });
       }
 
       const runner = document.getElementById(`runner-${horse.id}`);
@@ -521,24 +539,24 @@
       HORSES.forEach((h) => {
         h.score = 0;
         h.progress = 0;
-        h.gifters = [];
+        h.gifts = [];
       });
       renderAll();
-      addFeed("🔄 Race reset! All flags back at the starting gate.");
+      addFeed("🔄 Race reset! All horses and gift trails back at the starting gate.");
     }
 
     document.getElementById("btnTest").addEventListener("click", () => {
       if (raceFinished) resetRace();
       const randomHorse = HORSES[Math.floor(Math.random() * HORSES.length)];
-      const sampleUsers = ["RoseFan", "KingVN", "PinoyAce", "SiamGift", "AungStar"];
-      const user = sampleUsers[Math.floor(Math.random() * sampleUsers.length)];
+      const sampleGift = GIFT_ICONS[Math.floor(Math.random() * GIFT_ICONS.length)];
       moveHorse(randomHorse.id, {
         step: 14,
         points: 10,
-        gifterUser: user,
+        giftIcon: sampleGift.icon,
+        giftLabel: sampleGift.name,
         isGift: true
       });
-      addFeed(`🎁 [TEST] ${user} sent a gift -> ${randomHorse.flag} ${randomHorse.name} jumped forward!`, true);
+      addFeed(`🎁 [TEST] ${sampleGift.icon} ${sampleGift.name} -> ${randomHorse.flag} ${randomHorse.name} jumped forward!`, true);
     });
 
     document.getElementById("btnReset").addEventListener("click", resetRace);
@@ -566,14 +584,15 @@
             const horseId = data.horseId || ((data.uniqueId || "x").charCodeAt(0) % HORSES.length) + 1;
             const coins = Number(data.diamondCount || data.repeatCount || 1);
             const jumpStep = Math.min(24, Math.max(8, coins * 3));
+            const icon = resolveGiftIcon(data.giftName);
             moveHorse(horseId, {
               step: jumpStep,
               points: Math.max(1, coins),
-              gifterUser: data.nickname || data.uniqueId || "Viewer",
-              avatarUrl: data.profilePictureUrl || null,
+              giftIcon: icon,
+              giftLabel: data.giftName || "Gift",
               isGift: true
             });
-            addFeed(`🎁 ${data.nickname || data.uniqueId} sent ${data.giftName || "Gift"} (x${data.repeatCount || 1}) -> Horse #${horseId} jumped!`, true);
+            addFeed(`🎁 ${data.nickname || data.uniqueId} sent ${icon} ${data.giftName || "Gift"} (x${data.repeatCount || 1}) -> Horse #${horseId} jumped!`, true);
             return;
           }
 
@@ -584,8 +603,6 @@
               moveHorse(horseId, {
                 step: 4,
                 points: 1,
-                gifterUser: data.nickname || data.uniqueId || "Viewer",
-                avatarUrl: data.profilePictureUrl || null,
                 isGift: false
               });
               addFeed(`💬 ${data.nickname || data.uniqueId}: "${data.comment}" -> Horse #${horseId} moved.`);
