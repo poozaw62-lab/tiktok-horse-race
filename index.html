@@ -120,6 +120,16 @@
       transform: scale(0.96);
     }
 
+    .btn-auto {
+      background: #2e7d32;
+      color: #fff;
+    }
+
+    .btn-auto.active {
+      background: #f57c00;
+      color: #fff;
+    }
+
     .btn-test {
       background: #1e88e5;
       color: #fff;
@@ -322,6 +332,7 @@
       <div class="leaderboard" id="leaderboard"></div>
       <div class="controls">
         <span id="connStatus" class="status-badge">Disconnected</span>
+        <button class="btn-auto" id="btnAuto">Auto Run</button>
         <button class="btn-test" id="btnTest">Test Gift Jump</button>
         <button class="btn-reset" id="btnReset">Reset Race</button>
       </div>
@@ -380,8 +391,10 @@
     const connStatus = document.getElementById("connStatus");
     const photoFinishEl = document.getElementById("photoFinish");
     const photoFinishWinnerEl = document.getElementById("photoFinishWinner");
+    const btnAuto = document.getElementById("btnAuto");
 
     let raceFinished = false;
+    let autoTimer = null;
 
     function resolveGiftIcon(giftName = "") {
       const lower = String(giftName).toLowerCase();
@@ -491,6 +504,7 @@
     function triggerPhotoFinish(winner) {
       if (raceFinished) return;
       raceFinished = true;
+      stopAutoRun();
       photoFinishWinnerEl.textContent = `${winner.flag} ${winner.name} leads with ${winner.score} pts!`;
       photoFinishEl.classList.add("show");
       addFeed(`🏁 PHOTO FINISH! ${winner.flag} ${winner.name} is at the finish line!`, true);
@@ -522,7 +536,42 @@
       }
     }
 
+    function stopAutoRun() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+      btnAuto.textContent = "Auto Run";
+      btnAuto.classList.remove("active");
+    }
+
+    function toggleAutoRun() {
+      if (autoTimer) {
+        stopAutoRun();
+        addFeed("⏸️ Auto Run stopped.");
+        return;
+      }
+      if (raceFinished) resetRace();
+      btnAuto.textContent = "Stop Auto";
+      btnAuto.classList.add("active");
+      addFeed("▶️ Auto Run started! Horses moving automatically...");
+
+      autoTimer = setInterval(() => {
+        if (raceFinished) {
+          stopAutoRun();
+          return;
+        }
+        const randomHorse = HORSES[Math.floor(Math.random() * HORSES.length)];
+        moveHorse(randomHorse.id, {
+          step: 4 + Math.floor(Math.random() * 5),
+          points: 1,
+          isGift: false
+        });
+      }, 650);
+    }
+
     function resetRace() {
+      stopAutoRun();
       raceFinished = false;
       photoFinishEl.classList.remove("show");
       HORSES.forEach((h) => {
@@ -533,6 +582,8 @@
       renderAll();
       addFeed("🔄 Race reset! All horses and gift trails back at the starting gate.");
     }
+
+    btnAuto.addEventListener("click", toggleAutoRun);
 
     document.getElementById("btnTest").addEventListener("click", () => {
       if (raceFinished) resetRace();
@@ -570,53 +621,3 @@
           }
 
           if (data.type === "gift") {
-            const horseId = data.horseId || ((data.uniqueId || "x").charCodeAt(0) % HORSES.length) + 1;
-            const coins = Number(data.diamondCount || data.repeatCount || 1);
-            const jumpStep = Math.min(24, Math.max(8, coins * 3));
-            const icon = resolveGiftIcon(data.giftName);
-            moveHorse(horseId, {
-              step: jumpStep,
-              points: Math.max(1, coins),
-              giftIcon: icon,
-              giftLabel: data.giftName || "Gift",
-              isGift: true
-            });
-            addFeed(`🎁 ${data.nickname || data.uniqueId} sent ${icon} ${data.giftName || "Gift"} (x${data.repeatCount || 1}) -> Horse #${horseId} jumped!`, true);
-            return;
-          }
-
-          if (data.type === "comment") {
-            const matchNum = String(data.comment || "").trim().match(/^([1-9]|1[0-2])$/);
-            if (matchNum) {
-              const horseId = Number(matchNum[1]);
-              moveHorse(horseId, {
-                step: 4,
-                points: 1,
-                isGift: false
-              });
-              addFeed(`💬 ${data.nickname || data.uniqueId}: "${data.comment}" -> Horse #${horseId} moved.`);
-            }
-          }
-        } catch (err) {
-          console.error("WS parse error:", err);
-        }
-      };
-
-      ws.onclose = () => {
-        connStatus.textContent = "Disconnected";
-        connStatus.classList.remove("connected");
-        addFeed("⚠️ Disconnected. Reconnecting in 3s...");
-        setTimeout(connectWS, 3000);
-      };
-
-      ws.onerror = () => {
-        connStatus.textContent = "Connection Error";
-        connStatus.classList.remove("connected");
-      };
-    }
-
-    buildTrack();
-    connectWS();
-  </script>
-</body>
-</html>
