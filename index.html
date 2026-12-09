@@ -39,7 +39,7 @@
     .flag-badge{display:inline-flex;align-items:center;gap:3px;background:rgba(0,0,0,.68);border:1px solid rgba(255,255,255,.38);border-radius:6px;padding:2px 6px;font-size:13px;font-weight:700;white-space:nowrap}
     .score-pill{font-size:11px;background:rgba(255,213,79,.22);color:#ffe082;padding:1px 5px;border-radius:4px}
 
-    /* Reference IMG_8822 equine silhouette + 4-leg gallop */
+    /* Equine silhouette + animated 4 legs */
     .horse-svg{width:76px;height:46px;overflow:visible;flex-shrink:0;animation:hBob .36s infinite ease-in-out}
     .leg-f1,.leg-f2,.leg-b1,.leg-b2,.mane-flow,.tail-flow{animation:hGallop .36s infinite ease-in-out}
     .leg-f1{transform-origin:40px 23px}
@@ -93,30 +93,33 @@
     const START_LEFT = 138;
 
     const GIFT_ICONS = [
+      { name: "Blow a kiss", icon: "💋" },
       { name: "Rose", icon: "🌹" },
-      { name: "Heart", icon: "🥰" },
-      { name: "GG", icon: "🎮" },
-      { name: "TikTok", icon: "🎵" },
-      { name: "Sunset", icon: "🌴" },
+      { name: "Love you so much", icon: "🥰" },
+      { name: "Drink", icon: "🧋" },
+      { name: "Community Gift", icon: "🐱" },
+      { name: "Treasure Box", icon: "🧰" },
+      { name: "South Coast Vibes", icon: "🌴" },
+      { name: "Heart Me", icon: "❤️" },
       { name: "Cat", icon: "🐱" },
       { name: "Ice Cream", icon: "🍦" },
-      { name: "Coffee", icon: "🧋" },
-      { name: "Good Evening", icon: "🌞" }
+      { name: "Good Evening", icon: "🌞" },
+      { name: "Orange Juice", icon: "🍊" }
     ];
 
     const HORSES = [
-      { id: 1,  code: "ID", name: "INDONESIA", flag: "🇮🇩", giftIcon: "🌹", giftName: "Rose",         fill: "#fff5f7", shade: "#f48fb1", glow: "#ff80ab", score: 0, progress: 0, gifts: [] },
-      { id: 2,  code: "VN", name: "VIETNAM",   flag: "🇻🇳", giftIcon: "🥰", giftName: "Heart",        fill: "#fff9e6", shade: "#ffd54f", glow: "#ffd54f", score: 0, progress: 0, gifts: [] },
-      { id: 3,  code: "PH", name: "FILIPINA",  flag: "🇵🇭", giftIcon: "🎮", giftName: "GG",           fill: "#f8e8ff", shade: "#ce93d8", glow: "#ea80fc", score: 0, progress: 0, gifts: [] },
-      { id: 4,  code: "TH", name: "THAILAND",  flag: "🇹🇭", giftIcon: "🎵", giftName: "TikTok",       fill: "#e0f7fa", shade: "#4dd0e1", glow: "#00e5ff", score: 0, progress: 0, gifts: [] },
-      { id: 5,  code: "TW", name: "TAIWAN",    flag: "🇹🇼", giftIcon: "🌴", giftName: "Sunset",       fill: "#fff3e0", shade: "#ffb74d", glow: "#ffab40", score: 0, progress: 0, gifts: [] },
-      { id: 6,  code: "GT", name: "GUATEMALA", flag: "🇬🇹", giftIcon: "🐱", giftName: "Cat",          fill: "#f1fff2", shade: "#69f0ae", glow: "#69f0ae", score: 0, progress: 0, gifts: [] },
-      { id: 7,  code: "MM", name: "MYANMAR",   flag: "🇲🇲", giftIcon: "🍦", giftName: "Ice Cream",    fill: "#fffde7", shade: "#fff176", glow: "#ffff8d", score: 0, progress: 0, gifts: [] },
-      { id: 8,  code: "AU", name: "AUSTRALIA", flag: "🇦🇺", giftIcon: "🧋", giftName: "Coffee",       fill: "#e3f2fd", shade: "#64b5f6", glow: "#40c4ff", score: 0, progress: 0, gifts: [] },
-      { id: 9,  code: "UK", name: "UK",        flag: "🇬🇧", giftIcon: "🌞", giftName: "Good Evening", fill: "#ffffff", shade: "#ffe082", glow: "#ffd740", score: 0, progress: 0, gifts: [] },
-      { id: 10, code: "HN", name: "HONDURAS",  flag: "🇭🇳", giftIcon: "🌹", giftName: "Rose",         fill: "#e8f5e9", shade: "#81c784", glow: "#69f0ae", score: 0, progress: 0, gifts: [] },
-      { id: 11, code: "MX", name: "MEXICO",    flag: "🇲🇽", giftIcon: "🥰", giftName: "Heart",        fill: "#fff8e1", shade: "#ffcc80", glow: "#ffe57f", score: 0, progress: 0, gifts: [] },
-      { id: 12, code: "US", name: "USA",       flag: "🇺🇸", giftIcon: "🎮", giftName: "GG",           fill: "#ede7f6", shade: "#9575cd", glow: "#b388ff", score: 0, progress: 0, gifts: [] }
+      { id: 1,  code: "ID", name: "INDONESIA", flag: "🇮🇩", giftIcon: "💋", giftName: "Blow a kiss",       fill: "#fff5f7", shade: "#f48fb1", glow: "#ff80ab", score: 0, progress: 0, gifts: [] },
+      { id: 2,  code: "VN", name: "VIETNAM",   flag: "🇻🇳", giftIcon: "🥰", giftName: "Love you so much",  fill: "#fff9e6", shade: "#ffd54f", glow: "#ffd54f", score: 0, progress: 0, gifts: [] },
+      { id: 3,  code: "PH", name: "FILIPINA",  flag: "🇵🇭", giftIcon: "🧋", giftName: "Drink",             fill: "#f8e8ff", shade: "#ce93d8", glow: "#ea80fc", score: 0, progress: 0, gifts: [] },
+      { id: 4,  code: "TH", name: "THAILAND",  flag: "🇹🇭", giftIcon: "🐱", giftName: "Community Gift",    fill: "#e0f7fa", shade: "#4dd0e1", glow: "#00e5ff", score: 0, progress: 0, gifts: [] },
+      { id: 5,  code: "TW", name: "TAIWAN",    flag: "🇹🇼", giftIcon: "🧰", giftName: "Treasure Box",      fill: "#fff3e0", shade: "#ffb74d", glow: "#ffab40", score: 0, progress: 0, gifts: [] },
+      { id: 6,  code: "GT", name: "GUATEMALA", flag: "🇬🇹", giftIcon: "🌴", giftName: "South Coast Vibes", fill: "#f1fff2", shade: "#69f0ae", glow: "#69f0ae", score: 0, progress: 0, gifts: [] },
+      { id: 7,  code: "MM", name: "MYANMAR",   flag: "🇲🇲", giftIcon: "❤️", giftName: "Heart Me",          fill: "#fffde7", shade: "#fff176", glow: "#ffff8d", score: 0, progress: 0, gifts: [] },
+      { id: 8,  code: "AU", name: "AUSTRALIA", flag: "🇦🇺", giftIcon: "🍦", giftName: "Ice Cream",         fill: "#e3f2fd", shade: "#64b5f6", glow: "#40c4ff", score: 0, progress: 0, gifts: [] },
+      { id: 9,  code: "UK", name: "UK",        flag: "🇬🇧", giftIcon: "🎮", giftName: "GG",                fill: "#ffffff", shade: "#ffe082", glow: "#ffd740", score: 0, progress: 0, gifts: [] },
+      { id: 10, code: "HN", name: "HONDURAS",  flag: "🇭🇳", giftIcon: "🌞", giftName: "Good Evening",      fill: "#e8f5e9", shade: "#81c784", glow: "#69f0ae", score: 0, progress: 0, gifts: [] },
+      { id: 11, code: "MX", name: "MEXICO",    flag: "🇲🇽", giftIcon: "⭐", giftName: "You're awesome",    fill: "#fff8e1", shade: "#ffcc80", glow: "#ffe57f", score: 0, progress: 0, gifts: [] },
+      { id: 12, code: "US", name: "USA",       flag: "🇺🇸", giftIcon: "🍊", giftName: "Orange Juice",      fill: "#ede7f6", shade: "#9575cd", glow: "#b388ff", score: 0, progress: 0, gifts: [] }
     ];
 
     function createHorseSVG(h) {
@@ -124,42 +127,15 @@
       const s = h.shade || "#cfd8dc";
       const g = h.glow || "#ffd54f";
       return `<svg class="horse-svg" viewBox="0 0 76 46" style="filter:drop-shadow(0 0 5px ${g}) drop-shadow(0 0 10px ${g})">
-        <!-- Flowing tail -->
         <path class="tail-flow" d="M15.2 19 C9.5 17.5 4.8 21.8 2.2 31 C7.2 27.6 11 24.8 14.8 22.5 C12.5 26.8 11.6 30.2 12.6 33.5 C15 29 16.2 24.8 17 20.8 Z" fill="${c}"/>
-
-        <!-- Back legs (clean galloping stride) -->
         <path class="leg-b2" d="M17.5 23 L10.5 30.2 L6.5 37 L8.5 38.2 L13.2 31.6 L19.5 24.2 Z" fill="${s}"/>
         <path class="leg-b1" d="M20 23 L14.8 32 L13.4 38.8 L15.5 39.4 L17.6 32.8 L22 24.2 Z" fill="${c}"/>
-
-        <!-- Front legs (extended forward gallop) -->
         <path class="leg-f2" d="M39.5 23 L48 29 L57 35.5 L58.6 33.8 L50.4 27.6 L41.2 22.2 Z" fill="${s}"/>
         <path class="leg-f1" d="M41.5 23 L51.5 28.5 L63 36.2 L64.6 34.5 L54 26.8 L43 22 Z" fill="${c}"/>
-
-        <!-- Plump, sturdy rounded equine barrel & hindquarters -->
-        <path d="M15 19.2
-                 C16.2 14.2 23.2 13.5 32.5 14.4
-                 C37.8 15 41 17.2 42.6 20.5
-                 C43 24.4 40 27.2 34 27.2
-                 C26.5 27.2 20 26.4 15.8 24.2
-                 C14.5 23.2 14.5 21 15 19.2 Z" fill="${c}"/>
-
-        <!-- Soft crest mane -->
+        <path d="M15 19.2 C16.2 14.2 23.2 13.5 32.5 14.4 C37.8 15 41 17.2 42.6 20.5 C43 24.4 40 27.2 34 27.2 C26.5 27.2 20 26.4 15.8 24.2 C14.5 23.2 14.5 21 15 19.2 Z" fill="${c}"/>
         <path class="mane-flow" d="M37.8 12.4 C32.5 10.6 27.2 12 24.8 15 C29.2 14 33.8 14.4 37.2 16 Z" fill="${s}"/>
-
-        <!-- Thick sloped neck & blunt rounded horse muzzle (not pointy/dog-like) -->
-        <path d="M36.8 18.5
-                 C39.2 13.8 42.2 10.8 45.8 10.2
-                 C48.2 9.8 50.5 10.8 52.2 12.4
-                 C53.2 13.4 53.2 15.2 52 16.2
-                 C50.8 17 48.6 16.8 46.8 16.2
-                 C45.2 15.6 44 16.6 42.5 19.2
-                 C41.2 21.5 39.8 22.6 37.8 22.2
-                 C36.4 22 36.2 20.2 36.8 18.5 Z" fill="${c}"/>
-
-        <!-- Compact upright ear -->
+        <path d="M36.8 18.5 C39.2 13.8 42.2 10.8 45.8 10.2 C48.2 9.8 50.5 10.8 52.2 12.4 C53.2 13.4 53.2 15.2 52 16.2 C50.8 17 48.6 16.8 46.8 16.2 C45.2 15.6 44 16.6 42.5 19.2 C41.2 21.5 39.8 22.6 37.8 22.2 C36.4 22 36.2 20.2 36.8 18.5 Z" fill="${c}"/>
         <path d="M46.2 10.5 L47.6 6.8 L49 10.7 Z" fill="${c}"/>
-
-        <!-- Subtle dark eye -->
         <circle cx="48.6" cy="12.3" r="0.85" fill="#111"/>
       </svg>`;
     }
@@ -179,15 +155,19 @@
 
     function resolveGiftIcon(giftName = "") {
       const lower = String(giftName).toLowerCase();
+      if (lower.includes("blow a kiss") || lower.includes("kiss")) return "💋";
       if (lower.includes("rose")) return "🌹";
-      if (lower.includes("heart") || lower.includes("love") || lower.includes("kiss")) return "🥰";
-      if (lower.includes("gg")) return "🎮";
-      if (lower.includes("tiktok")) return "🎵";
-      if (lower.includes("sunset") || lower.includes("palm") || lower.includes("beach")) return "🌴";
-      if (lower.includes("cat") || lower.includes("kitten")) return "🐱";
+      if (lower.includes("love")) return "🥰";
+      if (lower.includes("drink") || lower.includes("coffee") || lower.includes("tea") || lower.includes("cola")) return "🧋";
+      if (lower.includes("community") || lower.includes("cat") || lower.includes("kitten")) return "🐱";
+      if (lower.includes("treasure")) return "🧰";
+      if (lower.includes("south coast") || lower.includes("sunset") || lower.includes("palm") || lower.includes("beach")) return "🌴";
+      if (lower.includes("heart")) return "❤️";
       if (lower.includes("ice") || lower.includes("cream") || lower.includes("cone")) return "🍦";
-      if (lower.includes("coffee") || lower.includes("tea") || lower.includes("drink") || lower.includes("cola")) return "🧋";
+      if (lower.includes("gg")) return "🎮";
       if (lower.includes("evening") || lower.includes("sun")) return "🌞";
+      if (lower.includes("awesome")) return "⭐";
+      if (lower.includes("orange") || lower.includes("juice")) return "🍊";
       return GIFT_ICONS[Math.floor(Math.random() * GIFT_ICONS.length)].icon;
     }
 
@@ -347,7 +327,7 @@
     document.getElementById("btnTest").addEventListener("click", () => {
       if (raceFinished) resetRace();
       const h = HORSES[Math.floor(Math.random() * HORSES.length)];
-      moveHorse(h.id, { step: 14, points: 10, giftIcon: h.giftIcon || "🌹", giftLabel: h.giftName || "Rose", isGift: true });
+      moveHorse(h.id, { step: 14, points: 10, giftIcon: h.giftIcon || "🧋", giftLabel: h.giftName || "Drink", isGift: true });
       addFeed(`🎁 [TEST] ${h.giftIcon} ${h.giftName} -> ${h.flag} ${h.name} jumped forward!`, true);
     });
     document.getElementById("btnReset").addEventListener("click", resetRace);
