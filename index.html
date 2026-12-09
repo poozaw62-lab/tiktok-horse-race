@@ -28,13 +28,14 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      background: rgba(18, 21, 27, 0.82);
+      background: rgba(18, 21, 27, 0.86);
       border: 1px solid rgba(255, 255, 255, 0.14);
       padding: 6px 10px;
       border-radius: 12px;
       backdrop-filter: blur(6px);
       flex-wrap: wrap;
       justify-content: center;
+      max-width: 96vw;
     }
     .badge {
       font-size: 11px;
@@ -48,6 +49,19 @@
       background: rgba(105, 240, 174, 0.2);
       color: #69f0ae;
     }
+    .live-input {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 11px;
+      width: 190px;
+      outline: none;
+    }
+    .live-input::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
     button {
       border: none;
       border-radius: 7px;
@@ -57,6 +71,7 @@
       color: #fff;
       cursor: pointer;
     }
+    .b-conn { background: #00897b; }
     .b-auto { background: #2e7d32; }
     .b-auto.on { background: #ef6c00; }
     .b-test { background: #1e88e5; }
@@ -74,6 +89,8 @@
 <body>
   <div class="hud">
     <span id="wsBadge" class="badge">Disconnected</span>
+    <input id="liveLinkInput" class="live-input" type="text" placeholder="TikTok link or @username" />
+    <button class="b-conn" id="btnConnectLive">Connect Live</button>
     <button class="b-auto" id="btnAuto">Auto Print</button>
     <button class="b-test" id="btnTestLow">Small Gift</button>
     <button class="b-vip" id="btnTestVip">Big Gift (VIP)</button>
@@ -84,7 +101,7 @@
   <script type="module">
     import * as THREE from "three";
 
-    const WS_URL = "wss://tiktok-horse-race-srwp.onrender.com";
+    const BASE_WS_URL = "wss://tiktok-horse-race-srwp.onrender.com";
     const VIP_DIAMOND_THRESHOLD = 100;
 
     const SAMPLES = [
@@ -332,7 +349,6 @@
       return { x, z };
     }
 
-    // 2x2 grid spots on the paper bed
     const PRINT_SPOTS = [
       { cx: 285, cy: 285, r: 92 },
       { cx: 739, cy: 285, r: 92 },
@@ -471,7 +487,6 @@
       ctx.restore();
     }
 
-    // Step older prints downward by one notch every time a new print finishes
     function stepOldPrintsDownOneNotch(finishedJob) {
       const STEP_PX = 210;
       const prevHang = document.createElement("canvas");
@@ -483,7 +498,6 @@
       hCtx.fillRect(0, 0, hangCanvas.width, hangCanvas.height);
       hCtx.drawImage(prevHang, 0, STEP_PX);
 
-      // Draw the newly finished print at the top of the hanging strip so old ones move down one step
       drawPortraitCard(hCtx, 512, 115, 72, finishedJob.name, finishedJob.img, finishedJob.isVip, 1, true);
       hangTex.needsUpdate = true;
 
@@ -598,13 +612,59 @@
     document.getElementById("btnTestVip").addEventListener("click", () => runSample(true));
     document.getElementById("btnReset").addEventListener("click", resetAll);
 
+    // Extract username from TikTok link or @username
+    function parseTikTokTarget(rawValue) {
+      const clean = String(rawValue || "").trim();
+      if (!clean) return "";
+      const match = clean.match(/tiktok\.com\/@([A-Za-z0-9._]+)/i);
+      if (match && match[1]) return match[1];
+      return clean.replace(/^@+/, "").split(/[/?#]/)[0].trim();
+    }
+
     const wsBadge = document.getElementById("wsBadge");
-    function connectWS() {
-      const ws = new WebSocket(WS_URL);
+    const liveLinkInput = document.getElementById("liveLinkInput");
+    const btnConnectLive = document.getElementById("btnConnectLive");
+
+    let activeSocket = null;
+    let reconnectTimer = null;
+    let currentTarget = "";
+
+    function buildWsUrl(rawInput) {
+      const username = parseTikTokTarget(rawInput);
+      const url = new URL(BASE_WS_URL);
+      if (username) {
+        url.searchParams.set("user", username);
+        url.searchParams.set("username", username);
+      }
+      if (rawInput && rawInput.includes("tiktok.com")) {
+        url.searchParams.set("link", rawInput.trim());
+      }
+      return url.toString();
+    }
+
+    function connectWS(rawInput = currentTarget) {
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+      if (activeSocket) {
+        try { activeSocket.close(); } catch (e) {}
+        activeSocket = null;
+      }
+
+      const wsUrl = buildWsUrl(rawInput);
+      const username = parseTikTokTarget(rawInput);
+      wsBadge.textContent = username ? `Connecting @${username}...` : "Connecting...";
+      wsBadge.classList.remove("ok");
+
+      const ws = new WebSocket(wsUrl);
+      activeSocket = ws;
+
       ws.onopen = () => {
-        wsBadge.textContent = "Connected";
+        wsBadge.textContent = username ? `Connected (@${username})` : "Connected";
         wsBadge.classList.add("ok");
       };
+
       ws.onmessage = (ev) => {
         try {
           const d = JSON.parse(ev.data);
@@ -619,16 +679,36 @@
           }
         } catch (e) {}
       };
+
       ws.onclose = () => {
+        if (activeSocket !== ws) return;
         wsBadge.textContent = "Disconnected";
         wsBadge.classList.remove("ok");
-        setTimeout(connectWS, 3000);
+        reconnectTimer = setTimeout(() => connectWS(currentTarget), 3000);
       };
+
       ws.onerror = () => {
+        if (activeSocket !== ws) return;
         wsBadge.textContent = "Error";
         wsBadge.classList.remove("ok");
       };
     }
+
+    btnConnectLive.addEventListener("click", () => {
+      currentTarget = liveLinkInput.value.trim();
+      if (currentTarget) {
+        localStorage.setItem("tiktok_live_target", currentTarget);
+      } else {
+        localStorage.removeItem("tiktok_live_target");
+      }
+      connectWS(currentTarget);
+    });
+
+    liveLinkInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        btnConnectLive.click();
+      }
+    });
 
     let prev = performance.now();
     function animate(now) {
@@ -719,7 +799,13 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    connectWS();
+    const savedTarget = localStorage.getItem("tiktok_live_target") || "";
+    if (savedTarget) {
+      liveLinkInput.value = savedTarget;
+      currentTarget = savedTarget;
+    }
+
+    connectWS(currentTarget);
     requestAnimationFrame(animate);
   </script>
 </body>
