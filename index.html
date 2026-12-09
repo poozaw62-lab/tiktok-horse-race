@@ -131,6 +131,14 @@
     const machineGroup = new THREE.Group();
     scene.add(machineGroup);
 
+    // Top-back dark roll housing / lip (circled at top in reference)
+    const backRollHousing = new THREE.Mesh(
+      new THREE.BoxGeometry(3.45, 0.22, 0.32),
+      new THREE.MeshStandardMaterial({ color: 0x171a1f, roughness: 0.65, metalness: 0.25 })
+    );
+    backRollHousing.position.set(0, 0.08, -1.58);
+    machineGroup.add(backRollHousing);
+
     // Cream Paper Canvas (top deck + hanging front sheet)
     const sheetCanvas = document.createElement("canvas");
     sheetCanvas.width = 1024;
@@ -162,17 +170,32 @@
     hangPivot.position.set(0, -0.02, 1.65);
     machineGroup.add(hangPivot);
 
-    const hangPaper = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.05, 1.85), paperMat);
-    hangPaper.position.set(0, 0, 0.925);
+    const hangPaper = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.05, 1.95), paperMat);
+    hangPaper.position.set(0, 0, 0.975);
     hangPivot.add(hangPaper);
 
-    // Front Slot Bar / Lip
+    // Front Slot Bar + Curved Curl Lip + Slot Opening (circled at bottom in reference)
     const frontLip = new THREE.Mesh(
-      new THREE.BoxGeometry(3.26, 0.14, 0.24),
+      new THREE.BoxGeometry(3.3, 0.16, 0.28),
       new THREE.MeshStandardMaterial({ color: 0xd9c7a1, roughness: 0.65 })
     );
     frontLip.position.set(0, -0.06, 1.66);
     machineGroup.add(frontLip);
+
+    const frontCurlRoll = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.11, 3.24, 20),
+      new THREE.MeshStandardMaterial({ color: 0xeadcb9, roughness: 0.68 })
+    );
+    frontCurlRoll.rotation.z = Math.PI / 2;
+    frontCurlRoll.position.set(0, -0.15, 1.76);
+    machineGroup.add(frontCurlRoll);
+
+    const frontSlotDark = new THREE.Mesh(
+      new THREE.BoxGeometry(2.85, 0.06, 0.12),
+      new THREE.MeshStandardMaterial({ color: 0x1b1714, roughness: 0.9 })
+    );
+    frontSlotDark.position.set(0, -0.11, 1.72);
+    machineGroup.add(frontSlotDark);
 
     // Gantry Rails + Black Printhead Carriage
     const railMat = new THREE.MeshStandardMaterial({ color: 0xcfd8dc, metalness: 0.75, roughness: 0.25 });
@@ -224,7 +247,6 @@
       sparks.push(sp);
     }
 
-    // Print Slots on canvas (top area + lower area that scrolls/hangs down)
     const PRINT_SPOTS = [
       { cx: 290, cy: 300, r: 120, x3d: -0.75, z3d: -0.45 },
       { cx: 734, cy: 300, r: 120, x3d: 0.75,  z3d: -0.45 },
@@ -234,8 +256,8 @@
 
     let printCount = 0;
     let activeJob = null;
-    let hangAngle = 0.12;
-    let targetHangAngle = 0.12;
+    let hangAngle = 0.16;
+    let targetHangAngle = 0.16;
     let hopTimer = 0;
     let autoTimer = null;
 
@@ -254,12 +276,11 @@
       const slotIdx = printCount % 4;
       if (printCount > 0 && slotIdx === 0) {
         clearCreamCanvas();
-        targetHangAngle = 0.12;
+        targetHangAngle = 0.16;
       }
       printCount++;
 
-      // Scroll paper forward and let it hang down over the front edge
-      targetHangAngle = Math.min(1.28, 0.25 + slotIdx * 0.26);
+      targetHangAngle = Math.min(1.32, 0.28 + slotIdx * 0.26);
       hopTimer = 0.24;
 
       const img = await loadAvatar(avatarUrl);
@@ -275,19 +296,17 @@
 
     function drawProgress(job) {
       const p = Math.min(1, job.progress);
-      const { cx, cy, r } = job.spot.cx !== undefined ? job.spot : {};
+      const { cx, cy, r } = job.spot;
       const { name, img } = job;
       const angle = -Math.PI / 2 + Math.PI * 2 * Math.min(1, p * 1.35);
 
       sCtx.save();
-      // Draw circular outline
       sCtx.beginPath();
       sCtx.arc(cx, cy, r, -Math.PI / 2, angle);
       sCtx.lineWidth = 6;
       sCtx.strokeStyle = "#3a2b22";
       sCtx.stroke();
 
-      // Reveal photo / avatar inside circle
       if (p > 0.25) {
         const curR = Math.max(2, (r - 5) * Math.min(1, (p - 0.25) / 0.55));
         sCtx.save();
@@ -309,7 +328,6 @@
         sCtx.restore();
       }
 
-      // Draw TikTok account name below circle
       if (p > 0.55 && name) {
         sCtx.globalAlpha = Math.min(1, (p - 0.55) / 0.45);
         sCtx.font = "bold 25px sans-serif";
@@ -347,7 +365,7 @@
       printCount = 0;
       activeJob = null;
       laserDot.visible = false;
-      targetHangAngle = 0.12;
+      targetHangAngle = 0.16;
       clearCreamCanvas();
     }
 
@@ -391,7 +409,6 @@
       const dt = Math.min(0.05, (now - prev) / 1000);
       prev = now;
 
-      // Smoothly bend/hang paper over the front edge
       hangAngle += (targetHangAngle - hangAngle) * Math.min(1, dt * 4.5);
       hangPivot.rotation.x = hangAngle;
 
