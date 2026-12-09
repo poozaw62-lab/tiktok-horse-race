@@ -556,4 +556,588 @@
     machineGroup.add(carriageAssembly);
 
     const singleMetalBar = new THREE.Mesh(
-      new THREE
+      new THREE.CylinderGeometry(0.052, 0.052, railX * 2 + 0.06, 16),
+      railMat
+    );
+    singleMetalBar.rotation.z = Math.PI / 2;
+    carriageAssembly.add(singleMetalBar);
+
+    const blackHead = new THREE.Mesh(
+      new THREE.BoxGeometry(0.52, 0.23, 0.45),
+      new THREE.MeshStandardMaterial({ color: 0x16191d, metalness: 0.35, roughness: 0.45 })
+    );
+    blackHead.position.set(0, 0.06, 0);
+    blackHead.castShadow = true;
+    carriageAssembly.add(blackHead);
+
+    const laserBeam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.012, 0.025, 0.31, 12),
+      new THREE.MeshBasicMaterial({ color: 0xff1744, transparent: true, opacity: 0.85 })
+    );
+    laserBeam.position.set(0, -0.16, 0);
+    laserBeam.visible = false;
+    blackHead.add(laserBeam);
+
+    const laserDot = new THREE.Mesh(
+      new THREE.RingGeometry(0.02, 0.065, 24),
+      new THREE.MeshBasicMaterial({ color: 0xff1744, side: THREE.DoubleSide })
+    );
+    laserDot.rotation.x = -Math.PI / 2;
+    laserDot.position.set(0, -0.305, 0);
+    laserDot.visible = false;
+    blackHead.add(laserDot);
+
+    // Campfire Scene in the Lower Area
+    const campfireGroup = new THREE.Group();
+    campfireGroup.position.set(0, -0.62, 3.85);
+    scene.add(campfireGroup);
+
+    const emberGlow = new THREE.Mesh(
+      new THREE.SphereGeometry(0.72, 16, 12),
+      new THREE.MeshBasicMaterial({ color: 0xff5722, transparent: true, opacity: 0.35 })
+    );
+    emberGlow.scale.set(1.28, 0.48, 1.08);
+    emberGlow.position.set(0, 0.14, 0);
+    campfireGroup.add(emberGlow);
+
+    const logMat = new THREE.MeshStandardMaterial({
+      color: 0x3b1e0e,
+      emissive: 0x6a1b00,
+      emissiveIntensity: 0.5,
+      roughness: 0.88
+    });
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * Math.PI * 2;
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.105, 1.28, 10), logMat);
+      log.position.set(Math.cos(angle) * 0.28, 0.07, Math.sin(angle) * 0.28);
+      log.rotation.z = Math.PI / 2.35;
+      log.rotation.y = angle;
+      campfireGroup.add(log);
+    }
+
+    const flames = [];
+    const flameColors = [0xff2a00, 0xff6a00, 0xffab00, 0xfff176];
+    for (let i = 0; i < 12; i++) {
+      const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(0.16 + (i % 3) * 0.055, 0.74 + (i % 4) * 0.18, 14),
+        new THREE.MeshBasicMaterial({
+          color: flameColors[i % flameColors.length],
+          transparent: true,
+          opacity: 0.92
+        })
+      );
+      cone.position.set((i - 5.5) * 0.08, 0.38 + (i % 3) * 0.06, ((i % 3) - 1) * 0.11);
+      cone.userData.phase = i * 0.75;
+      cone.userData.baseX = cone.position.x;
+      campfireGroup.add(cone);
+      flames.push(cone);
+    }
+
+    const sparks = [];
+    const sparkGeo = new THREE.SphereGeometry(0.045, 8, 8);
+    for (let i = 0; i < 30; i++) {
+      const sp = new THREE.Mesh(
+        sparkGeo,
+        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xff6d00 : 0xffd54f })
+      );
+      sp.position.set((Math.random() - 0.5) * 1.4, 0.2 + Math.random() * 1.1, (Math.random() - 0.5) * 0.95);
+      sp.userData.v = 0.015 + Math.random() * 0.022;
+      sp.userData.drift = (Math.random() - 0.5) * 0.008;
+      campfireGroup.add(sp);
+      sparks.push(sp);
+    }
+
+    function canvasTo3D(cx, cy) {
+      const u = cx / sheetCanvas.width;
+      const v = cy / sheetCanvas.height;
+      const x = (u - 0.5) * PAPER_W;
+      const z = PAPER_Z0 + (v - 0.5) * PAPER_D;
+      return { x, z };
+    }
+
+    const PRINT_SPOTS = [
+      { cx: 285, cy: 285, r: 92 },
+      { cx: 739, cy: 285, r: 92 },
+      { cx: 285, cy: 735, r: 92 },
+      { cx: 739, cy: 735, r: 92 }
+    ];
+
+    let spotIndex = 0;
+    let activeJob = null;
+    let queue = [];
+    let autoTimer = null;
+
+    let stepPulse = 0;
+    let hangDropSteps = 0;
+    let targetHangDropSteps = 0;
+
+    function isBigGiftTier(item) {
+      const value = Number(
+        item.diamonds ?? item.diamondCount ?? item.giftValue ?? item.coins ?? item.coinCount ?? 0
+      );
+      return Boolean(item.isVip) || value >= VIP_DIAMOND_THRESHOLD;
+    }
+
+    function loadAvatar(url) {
+      return new Promise((resolve) => {
+        if (!url) return resolve(null);
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    function drawPortraitCard(ctx, cx, cy, r, name, img, isVip, p = 1, compact = false) {
+      ctx.save();
+
+      if (isVip) {
+        const grad = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.4);
+        grad.addColorStop(0, "rgba(255, 215, 0, 0.35)");
+        grad.addColorStop(1, "rgba(255, 160, 0, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (p > 0.2) {
+          ctx.globalAlpha = Math.min(1, (p - 0.2) / 0.25);
+          const bw = compact ? 84 : 96;
+          const bh = compact ? 26 : 30;
+          const by = cy - r - bh - 6;
+          ctx.fillStyle = "#b8860b";
+          ctx.beginPath();
+          ctx.roundRect(cx - bw / 2, by, bw, bh, bh / 2);
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = "#ffe066";
+          ctx.stroke();
+
+          ctx.fillStyle = "#fff8dc";
+          ctx.font = `bold ${compact ? 15 : 17}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("★ VIP ★", cx, by + bh / 2 + 1);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      const circleFrac = Math.min(1, p / 0.42);
+      if (isVip) {
+        const goldGrad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+        goldGrad.addColorStop(0, "#ffd700");
+        goldGrad.addColorStop(0.5, "#fff3a1");
+        goldGrad.addColorStop(1, "#c58b00");
+        ctx.strokeStyle = goldGrad;
+        ctx.lineWidth = compact ? 8 : 10;
+      } else {
+        ctx.strokeStyle = "#3a2b22";
+        ctx.lineWidth = compact ? 4 : 5.5;
+      }
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * circleFrac);
+      ctx.stroke();
+
+      if (p > 0.32) {
+        const fillFrac = Math.min(1, (p - 0.32) / 0.52);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r - (isVip ? 5 : 3), 0, Math.PI * 2);
+        ctx.clip();
+
+        ctx.globalAlpha = fillFrac;
+        if (isVip) {
+          ctx.filter = "saturate(1.35) contrast(1.08)";
+        }
+
+        if (img) {
+          ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
+        } else {
+          if (isVip) {
+            const bgGrad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+            bgGrad.addColorStop(0, "#ff512f");
+            bgGrad.addColorStop(0.5, "#dd2476");
+            bgGrad.addColorStop(1, "#f7971e");
+            ctx.fillStyle = bgGrad;
+          } else {
+            ctx.fillStyle = "#5c6bc0";
+          }
+          ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+          ctx.filter = "none";
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `bold ${compact ? 42 : 52}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText((name[0] || "T").toUpperCase(), cx, cy + 2);
+        }
+        ctx.restore();
+      }
+
+      if (p > 0.78 && name) {
+        ctx.globalAlpha = Math.min(1, (p - 0.78) / 0.22);
+        ctx.textAlign = "center";
+        if (isVip) {
+          ctx.font = `bold ${compact ? 18 : 22}px sans-serif`;
+          ctx.fillStyle = "#b8860b";
+          ctx.fillText(`👑 ${name}`, cx, cy + r + (compact ? 22 : 28));
+        } else {
+          ctx.font = `bold ${compact ? 17 : 20}px sans-serif`;
+          ctx.fillStyle = "#241b14";
+          ctx.fillText(name, cx, cy + r + (compact ? 21 : 26));
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function stepOldPrintsDownOneNotch(finishedJob, resetTopSheet = false) {
+      const STEP_PX = 210;
+      const prevHang = document.createElement("canvas");
+      prevHang.width = hangCanvas.width;
+      prevHang.height = hangCanvas.height;
+      prevHang.getContext("2d").drawImage(hangCanvas, 0, 0);
+
+      hCtx.fillStyle = "#f2e7cc";
+      hCtx.fillRect(0, 0, hangCanvas.width, hangCanvas.height);
+      hCtx.drawImage(prevHang, 0, STEP_PX);
+
+      drawPortraitCard(hCtx, 512, 115, 72, finishedJob.name, finishedJob.img, finishedJob.isVip, 1, true);
+      hangTex.needsUpdate = true;
+
+      if (resetTopSheet) {
+        clearCreamCanvas();
+      }
+
+      soundEngine.playStepTick();
+      stepPulse = 1;
+      targetHangDropSteps = Math.min(12, targetHangDropSteps + 1);
+    }
+
+    function enqueuePrint(item) {
+      soundEngine.unlock();
+      queue.push(item);
+      processNextInQueue();
+    }
+
+    async function processNextInQueue() {
+      if (activeJob || queue.length === 0) return;
+
+      const item = queue.shift();
+      const img = await loadAvatar(item.avatarUrl);
+      const spot = PRINT_SPOTS[spotIndex];
+      const center3D = canvasTo3D(spot.cx, spot.cy);
+
+      activeJob = {
+        phase: "moving",
+        progress: 0,
+        spot,
+        center3D,
+        name: String(item.name || "TikTok User").trim(),
+        img,
+        isVip: isBigGiftTier(item)
+      };
+    }
+
+    function getLaserCanvasPoint(job) {
+      const p = Math.min(1, job.progress);
+      const { cx, cy, r } = job.spot;
+
+      if (p <= 0.42) {
+        const t = p / 0.42;
+        const angle = -Math.PI / 2 + Math.PI * 2 * t;
+        return {
+          lx: cx + Math.cos(angle) * r,
+          ly: cy + Math.sin(angle) * r
+        };
+      }
+      if (p <= 0.82) {
+        const t = (p - 0.42) / 0.40;
+        const angle = t * Math.PI * 6;
+        const rad = r * 0.82 * (1 - t * 0.85);
+        return {
+          lx: cx + Math.cos(angle) * rad,
+          ly: cy + Math.sin(angle) * rad
+        };
+      }
+      const t = (p - 0.82) / 0.18;
+      return {
+        lx: cx - r * 0.85 + r * 1.7 * t,
+        ly: cy + r + 24
+      };
+    }
+
+    function drawProgress(job) {
+      const p = Math.min(1, job.progress);
+      const { cx, cy, r } = job.spot;
+      drawPortraitCard(sCtx, cx, cy, r, job.name, job.img, job.isVip, p, true);
+      sheetTex.needsUpdate = true;
+    }
+
+    function runSample(forceVip = null) {
+      soundEngine.unlock();
+      if (forceVip === true) {
+        enqueuePrint({ name: "VIP_King", avatarUrl: "", diamonds: 500, isVip: true });
+        return;
+      }
+      if (forceVip === false) {
+        enqueuePrint({ name: "RoseFan", avatarUrl: "", diamonds: 1, isVip: false });
+        return;
+      }
+      const s = SAMPLES[Math.floor(Math.random() * SAMPLES.length)];
+      enqueuePrint(s);
+    }
+
+    function toggleAuto() {
+      soundEngine.unlock();
+      const btn = document.getElementById("btnAuto");
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        btn.textContent = "Auto Print";
+        btn.classList.remove("on");
+        return;
+      }
+      btn.textContent = "Stop Auto";
+      btn.classList.add("on");
+      runSample();
+      autoTimer = setInterval(runSample, 1650);
+    }
+
+    function resetAll() {
+      if (autoTimer) toggleAuto();
+      soundEngine.stopLaser();
+      queue = [];
+      spotIndex = 0;
+      activeJob = null;
+      stepPulse = 0;
+      hangDropSteps = 0;
+      targetHangDropSteps = 0;
+      topPaper.position.z = PAPER_Z0;
+      laserBeam.visible = false;
+      laserDot.visible = false;
+      clearCreamCanvas();
+      clearHangCanvas();
+    }
+
+    const btnSound = document.getElementById("btnSound");
+    btnSound.addEventListener("click", () => {
+      const nextState = !soundEngine.isEnabled();
+      soundEngine.setEnabled(nextState);
+      btnSound.textContent = nextState ? "Laser On" : "Laser Muted";
+      btnSound.classList.toggle("muted", !nextState);
+    });
+
+    document.getElementById("btnAuto").addEventListener("click", toggleAuto);
+    document.getElementById("btnTestLow").addEventListener("click", () => runSample(false));
+    document.getElementById("btnTestVip").addEventListener("click", () => runSample(true));
+    document.getElementById("btnReset").addEventListener("click", resetAll);
+
+    function parseTikTokTarget(rawValue) {
+      const clean = String(rawValue || "").trim();
+      if (!clean) return "";
+      const match = clean.match(/tiktok\.com\/@([A-Za-z0-9._]+)/i);
+      if (match && match[1]) return match[1];
+      return clean.replace(/^@+/, "").split(/[/?#]/)[0].trim();
+    }
+
+    const wsBadge = document.getElementById("wsBadge");
+    const liveLinkInput = document.getElementById("liveLinkInput");
+    const btnConnectLive = document.getElementById("btnConnectLive");
+
+    let activeSocket = null;
+    let reconnectTimer = null;
+    let currentTarget = "";
+
+    function buildWsUrl(rawInput) {
+      const username = parseTikTokTarget(rawInput);
+      const url = new URL(BASE_WS_URL);
+      if (username) {
+        url.searchParams.set("user", username);
+        url.searchParams.set("username", username);
+      }
+      if (rawInput && rawInput.includes("tiktok.com")) {
+        url.searchParams.set("link", rawInput.trim());
+      }
+      return url.toString();
+    }
+
+    function connectWS(rawInput = currentTarget) {
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+      if (activeSocket) {
+        try { activeSocket.close(); } catch (e) {}
+        activeSocket = null;
+      }
+
+      const wsUrl = buildWsUrl(rawInput);
+      const username = parseTikTokTarget(rawInput);
+      wsBadge.textContent = username ? `Connecting @${username}...` : "Connecting...";
+      wsBadge.classList.remove("ok");
+
+      const ws = new WebSocket(wsUrl);
+      activeSocket = ws;
+
+      ws.onopen = () => {
+        wsBadge.textContent = username ? `Connected (@${username})` : "Connected";
+        wsBadge.classList.add("ok");
+      };
+
+      ws.onmessage = (ev) => {
+        try {
+          const d = JSON.parse(ev.data);
+          if (d.type === "reset") { resetAll(); return; }
+          if (d.type === "gift" || d.type === "comment") {
+            enqueuePrint({
+              name: d.nickname || d.uniqueId || "TikTok User",
+              avatarUrl: d.profilePictureUrl || "",
+              diamonds: d.diamondCount ?? d.giftValue ?? d.coins ?? d.coinCount ?? 0,
+              isVip: Boolean(d.isVip)
+            });
+          }
+        } catch (e) {}
+      };
+
+      ws.onclose = () => {
+        if (activeSocket !== ws) return;
+        wsBadge.textContent = "Disconnected";
+        wsBadge.classList.remove("ok");
+        reconnectTimer = setTimeout(() => connectWS(currentTarget), 3000);
+      };
+
+      ws.onerror = () => {
+        if (activeSocket !== ws) return;
+        wsBadge.textContent = "Error";
+        wsBadge.classList.remove("ok");
+      };
+    }
+
+    btnConnectLive.addEventListener("click", () => {
+      soundEngine.unlock();
+      currentTarget = liveLinkInput.value.trim();
+      if (currentTarget) {
+        localStorage.setItem("tiktok_live_target", currentTarget);
+      } else {
+        localStorage.removeItem("tiktok_live_target");
+      }
+      connectWS(currentTarget);
+    });
+
+    liveLinkInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        btnConnectLive.click();
+      }
+    });
+
+    let prev = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - prev) / 1000);
+      prev = now;
+
+      if (stepPulse > 0) {
+        stepPulse = Math.max(0, stepPulse - dt * 2.8);
+        const wave = Math.sin(stepPulse * Math.PI);
+        topPaper.position.z = PAPER_Z0 + wave * 0.1;
+      } else {
+        topPaper.position.z = PAPER_Z0;
+      }
+
+      hangDropSteps += (targetHangDropSteps - hangDropSteps) * Math.min(1, dt * 4.5);
+      hangPivot.position.y = -0.14 - Math.min(0.95, hangDropSteps * 0.08);
+      hangPivot.rotation.x = Math.min(1.52, 1.36 + Math.min(0.16, hangDropSteps * 0.015));
+
+      if (activeJob) {
+        if (activeJob.phase === "moving") {
+          const startPt = canvasTo3D(activeJob.spot.cx, activeJob.spot.cy - activeJob.spot.r);
+          const dx = startPt.x - blackHead.position.x;
+          const dz = startPt.z - carriageAssembly.position.z;
+
+          blackHead.position.x += dx * Math.min(1, dt * 16);
+          carriageAssembly.position.z += dz * Math.min(1, dt * 16);
+
+          if (Math.hypot(dx, dz) < 0.04) {
+            activeJob.phase = "drawing";
+            laserBeam.visible = true;
+            laserDot.visible = true;
+            soundEngine.startLaser(activeJob.isVip);
+          }
+        } else if (activeJob.phase === "drawing") {
+          activeJob.progress += dt * 1.45;
+          soundEngine.updateLaserPitch(activeJob.progress, activeJob.isVip);
+
+          const { lx, ly } = getLaserCanvasPoint(activeJob);
+          const target3D = canvasTo3D(lx, ly);
+
+          blackHead.position.x = target3D.x;
+          carriageAssembly.position.z = target3D.z;
+
+          drawProgress(activeJob);
+
+          if (activeJob.progress >= 1) {
+            const finishedJob = activeJob;
+            activeJob = null;
+            laserBeam.visible = false;
+            laserDot.visible = false;
+            soundEngine.stopLaser();
+
+            spotIndex++;
+            const resetTopSheet = spotIndex >= PRINT_SPOTS.length;
+            if (resetTopSheet) {
+              spotIndex = 0;
+            }
+            stepOldPrintsDownOneNotch(finishedJob, resetTopSheet);
+
+            processNextInQueue();
+          }
+        }
+      }
+
+      flames.forEach((f, idx) => {
+        const t = now * 0.011 + f.userData.phase;
+        f.scale.y = 0.8 + Math.sin(t * 1.9) * 0.32;
+        f.scale.x = 0.9 + Math.cos(t * 1.4) * 0.15;
+        f.rotation.z = Math.sin(t) * 0.18;
+        f.position.x = f.userData.baseX + Math.sin(t * 1.2 + idx) * 0.03;
+      });
+
+      emberGlow.scale.set(
+        1.28 + Math.sin(now * 0.014) * 0.1,
+        0.48 + Math.cos(now * 0.018) * 0.06,
+        1.08
+      );
+
+      fireLight.intensity = 4.8 + Math.sin(now * 0.015) * 1.1;
+      sparks.forEach((sp) => {
+        sp.position.y += sp.userData.v;
+        sp.position.x += sp.userData.drift + Math.sin(now * 0.008 + sp.position.y * 4) * 0.004;
+        if (sp.position.y > 1.55) {
+          sp.position.y = 0.18;
+          sp.position.x = (Math.random() - 0.5) * 1.3;
+        }
+      });
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const savedTarget = localStorage.getItem("tiktok_live_target") || "";
+    if (savedTarget) {
+      liveLinkInput.value = savedTarget;
+      currentTarget = savedTarget;
+    }
+
+    connectWS(currentTarget);
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
