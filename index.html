@@ -3,397 +3,571 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TikTok Live Flag Horse Race</title>
+  <title>TikTok Live Printer Machine</title>
   <style>
-    *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-    body{background:#090d10;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:10px}
-    .app-shell{width:100%;max-width:1000px;background:#11181f;border:1px solid #23303d;border-radius:14px;overflow:hidden;box-shadow:0 12px 35px rgba(0,0,0,.55)}
-    .top-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:linear-gradient(90deg,#151f29,#1b2836);border-bottom:1px solid #273747}
-    .leaderboard{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .leader-card{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.14);padding:5px 10px;border-radius:999px;font-size:13px;font-weight:700}
-    .leader-card.rank-1{border-color:#ffd54f;box-shadow:0 0 12px rgba(255,213,79,.35)}
-    .leader-card.rank-2{border-color:#cfd8dc}
-    .leader-card.rank-3{border-color:#ffab91}
-    .leader-score{background:#263545;color:#7ef9a9;padding:2px 7px;border-radius:999px;font-size:12px}
-    .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .status-badge{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#2b1d1d;color:#ff8a80;border:1px solid #5c2b2b}
-    .status-badge.connected{background:#143322;color:#69f0ae;border-color:#256442}
-    button{border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer}
-    .btn-auto{background:#2e7d32;color:#fff}.btn-auto.active{background:#f57c00;color:#fff}
-    .btn-test{background:#1e88e5;color:#fff}.btn-reset{background:#e53935;color:#fff}
-    .arena-wrapper{position:relative;width:100%;overflow-x:auto;background:#1b5e20}
-    .race-track{position:relative;width:100%;min-width:780px;background:repeating-linear-gradient(90deg,#2e7d32 0,#2e7d32 72px,#388e3c 72px,#388e3c 144px);background-position-x:0;padding:6px 0}
-    .race-track.scrolling{animation:turfScroll 1.1s linear infinite}
-    @keyframes turfScroll{from{background-position-x:0px}to{background-position-x:-144px}}
-    .lane{position:relative;width:100%;height:64px;display:flex;align-items:center;border-bottom:1px dashed rgba(255,255,255,.22);overflow:hidden}
-    .lane:last-child{border-bottom:none}
-    .left-gift-guide{position:relative;z-index:3;margin-left:8px;display:inline-flex;align-items:center;gap:6px;background:rgba(9,13,16,.72);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px 9px 3px 4px;flex-shrink:0;user-select:none}
-    .guide-gift-icon{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:rgba(255,213,79,.18);border:1.5px solid rgba(255,213,79,.85);font-size:20px;line-height:1}
-    .guide-country-text{display:flex;flex-direction:column;line-height:1.1}
-    .guide-flag-row{font-size:12px;font-weight:800;color:#fff;white-space:nowrap}
-    .guide-gift-label{font-size:10px;font-weight:600;color:#ffd54f;white-space:nowrap}
-    .lane-watermark{position:absolute;left:56%;top:50%;transform:translate(calc(-50% + var(--wm-shift,0px)),-50%);transition:transform .35s linear;font-size:16px;font-weight:900;letter-spacing:3px;color:rgba(255,255,255,.22);pointer-events:none;user-select:none;white-space:nowrap;z-index:2}
-    .runner{position:absolute;left:138px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;z-index:5;transition:left .38s cubic-bezier(.22,1,.36,1);will-change:left}
-    .gift-trail{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.38);border-radius:999px;padding:2px 6px;min-height:38px}
-    .gift-badge{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);border:1.5px solid rgba(255,213,79,.9);font-size:20px;line-height:1;flex-shrink:0}
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #1d2633, #090c10 75%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
 
-    .flag-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(15,23,30,.72);border:1px solid rgba(255,255,255,.45);border-radius:6px;padding:2px 6px;font-size:16px;line-height:1;font-weight:700;white-space:nowrap}
-    .score-pill{font-size:11px;background:rgba(255,255,255,.18);color:#fff;padding:1px 5px;border-radius:4px;font-weight:700}
+    .top-panel {
+      width: 100%;
+      max-width: 560px;
+      background: rgba(17, 24, 34, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
 
-    .horse-svg{width:96px;height:56px;overflow:visible;flex-shrink:0;animation:hBob .36s infinite ease-in-out}
-    .leg-f1{transform-origin:45px 27px;animation:legFront1 .36s infinite ease-in-out}
-    .leg-f2{transform-origin:43px 27px;animation:legFront2 .36s infinite ease-in-out}
-    .leg-b1{transform-origin:24px 27px;animation:legBack1 .36s infinite ease-in-out}
-    .leg-b2{transform-origin:22px 27px;animation:legBack2 .36s infinite ease-in-out}
-    .mane-flow,.tail-flow{animation:hFlow .36s infinite ease-in-out}
-    .mane-flow{transform-origin:45px 14px}
-    .tail-flow{transform-origin:21px 23px}
+    .status-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 82, 82, 0.16);
+      color: #ff8a80;
+      border: 1px solid rgba(255, 82, 82, 0.4);
+    }
+    .status-pill.connected {
+      background: rgba(105, 240, 174, 0.16);
+      color: #69f0ae;
+      border-color: rgba(105, 240, 174, 0.4);
+    }
 
-    .runner.moving .horse-svg,.runner.moving .leg-f1,.runner.moving .leg-f2,.runner.moving .leg-b1,.runner.moving .leg-b2,.runner.moving .mane-flow,.runner.moving .tail-flow{animation-duration:.22s}
-    .runner.boosting .horse-svg,.runner.boosting .leg-f1,.runner.boosting .leg-f2,.runner.boosting .leg-b1,.runner.boosting .leg-b2,.runner.boosting .mane-flow,.runner.boosting .tail-flow{animation-duration:.15s}
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.96); }
+    .btn-auto { background: #2e7d32; }
+    .btn-auto.active { background: #ef6c00; }
+    .btn-print { background: #1e88e5; }
+    .btn-clear { background: #d32f2f; }
 
-    @keyframes hBob{0%,100%{transform:translateY(0px) rotate(1deg)}50%{transform:translateY(-2.5px) rotate(1.8deg)}}
-    @keyframes legFront1{0%,100%{transform:rotate(28deg)}50%{transform:rotate(-22deg)}}
-    @keyframes legFront2{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(26deg)}}
-    @keyframes legBack1{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(18deg)}}
-    @keyframes legBack2{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-22deg)}}
-    @keyframes hFlow{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-7deg)}}
+    /* Machine Stage */
+    .machine-stage {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(180deg, #2b2f36 0%, #171a1f 100%);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 18px 16px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+    }
 
-    .finish-line{position:absolute;top:0;bottom:0;right:36px;width:14px;z-index:4;background-image:linear-gradient(45deg,#fff 25%,transparent 25%),linear-gradient(-45deg,#fff 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#111 75%),linear-gradient(-45deg,transparent 75%,#111 75%);background-size:14px 14px;background-color:#111;opacity:.9}
-    .photo-finish-banner{display:none;position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.58);align-items:center;justify-content:center;flex-direction:column;text-align:center;backdrop-filter:blur(2px)}
-    .photo-finish-banner.show{display:flex}
-    .photo-finish-title{font-size:38px;font-weight:900;letter-spacing:4px;color:#fff176}
-    .photo-finish-sub{margin-top:8px;font-size:16px;font-weight:700;color:#fff}
-    .feed-box{padding:10px 14px;background:#0d1318;border-top:1px solid #23303d;max-height:120px;overflow-y:auto;font-size:12px;line-height:1.55;color:#cfd8dc}
-    .feed-item.boost{color:#ffd54f;font-weight:700}
+    /* Gantry rails */
+    .rail-top, .rail-bottom {
+      position: relative;
+      height: 10px;
+      background: linear-gradient(90deg, #78909c, #eceff1, #546e7a);
+      border-radius: 999px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+      z-index: 15;
+    }
+    .rail-top { margin-bottom: -4px; }
+    .rail-bottom { margin-top: -4px; }
+
+    /* Print bed & paper */
+    .print-bed {
+      position: relative;
+      background: #23272e;
+      border-radius: 14px;
+      padding: 16px;
+      overflow: hidden;
+      min-height: 410px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .paper-sheet {
+      position: relative;
+      width: 100%;
+      min-height: 360px;
+      background: linear-gradient(180deg, #f7f3e8 0%, #efe8d5 100%);
+      color: #1c222b;
+      border-radius: 10px;
+      padding: 16px 14px 22px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(180, 160, 120, 0.25);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 4;
+    }
+
+    .paper-sheet.feeding {
+      transform: translateY(18px);
+    }
+
+    .paper-header {
+      text-align: center;
+      border-bottom: 2px dashed rgba(28, 34, 43, 0.18);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .paper-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #b71c1c;
+    }
+    .paper-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #546e7a;
+      margin-top: 2px;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .print-slot {
+      position: relative;
+      background: rgba(255, 255, 255, 0.72);
+      border: 2px dashed rgba(30, 41, 59, 0.25);
+      border-radius: 14px;
+      height: 118px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+      overflow: hidden;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .print-slot.active-print {
+      border-style: solid;
+      border-color: #ff4081;
+      box-shadow: 0 0 14px rgba(255, 64, 129, 0.35);
+    }
+
+    .slot-placeholder {
+      font-size: 11px;
+      font-weight: 700;
+      color: #90a4ae;
+    }
+
+    .avatar-ring {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, #ff4081, #ffab00, #00e5ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 5px;
+      animation: popIn 0.35s ease;
+    }
+
+    .avatar-circle {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #16202a;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      overflow: hidden;
+    }
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .slot-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: #111827;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .slot-gift-tag {
+      margin-top: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #fff3cd;
+      color: #795548;
+      border: 1px solid #ffe082;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .banner-card {
+      grid-column: span 2;
+      height: 76px;
+      flex-direction: row;
+      gap: 10px;
+      background: linear-gradient(90deg, rgba(255, 235, 238, 0.9), rgba(255, 248, 225, 0.9));
+      border-style: solid;
+      border-color: rgba(233, 30, 99, 0.35);
+    }
+    .banner-emoji { font-size: 28px; }
+    .banner-text-wrap { text-align: left; }
+    .banner-main { font-size: 13px; font-weight: 900; color: #c2185b; }
+    .banner-sub { font-size: 11px; font-weight: 600; color: #37474f; }
+
+    /* Moving Printhead Carriage */
+    .printhead {
+      position: absolute;
+      top: 40px;
+      left: 40px;
+      width: 68px;
+      height: 54px;
+      background: linear-gradient(145deg, #455a64, #263238);
+      border: 2px solid #cfd8dc;
+      border-radius: 10px;
+      z-index: 20;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+      transition: left 0.35s ease, top 0.35s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .printhead-led {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #00e676;
+      box-shadow: 0 0 10px #00e676;
+      margin-bottom: 4px;
+    }
+    .printhead-nozzle {
+      width: 18px;
+      height: 8px;
+      background: #ffd54f;
+      border-radius: 0 0 6px 6px;
+    }
+    .laser-beam {
+      position: absolute;
+      top: 52px;
+      width: 4px;
+      height: 22px;
+      background: linear-gradient(180deg, rgba(255, 64, 129, 0.9), rgba(255, 64, 129, 0));
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .printhead.printing .laser-beam { opacity: 1; }
+
+    /* Bottom Front Output Roller */
+    .output-tray {
+      margin-top: 10px;
+      background: #12151a;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #b0bec5;
+    }
+    .printed-count {
+      font-weight: 800;
+      color: #ffd54f;
+    }
+
+    .feed-log {
+      width: 100%;
+      max-width: 560px;
+      margin-top: 12px;
+      background: rgba(13, 18, 24, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 8px 12px;
+      max-height: 92px;
+      overflow-y: auto;
+      font-size: 12px;
+      color: #cfd8dc;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <div class="top-bar">
-      <div class="leaderboard" id="leaderboard"></div>
-      <div class="controls">
-        <span id="connStatus" class="status-badge">Disconnected</span>
-        <button class="btn-auto" id="btnAuto">Auto Run</button>
-        <button class="btn-test" id="btnTest">Test Gift Jump</button>
-        <button class="btn-reset" id="btnReset">Reset Race</button>
-      </div>
+  <div class="top-panel">
+    <span id="wsStatus" class="status-pill">Disconnected</span>
+    <div class="btn-group">
+      <button class="btn-auto" id="btnAuto">Auto Print</button>
+      <button class="btn-print" id="btnTest">Test Gift Print</button>
+      <button class="btn-clear" id="btnClear">Reset Sheet</button>
     </div>
-    <div class="arena-wrapper" id="arenaWrapper">
-      <div class="race-track" id="raceTrack">
-        <div class="finish-line"></div>
-        <div class="photo-finish-banner" id="photoFinish">
-          <div class="photo-finish-title">PHOTO FINISH</div>
-          <div class="photo-finish-sub" id="photoFinishWinner"></div>
+  </div>
+
+  <div class="machine-stage">
+    <div class="rail-top"></div>
+    <div class="print-bed" id="printBed">
+      <div class="printhead" id="printhead">
+        <div class="printhead-led"></div>
+        <div class="printhead-nozzle"></div>
+        <div class="laser-beam"></div>
+      </div>
+
+      <div class="paper-sheet" id="paperSheet">
+        <div class="paper-header">
+          <div class="paper-title">LIVE GIFT PRINTER</div>
+          <div class="paper-sub">Send Gifts or Comment 1–6 to Print Your Card</div>
         </div>
+        <div class="slots-grid" id="slotsGrid"></div>
       </div>
     </div>
-    <div class="feed-box" id="feedBox">
-      <div>Live Events: Waiting for TikTok comments &amp; gifts...</div>
+    <div class="rail-bottom"></div>
+
+    <div class="output-tray">
+      <span>🖨️ Auto-Feed Ready</span>
+      <span>Printed: <span class="printed-count" id="printedCount">0</span></span>
     </div>
+  </div>
+
+  <div class="feed-log" id="feedLog">
+    <div>Waiting for TikTok Live gifts &amp; comments...</div>
   </div>
 
   <script>
     const WS_URL = "wss://tiktok-horse-race-srwp.onrender.com";
-    const FINISH_LINE_OFFSET = 220;
-    const START_LEFT = 138;
+    const TOTAL_SLOTS = 4;
 
-    const GIFT_ICONS = [
-      { name: "Blow a kiss", icon: "💋" },
-      { name: "Rose", icon: "🌹" },
-      { name: "Love you so much", icon: "🥰" },
-      { name: "Drink", icon: "🧋" },
-      { name: "Community Gift", icon: "🐱" },
-      { name: "Treasure Box", icon: "🧰" },
-      { name: "South Coast Vibes", icon: "🌴" },
-      { name: "Heart Me", icon: "❤️" },
-      { name: "Cat", icon: "🐱" },
-      { name: "Ice Cream", icon: "🍦" },
-      { name: "Good Evening", icon: "🌞" },
-      { name: "Orange Juice", icon: "🍊" }
+    const SAMPLE_USERS = [
+      { name: "Kay", emoji: "🌸", gift: "Rose 🌹", msg: "Big hug & thanks!" },
+      { name: "Brayan", emoji: "😎", gift: "Heart Me ❤️", msg: "Stay awesome!" },
+      { name: "Lany", emoji: "✨", gift: "Ice Cream 🍦", msg: "Love from live!" },
+      { name: "Leo", emoji: "🔥", gift: "GG 🎮", msg: "Top supporter!" },
+      { name: "Mina", emoji: "💖", gift: "Blow a kiss 💋", msg: "Sweet vibes!" },
+      { name: "Alex", emoji: "🌟", gift: "You're awesome ⭐", msg: "Keep shining!" }
     ];
 
-    const HORSES = [
-      { id: 1,  code: "ID", name: "INDONESIA", flag: "🇮🇩", giftIcon: "💋", giftName: "Blow a kiss",       glow: "#ff6ec7", tint: "#ff9ed6", score: 0, progress: 0, gifts: [] },
-      { id: 2,  code: "VN", name: "VIETNAM",   flag: "🇻🇳", giftIcon: "🥰", giftName: "Love you so much",  glow: "#ffd54f", tint: "#ffe082", score: 0, progress: 0, gifts: [] },
-      { id: 3,  code: "PH", name: "FILIPINA",  flag: "🇵🇭", giftIcon: "🧋", giftName: "Drink",             glow: "#e040fb", tint: "#ea80fc", score: 0, progress: 0, gifts: [] },
-      { id: 4,  code: "TH", name: "THAILAND",  flag: "🇹🇭", giftIcon: "🐱", giftName: "Community Gift",    glow: "#00e5ff", tint: "#84ffff", score: 0, progress: 0, gifts: [] },
-      { id: 5,  code: "TW", name: "TAIWAN",    flag: "🇹🇼", giftIcon: "🧰", giftName: "Treasure Box",      glow: "#ff9100", tint: "#ffd180", score: 0, progress: 0, gifts: [] },
-      { id: 6,  code: "GT", name: "GUATEMALA", flag: "🇬🇹", giftIcon: "🌴", giftName: "South Coast Vibes", glow: "#00e676", tint: "#69f0ae", score: 0, progress: 0, gifts: [] },
-      { id: 7,  code: "MM", name: "MYANMAR",   flag: "🇲🇲", giftIcon: "❤️", giftName: "Heart Me",          glow: "#ffea00", tint: "#ffff8d", score: 0, progress: 0, gifts: [] },
-      { id: 8,  code: "AU", name: "AUSTRALIA", flag: "🇦🇺", giftIcon: "🍦", giftName: "Ice Cream",         glow: "#40c4ff", tint: "#80d8ff", score: 0, progress: 0, gifts: [] },
-      { id: 9,  code: "UK", name: "UK",        flag: "🇬🇧", giftIcon: "🎮", giftName: "GG",                glow: "#ff5252", tint: "#ff8a80", score: 0, progress: 0, gifts: [] },
-      { id: 10, code: "HN", name: "HONDURAS",  flag: "🇭🇳", giftIcon: "🌞", giftName: "Good Evening",      glow: "#69f0ae", tint: "#b9f6ca", score: 0, progress: 0, gifts: [] },
-      { id: 11, code: "MX", name: "MEXICO",    flag: "🇲🇽", giftIcon: "⭐", giftName: "You're awesome",    glow: "#ffd740", tint: "#ffe57f", score: 0, progress: 0, gifts: [] },
-      { id: 12, code: "US", name: "USA",       flag: "🇺🇸", giftIcon: "🍊", giftName: "Orange Juice",      glow: "#b388ff", tint: "#d1c4e9", score: 0, progress: 0, gifts: [] }
-    ];
-
-    function createHorseSVG(h, idx = 0) {
-      const g = h.glow || "#ffffff";
-      const t = h.tint || "#f5f8fc";
-      const gradId = `hGrad-${h.id}-${idx}`;
-      return `<svg class="horse-svg" viewBox="0 0 96 56" style="filter:drop-shadow(0 0 4px rgba(255,255,255,.95)) drop-shadow(0 0 10px ${g})">
-        <defs>
-          <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="32%" stop-color="#ffffff"/>
-            <stop offset="100%" stop-color="${t}"/>
-          </linearGradient>
-        </defs>
-
-        <!-- Flowing tail -->
-        <path class="tail-flow" d="M22 23.5 C15 19 8.5 20.5 3.5 30.2 C9 27.5 14.2 26.2 19.8 25.8 C15.8 30.2 14 34.4 15.2 38.2 C18.8 32.8 20.8 28.2 22.4 24.2 Z" fill="url(#${gradId})"/>
-
-        <!-- Hind leg 2 -->
-        <g class="leg-b2">
-          <path d="M23.5 27.2 L18.2 34.0 L15.0 40.8 L16.8 41.6 L20.1 34.9 L25.4 28.0 Z" fill="${t}"/>
-        </g>
-
-        <!-- Hind leg 1 -->
-        <g class="leg-b1">
-          <path d="M26 27.2 L21.2 35.0 L18.8 42.4 L20.7 43.0 L23.4 35.8 L28.1 28.0 Z" fill="url(#${gradId})"/>
-        </g>
-
-        <!-- Fore leg 2 -->
-        <g class="leg-f2">
-          <path d="M45 27.2 L53.2 31.0 L61.2 38.8 L62.8 37.3 L55.0 29.6 L46.8 26.0 Z" fill="${t}"/>
-        </g>
-
-        <!-- Fore leg 1 -->
-        <g class="leg-f1">
-          <path d="M47 27.2 L56.5 30.8 L66.0 39.8 L67.6 38.3 L58.3 29.3 L48.8 25.8 Z" fill="url(#${gradId})"/>
-        </g>
-
-        <!-- Compact body, upright-arched neck, ear & balanced muzzle -->
-        <path d="M21.5 23.5 C23.2 19.5 30.2 19.0 39.0 19.5 C42.8 19.7 45.2 18.0 47.2 13.8 C49.0 10.2 51.5 9.2 54.2 10.0 L55.0 7.6 L56.3 10.5 C59.0 11.4 62.8 12.8 66.2 14.2 C67.4 14.7 67.3 16.2 65.8 16.7 C63.5 17.4 60.5 17.0 57.5 16.5 C54.5 16.0 52.2 16.5 50.8 18.6 C49.4 20.8 48.8 23.5 48.0 25.6 C46.8 28.0 43.5 29.2 37.5 29.2 C29.5 29.2 24.2 28.4 21.5 26.5 C20.6 25.8 20.8 24.5 21.5 23.5 Z" fill="url(#${gradId})"/>
-
-        <!-- Smooth mane flowing along neck -->
-        <path class="mane-flow" d="M46.8 14.4 C43.5 13.0 39.8 14.0 37.6 16.5 C40.8 16.0 44.0 16.3 46.5 17.5 Z" fill="${t}"/>
-      </svg>`;
-    }
-
-    const raceTrack = document.getElementById("raceTrack");
-    const leaderboardEl = document.getElementById("leaderboard");
-    const feedBox = document.getElementById("feedBox");
-    const connStatus = document.getElementById("connStatus");
-    const photoFinishEl = document.getElementById("photoFinish");
-    const photoFinishWinnerEl = document.getElementById("photoFinishWinner");
+    const slotsGrid = document.getElementById("slotsGrid");
+    const printhead = document.getElementById("printhead");
+    const paperSheet = document.getElementById("paperSheet");
+    const feedLog = document.getElementById("feedLog");
+    const wsStatus = document.getElementById("wsStatus");
+    const printedCountEl = document.getElementById("printedCount");
     const btnAuto = document.getElementById("btnAuto");
 
-    let raceFinished = false;
+    let slotIndex = 0;
+    let totalPrinted = 0;
     let autoTimer = null;
-    let wmLoopTimer = null;
-    let wmOffset = 0;
 
-    function resolveGiftIcon(giftName = "") {
-      const lower = String(giftName).toLowerCase();
-      if (lower.includes("blow a kiss") || lower.includes("kiss")) return "💋";
-      if (lower.includes("rose")) return "🌹";
-      if (lower.includes("love")) return "🥰";
-      if (lower.includes("drink") || lower.includes("coffee") || lower.includes("tea") || lower.includes("cola")) return "🧋";
-      if (lower.includes("community") || lower.includes("cat") || lower.includes("kitten")) return "🐱";
-      if (lower.includes("treasure")) return "🧰";
-      if (lower.includes("south coast") || lower.includes("sunset") || lower.includes("palm") || lower.includes("beach")) return "🌴";
-      if (lower.includes("heart")) return "❤️";
-      if (lower.includes("ice") || lower.includes("cream") || lower.includes("cone")) return "🍦";
-      if (lower.includes("gg")) return "🎮";
-      if (lower.includes("evening") || lower.includes("sun")) return "🌞";
-      if (lower.includes("awesome")) return "⭐";
-      if (lower.includes("orange") || lower.includes("juice")) return "🍊";
-      return GIFT_ICONS[Math.floor(Math.random() * GIFT_ICONS.length)].icon;
+    function logEvent(text) {
+      const el = document.createElement("div");
+      el.textContent = text;
+      feedLog.prepend(el);
+      while (feedLog.children.length > 30) feedLog.removeChild(feedLog.lastChild);
     }
 
-    function addFeed(text, isBoost = false) {
-      const div = document.createElement("div");
-      div.className = "feed-item" + (isBoost ? " boost" : "");
-      div.textContent = text;
-      feedBox.prepend(div);
-      while (feedBox.children.length > 40) feedBox.removeChild(feedBox.lastChild);
-    }
-
-    function buildTrack() {
-      raceTrack.querySelectorAll(".lane").forEach((el) => el.remove());
-      HORSES.forEach((h, idx) => {
-        const lane = document.createElement("div");
-        lane.className = "lane";
-        lane.dataset.horseId = h.id;
-
-        const leftGuide = document.createElement("div");
-        leftGuide.className = "left-gift-guide";
-        leftGuide.innerHTML = `<span class="guide-gift-icon">${h.giftIcon}</span><span class="guide-country-text"><span class="guide-flag-row">${h.id}. ${h.flag} ${h.code}</span><span class="guide-gift-label">${h.giftName}</span></span>`;
-
-        const watermark = document.createElement("div");
-        watermark.className = "lane-watermark";
-        watermark.id = `wm-${h.id}`;
-        watermark.textContent = h.name;
-
-        const runner = document.createElement("div");
-        runner.className = "runner";
-        runner.id = `runner-${h.id}`;
-        runner.innerHTML = `<span class="gift-trail" id="gifts-${h.id}"></span><span class="flag-badge"><span>${h.flag}</span><span class="score-pill" id="score-${h.id}">0</span></span>${createHorseSVG(h, idx)}`;
-
-        lane.appendChild(leftGuide);
-        lane.appendChild(watermark);
-        lane.appendChild(runner);
-        raceTrack.appendChild(lane);
-      });
-      renderAll();
-    }
-
-    function renderLeaderboard() {
-      const sorted = [...HORSES].sort((a, b) => b.score - a.score || b.progress - a.progress);
-      const medals = ["🥇", "🥈", "🥉"];
-      leaderboardEl.innerHTML = sorted.slice(0, 3).map((h, i) => `<div class="leader-card rank-${i + 1}"><span>${medals[i]}</span><span>${h.flag}</span><span>${h.code}</span><span class="leader-score">${h.score}</span></div>`).join("");
-    }
-
-    function renderGiftsBehind(horse) {
-      const trail = document.getElementById(`gifts-${horse.id}`);
-      if (!trail) return;
-      trail.innerHTML = horse.gifts.slice(-3).map((g) => `<span class="gift-badge" title="${g.label}">${g.icon}</span>`).join("");
-    }
-
-    function applyWatermarkShift() {
-      HORSES.forEach((h) => {
-        const wm = document.getElementById(`wm-${h.id}`);
-        if (wm) wm.style.setProperty("--wm-shift", `${wmOffset - h.progress * 0.8}px`);
-      });
-    }
-
-    function startSceneryFlow() {
-      raceTrack.classList.add("scrolling");
-      if (wmLoopTimer) return;
-      wmLoopTimer = setInterval(() => {
-        wmOffset -= 14;
-        if (wmOffset < -260) wmOffset = 80;
-        applyWatermarkShift();
-      }, 120);
-    }
-
-    function stopSceneryFlow() {
-      raceTrack.classList.remove("scrolling");
-      if (wmLoopTimer) { clearInterval(wmLoopTimer); wmLoopTimer = null; }
-    }
-
-    function renderPositions() {
-      const maxTravel = Math.max(120, (raceTrack.clientWidth || 780) - START_LEFT - FINISH_LINE_OFFSET);
-      HORSES.forEach((h) => {
-        const runner = document.getElementById(`runner-${h.id}`);
-        const scoreEl = document.getElementById(`score-${h.id}`);
-        if (!runner || !scoreEl) return;
-        const clamped = Math.max(0, Math.min(100, h.progress));
-        const leftPx = START_LEFT + (clamped / 100) * maxTravel;
-        runner.style.left = `${leftPx}px`;
-        scoreEl.textContent = h.score;
-        renderGiftsBehind(h);
-      });
-      applyWatermarkShift();
-    }
-
-    function renderAll() {
-      renderLeaderboard();
-      renderPositions();
-    }
-
-    function triggerPhotoFinish(winner) {
-      if (raceFinished) return;
-      raceFinished = true;
-      stopAutoRun();
-      stopSceneryFlow();
-      photoFinishWinnerEl.textContent = `${winner.flag} ${winner.name} leads with ${winner.score} pts!`;
-      photoFinishEl.classList.add("show");
-      addFeed(`🏁 PHOTO FINISH! ${winner.flag} ${winner.name} is at the finish line!`, true);
-    }
-
-    function moveHorse(horseId, { step = 4, points = 1, giftIcon = null, giftLabel = "", isGift = false }) {
-      if (raceFinished) return;
-      const horse = HORSES.find((h) => h.id === Number(horseId)) || HORSES[0];
-      horse.score += Number(points) || 1;
-      horse.progress = Math.min(100, horse.progress + Number(step));
-      if (isGift && giftIcon) horse.gifts.push({ icon: giftIcon, label: giftLabel || "Gift" });
-
-      startSceneryFlow();
-
-      const runner = document.getElementById(`runner-${horse.id}`);
-      if (runner) {
-        runner.classList.remove("moving", "boosting");
-        void runner.offsetWidth;
-        runner.classList.add(isGift ? "boosting" : "moving");
-        setTimeout(() => runner.classList.remove("moving", "boosting"), 750);
+    function initSheet() {
+      slotsGrid.innerHTML = "";
+      for (let i = 0; i < TOTAL_SLOTS; i++) {
+        const slot = document.createElement("div");
+        slot.className = "print-slot";
+        slot.id = `slot-${i}`;
+        slot.innerHTML = `<span class="slot-placeholder">SLOT #${i + 1}<br/>Ready to Print</span>`;
+        slotsGrid.appendChild(slot);
       }
-      renderAll();
-      if (horse.progress >= 92 && !raceFinished) triggerPhotoFinish(horse);
+
+      const banner = document.createElement("div");
+      banner.className = "print-slot banner-card";
+      banner.id = "bannerCard";
+      banner.innerHTML = `
+        <div class="banner-emoji">🎁</div>
+        <div class="banner-text-wrap">
+          <div class="banner-main" id="bannerMain">LIVE SHOUTOUT CARD</div>
+          <div class="banner-sub" id="bannerSub">Your gift prints right here!</div>
+        </div>
+      `;
+      slotsGrid.appendChild(banner);
     }
 
-    function stopAutoRun() {
-      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
-      btnAuto.textContent = "Auto Run";
-      btnAuto.classList.remove("active");
+    function movePrintheadToSlot(slotEl, callback) {
+      const bedRect = document.getElementById("printBed").getBoundingClientRect();
+      const targetRect = slotEl.getBoundingClientRect();
+      const left = Math.max(12, Math.min(bedRect.width - 80, targetRect.left - bedRect.left + targetRect.width / 2 - 34));
+      const top = Math.max(12, Math.min(bedRect.height - 70, targetRect.top - bedRect.top + targetRect.height / 2 - 27));
+
+      printhead.style.left = `${left}px`;
+      printhead.style.top = `${top}px`;
+      printhead.classList.add("printing");
+
+      setTimeout(() => {
+        if (callback) callback();
+      }, 280);
+
+      setTimeout(() => {
+        printhead.classList.remove("printing");
+      }, 650);
     }
 
-    function toggleAutoRun() {
-      if (autoTimer) { stopAutoRun(); stopSceneryFlow(); addFeed("⏸️ Auto Run stopped."); return; }
-      if (raceFinished) resetRace();
+    function printItem({ name = "Viewer", emoji = "🎉", avatarUrl = "", gift = "Gift", msg = "Thanks for supporting!" }) {
+      if (slotIndex >= TOTAL_SLOTS) {
+        paperSheet.classList.add("feeding");
+        setTimeout(() => {
+          initSheet();
+          slotIndex = 0;
+          paperSheet.classList.remove("feeding");
+          renderIntoSlot(0, { name, emoji, avatarUrl, gift, msg });
+          slotIndex = 1;
+        }, 420);
+        return;
+      }
+
+      renderIntoSlot(slotIndex, { name, emoji, avatarUrl, gift, msg });
+      slotIndex++;
+    }
+
+    function renderIntoSlot(idx, { name, emoji, avatarUrl, gift, msg }) {
+      const slot = document.getElementById(`slot-${idx}`);
+      const bannerMain = document.getElementById("bannerMain");
+      const bannerSub = document.getElementById("bannerSub");
+      if (!slot) return;
+
+      movePrintheadToSlot(slot, () => {
+        const avatarHtml = avatarUrl
+          ? `<img src="${avatarUrl}" alt="${name}" />`
+          : `<span>${emoji}</span>`;
+
+        slot.classList.add("active-print");
+        slot.innerHTML = `
+          <div class="avatar-ring">
+            <div class="avatar-circle">${avatarHtml}</div>
+          </div>
+          <div class="slot-name">${name}</div>
+          <div class="slot-gift-tag">${gift}</div>
+        `;
+
+        if (bannerMain && bannerSub) {
+          bannerMain.textContent = `${emoji} ${name} — ${gift}`;
+          bannerSub.textContent = msg;
+        }
+
+        totalPrinted++;
+        printedCountEl.textContent = totalPrinted;
+        logEvent(`🖨️ Printed ${name} (${gift}) in Slot #${idx + 1}`);
+      });
+    }
+
+    function triggerSamplePrint() {
+      const u = SAMPLE_USERS[Math.floor(Math.random() * SAMPLE_USERS.length)];
+      printItem({ name: u.name, emoji: u.emoji, gift: u.gift, msg: u.msg });
+    }
+
+    function toggleAuto() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        btnAuto.textContent = "Auto Print";
+        btnAuto.classList.remove("active");
+        logEvent("⏸️ Auto Print stopped.");
+        return;
+      }
       btnAuto.textContent = "Stop Auto";
       btnAuto.classList.add("active");
-      startSceneryFlow();
-      addFeed("▶️ Auto Run started! Horses galloping forward...");
-      autoTimer = setInterval(() => {
-        if (raceFinished) { stopAutoRun(); return; }
-        const h = HORSES[Math.floor(Math.random() * HORSES.length)];
-        moveHorse(h.id, { step: 4 + Math.floor(Math.random() * 5), points: 1, isGift: false });
-      }, 600);
+      logEvent("▶️ Auto Print started.");
+      triggerSamplePrint();
+      autoTimer = setInterval(triggerSamplePrint, 1600);
     }
 
-    function resetRace() {
-      stopAutoRun();
-      stopSceneryFlow();
-      wmOffset = 0;
-      raceFinished = false;
-      photoFinishEl.classList.remove("show");
-      HORSES.forEach((h) => { h.score = 0; h.progress = 0; h.gifts = []; });
-      renderAll();
-      addFeed("🔄 Race reset! All horses and gift trails back at the starting gate.");
+    function resetSheet() {
+      if (autoTimer) toggleAuto();
+      slotIndex = 0;
+      totalPrinted = 0;
+      printedCountEl.textContent = "0";
+      initSheet();
+      logEvent("🔄 Sheet reset.");
     }
 
-    btnAuto.addEventListener("click", toggleAutoRun);
-    document.getElementById("btnTest").addEventListener("click", () => {
-      if (raceFinished) resetRace();
-      const h = HORSES[Math.floor(Math.random() * HORSES.length)];
-      moveHorse(h.id, { step: 14, points: 10, giftIcon: h.giftIcon || "💋", giftLabel: h.giftName || "Blow a kiss", isGift: true });
-      addFeed(`🎁 [TEST] ${h.giftIcon} ${h.giftName} -> ${h.flag} ${h.name} jumped forward!`, true);
-    });
-    document.getElementById("btnReset").addEventListener("click", resetRace);
-    window.addEventListener("resize", renderPositions);
+    btnAuto.addEventListener("click", toggleAuto);
+    document.getElementById("btnTest").addEventListener("click", triggerSamplePrint);
+    document.getElementById("btnClear").addEventListener("click", resetSheet);
 
     function connectWS() {
       const ws = new WebSocket(WS_URL);
-      ws.onopen = () => { connStatus.textContent = "Connected to Server"; connStatus.classList.add("connected"); addFeed("✅ Connected to WebSocket Server."); };
+      ws.onopen = () => {
+        wsStatus.textContent = "Connected";
+        wsStatus.classList.add("connected");
+        logEvent("✅ Connected to WebSocket server.");
+      };
       ws.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data);
-          if (data.type === "reset") { resetRace(); return; }
+          if (data.type === "reset") { resetSheet(); return; }
           if (data.type === "gift") {
-            const horseId = data.horseId || ((data.uniqueId || "x").charCodeAt(0) % HORSES.length) + 1;
-            const targetHorse = HORSES.find((h) => h.id === Number(horseId)) || HORSES[0];
-            const coins = Number(data.diamondCount || data.repeatCount || 1);
-            const icon = resolveGiftIcon(data.giftName) || targetHorse.giftIcon;
-            moveHorse(targetHorse.id, { step: Math.min(24, Math.max(8, coins * 3)), points: Math.max(1, coins), giftIcon: icon, giftLabel: data.giftName || targetHorse.giftName, isGift: true });
-            addFeed(`🎁 ${data.nickname || data.uniqueId} sent ${icon} ${data.giftName || "Gift"} (x${data.repeatCount || 1}) -> ${targetHorse.flag} ${targetHorse.name} jumped!`, true);
+            const name = data.nickname || data.uniqueId || "Supporter";
+            const giftName = `${data.giftName || "Gift"} x${data.repeatCount || 1}`;
+            printItem({
+              name,
+              emoji: "🎁",
+              avatarUrl: data.profilePictureUrl || "",
+              gift: giftName,
+              msg: `Big hug & thanks to ${name}!`
+            });
           } else if (data.type === "comment") {
-            const matchNum = String(data.comment || "").trim().match(/^([1-9]|1[0-2])$/);
-            if (matchNum) {
-              const targetHorse = HORSES.find((h) => h.id === Number(matchNum[1])) || HORSES[0];
-              moveHorse(targetHorse.id, { step: 4, points: 1, isGift: false });
-              addFeed(`💬 ${data.nickname || data.uniqueId}: "${data.comment}" -> ${targetHorse.flag} ${targetHorse.name} moved.`);
+            const name = data.nickname || data.uniqueId || "Viewer";
+            const comment = String(data.comment || "").trim();
+            if (comment) {
+              printItem({
+                name,
+                emoji: "💬",
+                avatarUrl: data.profilePictureUrl || "",
+                gift: "Comment",
+                msg: comment
+              });
             }
           }
-        } catch (err) { console.error("WS parse error:", err); }
+        } catch (e) {
+          console.error(e);
+        }
       };
-      ws.onclose = () => { connStatus.textContent = "Disconnected"; connStatus.classList.remove("connected"); addFeed("⚠️ Disconnected. Reconnecting in 3s..."); setTimeout(connectWS, 3000); };
-      ws.onerror = () => { connStatus.textContent = "Connection Error"; connStatus.classList.remove("connected"); };
+      ws.onclose = () => {
+        wsStatus.textContent = "Disconnected";
+        wsStatus.classList.remove("connected");
+        setTimeout(connectWS, 3000);
+      };
+      ws.onerror = () => {
+        wsStatus.textContent = "Error";
+        wsStatus.classList.remove("connected");
+      };
     }
 
-    buildTrack();
+    initSheet();
     connectWS();
   </script>
 </body>
