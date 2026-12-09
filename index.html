@@ -41,8 +41,8 @@
     .score-pill{font-size:11px;background:rgba(255,255,255,.18);color:#fff;padding:1px 5px;border-radius:4px;font-weight:700}
 
     .horse-svg{width:96px;height:56px;overflow:visible;flex-shrink:0;animation:hBob .36s infinite ease-in-out}
-    .leg-f1{transform-origin:45px 27px;animation:legFront1 .36s infinite ease-in-out}
-    .leg-f2{transform-origin:43px 27px;animation:legFront2 .36s infinite ease-in-out}
+    .leg-f1{transform-origin:46px 27px;animation:legFront1 .36s infinite ease-in-out}
+    .leg-f2{transform-origin:44px 27px;animation:legFront2 .36s infinite ease-in-out}
     .leg-b1{transform-origin:24px 27px;animation:legBack1 .36s infinite ease-in-out}
     .leg-b2{transform-origin:22px 27px;animation:legBack2 .36s infinite ease-in-out}
     .mane-flow,.tail-flow{animation:hFlow .36s infinite ease-in-out}
@@ -53,10 +53,10 @@
     .runner.boosting .horse-svg,.runner.boosting .leg-f1,.runner.boosting .leg-f2,.runner.boosting .leg-b1,.runner.boosting .leg-b2,.runner.boosting .mane-flow,.runner.boosting .tail-flow{animation-duration:.15s}
 
     @keyframes hBob{0%,100%{transform:translateY(0px) rotate(1deg)}50%{transform:translateY(-3px) rotate(2deg)}}
-    @keyframes legFront1{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-18deg)}}
-    @keyframes legFront2{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(15deg)}}
-    @keyframes legBack1{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(14deg)}}
-    @keyframes legBack2{0%,100%{transform:rotate(12deg)}50%{transform:rotate(-12deg)}}
+    @keyframes legFront1{0%,100%{transform:rotate(24deg)}50%{transform:rotate(-28deg)}}
+    @keyframes legFront2{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(24deg)}}
+    @keyframes legBack1{0%,100%{transform:rotate(-26deg)}50%{transform:rotate(22deg)}}
+    @keyframes legBack2{0%,100%{transform:rotate(20deg)}50%{transform:rotate(-20deg)}}
     @keyframes hFlow{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-8deg)}}
 
     .finish-line{position:absolute;top:0;bottom:0;right:36px;width:14px;z-index:4;background-image:linear-gradient(45deg,#fff 25%,transparent 25%),linear-gradient(-45deg,#fff 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#111 75%),linear-gradient(-45deg,transparent 75%,#111 75%);background-size:14px 14px;background-color:#111;opacity:.9}
@@ -142,33 +142,33 @@
         </defs>
 
         <!-- Flowing tail -->
-        <path class="tail-flow" d="M21 23 C13.5 18.5 6.5 19.5 1.5 29.5 C7.2 26.8 12.8 25.6 18.8 25.2 C14.5 29.8 12.5 34.2 13.8 38.2 C17.5 32.5 19.8 27.8 21.5 23.8 Z" fill="url(#${gradId})"/>
+        <path class="tail-flow" d="M21.5 23.5 C14 19 7 20 2 29.8 C7.6 27.2 13.2 26 19.2 25.6 C15 30.2 13 34.4 14.3 38.4 C18 32.8 20.2 28.2 21.8 24.2 Z" fill="url(#${gradId})"/>
 
         <!-- Hind leg 2 -->
         <g class="leg-b2">
-          <path d="M23.5 27.5 L18.5 34.5 L15.5 41.5 L17.3 42.3 L20.4 35.5 L25.4 28.4 Z" fill="${t}"/>
+          <path d="M23.5 27.2 L18.5 34.2 L15.5 41.2 L17.3 42.0 L20.4 35.2 L25.4 28.1 Z" fill="${t}"/>
         </g>
 
         <!-- Hind leg 1 -->
         <g class="leg-b1">
-          <path d="M26 27.5 L21.5 35.5 L19.2 43.2 L21.1 43.8 L23.7 36.4 L28.1 28.4 Z" fill="url(#${gradId})"/>
+          <path d="M26 27.2 L21.5 35.2 L19.2 42.8 L21.1 43.4 L23.7 36.1 L28.1 28.1 Z" fill="url(#${gradId})"/>
         </g>
 
         <!-- Fore leg 2 -->
         <g class="leg-f2">
-          <path d="M45 27.5 L53 31.5 L61.5 39.5 L63.1 38.0 L54.9 30.1 L46.8 26.2 Z" fill="${t}"/>
+          <path d="M45.5 27.2 L53.5 31.2 L61.5 39.2 L63.1 37.7 L55.2 29.8 L47.2 26.0 Z" fill="${t}"/>
         </g>
 
         <!-- Fore leg 1 -->
         <g class="leg-f1">
-          <path d="M47 27.5 L56.5 31.2 L66.5 40.5 L68.1 39.0 L58.4 29.7 L48.8 26.0 Z" fill="url(#${gradId})"/>
+          <path d="M47.5 27.2 L56.8 30.9 L66.5 40.2 L68.1 38.7 L58.6 29.5 L49.2 25.8 Z" fill="url(#${gradId})"/>
         </g>
 
-        <!-- Smooth arched neck, sculpted body, ear & tapered muzzle -->
-        <path d="M20.5 23 C22.5 17.5 30.2 16.8 39.8 17.6 C43.8 18.0 46.2 16.5 48.8 13.2 C51.2 10.2 53.8 9.4 56.5 10.2 L57.3 7.6 L58.7 10.6 C61.7 11.6 66.2 13.0 70.5 14.6 C71.8 15.1 71.8 16.7 70.2 17.3 C67.6 18.2 64.0 17.8 60.5 17.2 C56.8 16.6 54.0 17.0 52.4 19.0 C50.8 21.0 50.0 23.8 49.0 26.2 C47.8 29.0 44.0 30.8 37.5 30.8 C28.8 30.8 23.2 29.5 20.5 27.0 C19.5 26.0 19.7 24.4 20.5 23 Z" fill="url(#${gradId})"/>
+        <!-- Leaner body, smooth arched neck, ear & rounded-taper muzzle -->
+        <path d="M21 23.5 C22.8 18.8 30.2 18.2 39.5 18.8 C43.2 19.1 45.8 17.6 48.5 14.0 C50.8 10.8 53.5 10.0 56.2 10.8 L57.0 8.2 L58.4 11.2 C61.2 12.1 65.2 13.4 69.0 14.8 C70.2 15.3 70.1 16.8 68.6 17.3 C66.2 18.0 63.0 17.6 59.8 17.1 C56.4 16.6 53.8 17.0 52.2 19.0 C50.6 21.0 49.8 23.6 48.8 25.8 C47.6 28.2 44.0 29.6 37.8 29.6 C29.2 29.6 23.6 28.6 21.0 26.6 C20.1 25.8 20.3 24.5 21 23.5 Z" fill="url(#${gradId})"/>
 
         <!-- Smooth mane flowing along neck -->
-        <path class="mane-flow" d="M48.2 14.0 C44.5 12.5 40.4 13.7 38.0 16.5 C41.6 15.8 45.2 16.2 47.8 17.4 Z" fill="${t}"/>
+        <path class="mane-flow" d="M48.0 14.6 C44.5 13.1 40.5 14.2 38.2 16.8 C41.6 16.2 45.0 16.5 47.6 17.8 Z" fill="${t}"/>
       </svg>`;
     }
 
