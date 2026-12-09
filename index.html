@@ -162,11 +162,12 @@
     woodBenchTop.receiveShadow = true;
     scene.add(woodBenchTop);
 
+    const FRONT_LIP_Z = 1.68;
     const woodBenchFrontLip = new THREE.Mesh(
       new THREE.BoxGeometry(5.0, 0.34, 0.14),
       new THREE.MeshStandardMaterial({ map: woodTex, color: 0xd8be9e, roughness: 0.72 })
     );
-    woodBenchFrontLip.position.set(0, -0.55, 1.68);
+    woodBenchFrontLip.position.set(0, -0.55, FRONT_LIP_Z);
     scene.add(woodBenchFrontLip);
 
     const darkFloor = new THREE.Mesh(
@@ -218,7 +219,7 @@
     topPaper.receiveShadow = true;
     machineGroup.add(topPaper);
 
-    // Hanging Paper Strip draping strictly downward from the front roll into the lower area
+    // Hanging Paper Strip draping outside the front bench lip
     const hangCanvas = document.createElement("canvas");
     hangCanvas.width = 1024;
     hangCanvas.height = 1024;
@@ -239,9 +240,12 @@
       side: THREE.DoubleSide
     });
 
+    // Positioned beyond FRONT_LIP_Z (1.68 + 0.24 = 1.92) so it hangs outside the bench lip
+    const HANG_BASE_Y = -0.58;
+    const HANG_BASE_Z = FRONT_LIP_Z + 0.24;
     const hangRoot = new THREE.Group();
-    hangRoot.position.set(0, -0.15, PAPER_FRONT_Z + 0.18);
-    machineGroup.add(hangRoot);
+    hangRoot.position.set(0, HANG_BASE_Y, HANG_BASE_Z);
+    scene.add(hangRoot);
 
     const segCount = 5;
     const segLen = 0.44;
@@ -251,11 +255,10 @@
     for (let i = 0; i < segCount; i++) {
       const pivot = new THREE.Group();
       if (i === 0) {
-        // Angle <= 1.48 keeps the strip pointing downward & forward, never flipping upward
-        pivot.rotation.x = 1.26;
+        pivot.rotation.x = 1.32;
       } else {
         pivot.position.set(0, 0, segLen);
-        pivot.rotation.x = 0.05;
+        pivot.rotation.x = 0.04;
       }
       parentSeg.add(pivot);
 
@@ -702,14 +705,14 @@
       const dt = Math.min(0.05, (now - prev) / 1000);
       prev = now;
 
-      // Move hanging paper strip strictly downward without curling/flipping back up
+      // Move hanging paper strip strictly downward outside the front bench lip
       hangDrop += (targetHangDrop - hangDrop) * Math.min(1, dt * 3.2);
-      hangRoot.position.y = -0.15 - hangDrop * 0.42;
-      hangRoot.position.z = PAPER_FRONT_Z + 0.18 + hangDrop * 0.16;
+      hangRoot.position.y = HANG_BASE_Y - hangDrop * 0.36;
+      hangRoot.position.z = HANG_BASE_Z + hangDrop * 0.14;
       if (hangSegments.length > 0) {
-        hangSegments[0].rotation.x = Math.min(1.48, 1.26 + hangDrop * 0.18);
+        hangSegments[0].rotation.x = Math.min(1.48, 1.32 + hangDrop * 0.14);
         for (let i = 1; i < hangSegments.length; i++) {
-          hangSegments[i].rotation.x = Math.min(0.12, 0.05 + hangDrop * 0.04);
+          hangSegments[i].rotation.x = Math.min(0.1, 0.04 + hangDrop * 0.03);
         }
       }
 
