@@ -121,63 +121,7 @@
     fireLight.position.set(0, -0.45, 3.85);
     scene.add(fireLight);
 
-    // Realistic Wood Grain Texture
-    function createWoodTexture() {
-      const c = document.createElement("canvas");
-      c.width = 512;
-      c.height = 512;
-      const g = c.getContext("2d");
-      g.fillStyle = "#5a361d";
-      g.fillRect(0, 0, 512, 512);
-
-      for (let y = 0; y < 512; y += 2) {
-        const wave = Math.sin(y * 0.045) * 10 + Math.cos(y * 0.13) * 5;
-        const shade = 78 + Math.sin((y + wave) * 0.08) * 18;
-        g.fillStyle = `rgb(${Math.round(shade * 1.18)}, ${Math.round(shade * 0.72)}, ${Math.round(shade * 0.38)})`;
-        g.fillRect(0, y, 512, 2);
-      }
-
-      g.fillStyle = "rgba(28, 14, 5, 0.45)";
-      for (let py = 128; py < 512; py += 128) {
-        g.fillRect(0, py, 512, 3);
-      }
-
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(2, 2);
-      return tex;
-    }
-
-    const woodTex = createWoodTexture();
-    const woodMat = new THREE.MeshStandardMaterial({
-      map: woodTex,
-      roughness: 0.78,
-      metalness: 0.05
-    });
-
-    const woodBenchTop = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.28, 3.45), woodMat);
-    woodBenchTop.position.set(0, -0.52, -0.05);
-    woodBenchTop.receiveShadow = true;
-    scene.add(woodBenchTop);
-
-    const FRONT_LIP_Z = 1.68;
-    const woodBenchFrontLip = new THREE.Mesh(
-      new THREE.BoxGeometry(5.0, 0.34, 0.14),
-      new THREE.MeshStandardMaterial({ map: woodTex, color: 0xd8be9e, roughness: 0.72 })
-    );
-    woodBenchFrontLip.position.set(0, -0.55, FRONT_LIP_Z);
-    scene.add(woodBenchFrontLip);
-
-    const darkFloor = new THREE.Mesh(
-      new THREE.BoxGeometry(6.2, 0.3, 4.4),
-      new THREE.MeshStandardMaterial({ color: 0x07080a, roughness: 0.95 })
-    );
-    darkFloor.position.set(0, -0.78, 3.85);
-    scene.add(darkFloor);
-
-    // Machine Group
+    // Machine Group (no wooden bench)
     const machineGroup = new THREE.Group();
     scene.add(machineGroup);
 
@@ -193,7 +137,7 @@
     backHousing.position.set(0, 0.08, PAPER_Z0 - PAPER_D * 0.5 - 0.12);
     machineGroup.add(backHousing);
 
-    // Top Paper Bed (2x2 grid for 4 prints)
+    // Top Paper Bed (2x2 grid for 4 prints, clean cream surface)
     const sheetCanvas = document.createElement("canvas");
     sheetCanvas.width = 1024;
     sheetCanvas.height = 1024;
@@ -219,10 +163,10 @@
     topPaper.receiveShadow = true;
     machineGroup.add(topPaper);
 
-    // Hanging Paper Scroll fed smoothly from the front edge and draping downward
+    // Long continuous hanging paper strip extending down into the black area below
     const hangCanvas = document.createElement("canvas");
     hangCanvas.width = 1024;
-    hangCanvas.height = 1024;
+    hangCanvas.height = 2048;
     const hCtx = hangCanvas.getContext("2d");
     const hangTex = new THREE.CanvasTexture(hangCanvas);
     hangTex.colorSpace = THREE.SRGBColorSpace;
@@ -240,38 +184,19 @@
       side: THREE.DoubleSide
     });
 
-    const HANG_BASE_Y = -0.15;
-    const HANG_BASE_Z = PAPER_FRONT_Z + 0.14;
-    const hangRoot = new THREE.Group();
-    hangRoot.position.set(0, HANG_BASE_Y, HANG_BASE_Z);
-    machineGroup.add(hangRoot);
+    const HANG_LEN = 4.6;
+    const hangPivot = new THREE.Group();
+    hangPivot.position.set(0, -0.14, PAPER_FRONT_Z + 0.12);
+    hangPivot.rotation.x = 1.36;
+    machineGroup.add(hangPivot);
 
-    const segCount = 6;
-    const segLen = 0.42;
-    const hangSegments = [];
-    let parentSeg = hangRoot;
-
-    for (let i = 0; i < segCount; i++) {
-      const pivot = new THREE.Group();
-      if (i === 0) {
-        pivot.rotation.x = 1.25;
-      } else {
-        pivot.position.set(0, 0, segLen);
-        pivot.rotation.x = 0.05;
-      }
-      parentSeg.add(pivot);
-
-      const segMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(PAPER_W, 0.035, segLen + 0.02),
-        hangMat
-      );
-      segMesh.position.set(0, 0, segLen * 0.5);
-      segMesh.castShadow = true;
-      pivot.add(segMesh);
-
-      hangSegments.push(pivot);
-      parentSeg = pivot;
-    }
+    const hangStrip = new THREE.Mesh(
+      new THREE.BoxGeometry(PAPER_W, 0.035, HANG_LEN),
+      hangMat
+    );
+    hangStrip.position.set(0, 0, HANG_LEN * 0.5);
+    hangStrip.castShadow = true;
+    hangPivot.add(hangStrip);
 
     // Front Slot Lip & Roll Edge
     const frontLip = new THREE.Mesh(
@@ -420,10 +345,9 @@
     let queue = [];
     let autoTimer = null;
 
-    // Smooth continuous paper feed/scroll state
-    let scrollPulse = 0;
-    let hangDrop = 0;
-    let targetHangDrop = 0;
+    let stepPulse = 0;
+    let hangDropSteps = 0;
+    let targetHangDropSteps = 0;
 
     function isBigGiftTier(item) {
       const value = Number(
@@ -547,8 +471,9 @@
       ctx.restore();
     }
 
-    // Smoothly advance paper forward and onto the hanging strip like the video
-    function scrollPaperForward() {
+    // Step older prints downward by one notch every time a new print finishes
+    function stepOldPrintsDownOneNotch(finishedJob) {
+      const STEP_PX = 210;
       const prevHang = document.createElement("canvas");
       prevHang.width = hangCanvas.width;
       prevHang.height = hangCanvas.height;
@@ -556,22 +481,14 @@
 
       hCtx.fillStyle = "#f2e7cc";
       hCtx.fillRect(0, 0, hangCanvas.width, hangCanvas.height);
-      hCtx.drawImage(prevHang, 0, 260);
-      hCtx.drawImage(sheetCanvas, 0, 0, 1024, 1024, 140, 10, 744, 250);
+      hCtx.drawImage(prevHang, 0, STEP_PX);
+
+      // Draw the newly finished print at the top of the hanging strip so old ones move down one step
+      drawPortraitCard(hCtx, 512, 115, 72, finishedJob.name, finishedJob.img, finishedJob.isVip, 1, true);
       hangTex.needsUpdate = true;
 
-      const prevSheet = document.createElement("canvas");
-      prevSheet.width = sheetCanvas.width;
-      prevSheet.height = sheetCanvas.height;
-      prevSheet.getContext("2d").drawImage(sheetCanvas, 0, 0);
-
-      sCtx.fillStyle = "#f2e7cc";
-      sCtx.fillRect(0, 0, sheetCanvas.width, sheetCanvas.height);
-      sCtx.drawImage(prevSheet, 0, 180);
-      sheetTex.needsUpdate = true;
-
-      scrollPulse = 1;
-      targetHangDrop = Math.min(1, targetHangDrop + 0.18);
+      stepPulse = 1;
+      targetHangDropSteps = Math.min(12, targetHangDropSteps + 1);
     }
 
     function enqueuePrint(item) {
@@ -666,9 +583,9 @@
       queue = [];
       spotIndex = 0;
       activeJob = null;
-      scrollPulse = 0;
-      hangDrop = 0;
-      targetHangDrop = 0;
+      stepPulse = 0;
+      hangDropSteps = 0;
+      targetHangDropSteps = 0;
       topPaper.position.z = PAPER_Z0;
       laserBeam.visible = false;
       laserDot.visible = false;
@@ -719,25 +636,17 @@
       const dt = Math.min(0.05, (now - prev) / 1000);
       prev = now;
 
-      // Smooth forward paper feed motion on the bed
-      if (scrollPulse > 0) {
-        scrollPulse = Math.max(0, scrollPulse - dt * 2.6);
-        const wave = Math.sin(scrollPulse * Math.PI);
-        topPaper.position.z = PAPER_Z0 + wave * 0.14;
+      if (stepPulse > 0) {
+        stepPulse = Math.max(0, stepPulse - dt * 2.8);
+        const wave = Math.sin(stepPulse * Math.PI);
+        topPaper.position.z = PAPER_Z0 + wave * 0.1;
       } else {
         topPaper.position.z = PAPER_Z0;
       }
 
-      // Smooth downward hanging strip motion
-      hangDrop += (targetHangDrop - hangDrop) * Math.min(1, dt * 3.5);
-      hangRoot.position.y = HANG_BASE_Y - hangDrop * 0.25;
-      hangRoot.position.z = HANG_BASE_Z + hangDrop * 0.08;
-      if (hangSegments.length > 0) {
-        hangSegments[0].rotation.x = Math.min(1.48, 1.25 + hangDrop * 0.16);
-        for (let i = 1; i < hangSegments.length; i++) {
-          hangSegments[i].rotation.x = Math.min(0.12, 0.05 + hangDrop * 0.04);
-        }
-      }
+      hangDropSteps += (targetHangDropSteps - hangDropSteps) * Math.min(1, dt * 4.5);
+      hangPivot.position.y = -0.14 - Math.min(0.95, hangDropSteps * 0.08);
+      hangPivot.rotation.x = Math.min(1.52, 1.36 + Math.min(0.16, hangDropSteps * 0.015));
 
       if (activeJob) {
         if (activeJob.phase === "moving") {
@@ -764,15 +673,13 @@
           drawProgress(activeJob);
 
           if (activeJob.progress >= 1) {
+            const finishedJob = activeJob;
             activeJob = null;
             laserBeam.visible = false;
             laserDot.visible = false;
 
-            spotIndex++;
-            if (spotIndex >= PRINT_SPOTS.length) {
-              spotIndex = 0;
-              scrollPaperForward();
-            }
+            spotIndex = (spotIndex + 1) % PRINT_SPOTS.length;
+            stepOldPrintsDownOneNotch(finishedJob);
 
             processNextInQueue();
           }
