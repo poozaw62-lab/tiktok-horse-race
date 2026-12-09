@@ -88,10 +88,10 @@
     const VIP_DIAMOND_THRESHOLD = 100;
 
     const SAMPLES = [
-      { name: "yu_919_", avatarUrl: "", diamonds: 1 },
+      { name: "Kay", avatarUrl: "", diamonds: 1 },
       { name: "Brayson", avatarUrl: "", diamonds: 5 },
       { name: "Lore", avatarUrl: "", diamonds: 299 },
-      { name: "Kay", avatarUrl: "", diamonds: 10 }
+      { name: "yu_919_", avatarUrl: "", diamonds: 10 }
     ];
 
     const wrap = document.getElementById("canvas-wrap");
@@ -192,7 +192,7 @@
     backHousing.position.set(0, 0.08, PAPER_Z0 - PAPER_D * 0.5 - 0.12);
     machineGroup.add(backHousing);
 
-    // Top Paper Bed (holds up to 4 prints in a 2x2 grid)
+    // Top Paper Bed (2x2 grid for 4 prints like video_1.mov)
     const sheetCanvas = document.createElement("canvas");
     sheetCanvas.width = 1024;
     sheetCanvas.height = 1024;
@@ -218,7 +218,7 @@
     topPaper.receiveShadow = true;
     machineGroup.add(topPaper);
 
-    // Hanging Paper Strip that visibly drapes downward from the front lip
+    // Curved / Hanging Paper Scroll draping downward from the front roll into the lower view
     const hangCanvas = document.createElement("canvas");
     hangCanvas.width = 1024;
     hangCanvas.height = 1024;
@@ -239,15 +239,37 @@
       side: THREE.DoubleSide
     });
 
-    const hangPivot = new THREE.Group();
-    hangPivot.position.set(0, -0.06, PAPER_FRONT_Z + 0.05);
-    hangPivot.rotation.x = 1.05;
-    machineGroup.add(hangPivot);
+    // Segmented curved hanging strip so it curves smoothly downward like video_1.mov
+    const hangRoot = new THREE.Group();
+    hangRoot.position.set(0, -0.14, PAPER_FRONT_Z + 0.14);
+    machineGroup.add(hangRoot);
 
-    const hangStrip = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W, 0.04, 2.35), hangMat);
-    hangStrip.position.set(0, 0, 1.175);
-    hangStrip.castShadow = true;
-    hangPivot.add(hangStrip);
+    const segCount = 6;
+    const segLen = 0.42;
+    const hangSegments = [];
+    let parentSeg = hangRoot;
+
+    for (let i = 0; i < segCount; i++) {
+      const pivot = new THREE.Group();
+      if (i === 0) {
+        pivot.rotation.x = 0.85;
+      } else {
+        pivot.position.set(0, 0, segLen);
+        pivot.rotation.x = 0.14;
+      }
+      parentSeg.add(pivot);
+
+      const segMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(PAPER_W, 0.035, segLen + 0.02),
+        hangMat
+      );
+      segMesh.position.set(0, 0, segLen * 0.5);
+      segMesh.castShadow = true;
+      pivot.add(segMesh);
+
+      hangSegments.push(pivot);
+      parentSeg = pivot;
+    }
 
     // Front Slot Lip & Roll Edge
     const frontLip = new THREE.Mesh(
@@ -383,7 +405,7 @@
       return { x, z };
     }
 
-    // 4 spots on the paper sheet (2x2 layout)
+    // 4 spots on the paper sheet (2x2 layout like video_1.mov)
     const PRINT_SPOTS = [
       { cx: 285, cy: 285, r: 92 },
       { cx: 739, cy: 285, r: 92 },
@@ -396,8 +418,8 @@
     let queue = [];
     let autoTimer = null;
 
-    let hangAngle = 1.05;
-    let targetHangAngle = 1.05;
+    let hangDrop = 0;
+    let targetHangDrop = 0;
 
     function isBigGiftTier(item) {
       const value = Number(
@@ -522,7 +544,7 @@
     }
 
     function pushFullSheetToHangingScroll() {
-      // Shift earlier hanging prints downward without wiping the hanging scroll
+      // Shift previous hanging prints downward without wiping the hanging scroll
       const temp = document.createElement("canvas");
       temp.width = hangCanvas.width;
       temp.height = hangCanvas.height;
@@ -530,13 +552,13 @@
 
       hCtx.fillStyle = "#f2e7cc";
       hCtx.fillRect(0, 0, hangCanvas.width, hangCanvas.height);
-      hCtx.drawImage(temp, 0, 340);
+      hCtx.drawImage(temp, 0, 320);
 
-      // Copy the 4-print sheet into the top portion of the hanging scroll
-      hCtx.drawImage(sheetCanvas, 0, 0, 1024, 1024, 192, 20, 640, 310);
+      // Place the completed 4-print sheet at the top of the hanging scroll so it drapes downward
+      hCtx.drawImage(sheetCanvas, 0, 0, 1024, 1024, 176, 16, 672, 296);
       hangTex.needsUpdate = true;
 
-      targetHangAngle = Math.min(1.48, targetHangAngle + 0.14);
+      targetHangDrop = Math.min(1, targetHangDrop + 0.28);
       clearCreamCanvas();
     }
 
@@ -632,7 +654,8 @@
       queue = [];
       spotIndex = 0;
       activeJob = null;
-      targetHangAngle = 1.05;
+      hangDrop = 0;
+      targetHangDrop = 0;
       laserBeam.visible = false;
       laserDot.visible = false;
       clearCreamCanvas();
@@ -682,8 +705,14 @@
       const dt = Math.min(0.05, (now - prev) / 1000);
       prev = now;
 
-      hangAngle += (targetHangAngle - hangAngle) * Math.min(1, dt * 3.8);
-      hangPivot.rotation.x = hangAngle;
+      // Smoothly drape & descend the hanging paper strip downward
+      hangDrop += (targetHangDrop - hangDrop) * Math.min(1, dt * 3.2);
+      if (hangSegments.length > 0) {
+        hangSegments[0].rotation.x = 0.85 + hangDrop * 0.55;
+        for (let i = 1; i < hangSegments.length; i++) {
+          hangSegments[i].rotation.x = 0.14 + hangDrop * 0.08;
+        }
+      }
 
       if (activeJob) {
         if (activeJob.phase === "moving") {
