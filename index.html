@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D TikTok Live Scroll Plotter</title>
+  <title>3D TikTok Live Laser Plotter</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
@@ -97,7 +97,7 @@
     scene.background = new THREE.Color(0x090a0d);
 
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 5.4, 5.6);
+    camera.position.set(0, 5.45, 5.65);
     camera.lookAt(0, -0.35, 0.55);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -141,10 +141,10 @@
     backHousing.position.set(0, 0.08, -1.58);
     machineGroup.add(backHousing);
 
-    // Cream Paper Canvas (top deck + long hanging sheet)
+    // Cream Paper Canvas (1024x1024 mapped 1:1 to top paper bed + hanging sheet)
     const sheetCanvas = document.createElement("canvas");
     sheetCanvas.width = 1024;
-    sheetCanvas.height = 2048;
+    sheetCanvas.height = 1024;
     const sCtx = sheetCanvas.getContext("2d");
     const sheetTex = new THREE.CanvasTexture(sheetCanvas);
     sheetTex.colorSpace = THREE.SRGBColorSpace;
@@ -162,19 +162,31 @@
       side: THREE.DoubleSide
     });
 
+    const blankMat = new THREE.MeshStandardMaterial({
+      color: 0xf2e7cc,
+      roughness: 0.72,
+      side: THREE.DoubleSide
+    });
+
+    // Paper bed dimensions: width 3.1, depth 3.2, centered at z = 0.05 (z from -1.55 to 1.65)
+    const PAPER_W = 3.1;
+    const PAPER_D = 3.2;
+    const PAPER_Z0 = 0.05;
+
     const paperScrollGroup = new THREE.Group();
     machineGroup.add(paperScrollGroup);
 
-    const topPaper = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.06, 3.2), paperMat);
-    topPaper.position.set(0, 0.0, 0.05);
+    const topPaper = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W, 0.06, PAPER_D), paperMat);
+    topPaper.position.set(0, 0.0, PAPER_Z0);
     paperScrollGroup.add(topPaper);
 
+    // Hanging paper flap (drops down smoothly after all 4 spots finish)
     const hangPivot = new THREE.Group();
     hangPivot.position.set(0, -0.03, 1.65);
     paperScrollGroup.add(hangPivot);
 
-    const hangPaper = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.05, 2.4), paperMat);
-    hangPaper.position.set(0, 0, 1.2);
+    const hangPaper = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W, 0.05, 2.3), blankMat);
+    hangPaper.position.set(0, 0, 1.15);
     hangPivot.add(hangPaper);
 
     // Front Slot Lip & Roll Edge
@@ -204,9 +216,9 @@
     rightRail.position.x = 1.66;
     machineGroup.add(rightRail);
 
-    // Single Metal Crossbar + Attached Black Laser Printhead (move together along Z, head slides along X)
+    // Single Metal Crossbar (X-bar) + Attached Black Laser Printhead
     const carriageAssembly = new THREE.Group();
-    carriageAssembly.position.set(0, 0.34, 0.05);
+    carriageAssembly.position.set(0, 0.34, -0.75);
     machineGroup.add(carriageAssembly);
 
     const singleMetalBar = new THREE.Mesh(
@@ -217,21 +229,31 @@
     carriageAssembly.add(singleMetalBar);
 
     const blackHead = new THREE.Mesh(
-      new THREE.BoxGeometry(0.66, 0.25, 0.54),
+      new THREE.BoxGeometry(0.58, 0.24, 0.48),
       new THREE.MeshStandardMaterial({ color: 0x16191d, metalness: 0.35, roughness: 0.45 })
     );
-    blackHead.position.set(0, 0.07, 0);
+    blackHead.position.set(0, 0.06, 0);
     carriageAssembly.add(blackHead);
 
-    const laserDot = new THREE.Mesh(
-      new THREE.SphereGeometry(0.04, 12, 12),
-      new THREE.MeshBasicMaterial({ color: 0xff1744 })
+    // Laser Beam & Focus Dot directly under the printhead nozzle
+    const laserBeam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.012, 0.025, 0.31, 12),
+      new THREE.MeshBasicMaterial({ color: 0xff1744, transparent: true, opacity: 0.85 })
     );
-    laserDot.position.set(0, -0.07, 0);
+    laserBeam.position.set(0, -0.16, 0);
+    laserBeam.visible = false;
+    blackHead.add(laserBeam);
+
+    const laserDot = new THREE.Mesh(
+      new THREE.RingGeometry(0.02, 0.065, 24),
+      new THREE.MeshBasicMaterial({ color: 0xff1744, side: THREE.DoubleSide })
+    );
+    laserDot.rotation.x = -Math.PI / 2;
+    laserDot.position.set(0, -0.305, 0);
     laserDot.visible = false;
     blackHead.add(laserDot);
 
-    // Bottom Campfire / Embers (positioned below the hanging sheet in lower dark zone)
+    // Bottom Campfire / Embers
     const sparks = [];
     const sparkGeo = new THREE.SphereGeometry(0.055, 8, 8);
     for (let i = 0; i < 24; i++) {
@@ -245,22 +267,34 @@
       sparks.push(sp);
     }
 
+    // Exact 1:1 mapping from Canvas pixel (cx, cy) to 3D Paper coordinate (x, z)
+    function canvasTo3D(cx, cy) {
+      const u = cx / sheetCanvas.width;   // 0..1 left to right
+      const v = cy / sheetCanvas.height;  // 0..1 back/top to front/bottom
+      const x = (u - 0.5) * PAPER_W;
+      const z = PAPER_Z0 + (v - 0.5) * PAPER_D;
+      return { x, z };
+    }
+
+    // 4 Print Slots: Top Row (cy=265) & Bottom Row (cy=735)
     const PRINT_SPOTS = [
-      { cx: 290, cy: 320,  r: 125, x3d: -0.75, z3d: -0.35 },
-      { cx: 734, cy: 320,  r: 125, x3d: 0.75,  z3d: -0.35 },
-      { cx: 290, cy: 860,  r: 125, x3d: -0.75, z3d: 0.55  },
-      { cx: 734, cy: 860,  r: 125, x3d: 0.75,  z3d: 0.55  },
-      { cx: 290, cy: 1380, r: 125, x3d: -0.75, z3d: 0.55  },
-      { cx: 734, cy: 1380, r: 125, x3d: 0.75,  z3d: 0.55  }
+      { cx: 280, cy: 265, r: 120 },
+      { cx: 744, cy: 265, r: 120 },
+      { cx: 280, cy: 735, r: 120 },
+      { cx: 744, cy: 735, r: 120 }
     ];
 
     let printCount = 0;
     let activeJob = null;
+    let queue = [];
+
+    // Smooth slow sheet feed & hang states after sheet finishes
     let scrollZ = 0;
     let targetScrollZ = 0;
-    let hangAngle = 0.22;
-    let targetHangAngle = 0.22;
-    let hopTimer = 0;
+    let hangAngle = 0.18;
+    let targetHangAngle = 0.18;
+    let feedPhase = "idle"; // "idle" | "dropping" | "resetting"
+    let feedTimer = 0;
     let autoTimer = null;
 
     function loadAvatar(url) {
@@ -274,57 +308,95 @@
       });
     }
 
-    async function startPrint({ name = "TikTok User", avatarUrl = "" }) {
+    function enqueuePrint(item) {
+      queue.push(item);
+      processNextInQueue();
+    }
+
+    async function processNextInQueue() {
+      if (activeJob || feedPhase !== "idle" || queue.length === 0) return;
+
+      const item = queue.shift();
       const idx = printCount % PRINT_SPOTS.length;
-      if (printCount > 0 && idx === 0) {
-        clearCreamCanvas();
-        targetScrollZ = 0;
-        targetHangAngle = 0.22;
-      }
       printCount++;
 
-      targetScrollZ = Math.min(0.65, idx * 0.13);
-      targetHangAngle = Math.min(1.42, 0.35 + (idx + 1) * 0.17);
-      hopTimer = 0.24;
-
-      const img = await loadAvatar(avatarUrl);
+      const img = await loadAvatar(item.avatarUrl);
       const spot = PRINT_SPOTS[idx];
+      const center3D = canvasTo3D(spot.cx, spot.cy);
+
       activeJob = {
+        phase: "moving", // "moving" -> "drawing"
         progress: 0,
         spot,
-        name: String(name || "TikTok User").trim(),
+        center3D,
+        isLastOnSheet: idx === PRINT_SPOTS.length - 1,
+        name: String(item.name || "TikTok User").trim(),
         img
       };
-      laserDot.visible = true;
+    }
+
+    function getLaserCanvasPoint(job) {
+      const p = Math.min(1, job.progress);
+      const { cx, cy, r } = job.spot;
+
+      // Phase 1 (0 -> 0.45): trace outer circle path accurately
+      if (p <= 0.45) {
+        const t = p / 0.45;
+        const angle = -Math.PI / 2 + Math.PI * 2 * t;
+        return {
+          lx: cx + Math.cos(angle) * r,
+          ly: cy + Math.sin(angle) * r
+        };
+      }
+      // Phase 2 (0.45 -> 0.85): spiral/zigzag fill inside circle
+      if (p <= 0.85) {
+        const t = (p - 0.45) / 0.40;
+        const angle = t * Math.PI * 6;
+        const rad = r * 0.82 * (1 - t * 0.85);
+        return {
+          lx: cx + Math.cos(angle) * rad,
+          ly: cy + Math.sin(angle) * rad
+        };
+      }
+      // Phase 3 (0.85 -> 1.0): sweep horizontally across the TikTok name below the circle
+      const t = (p - 0.85) / 0.15;
+      return {
+        lx: cx - r * 0.85 + r * 1.7 * t,
+        ly: cy + r + 32
+      };
     }
 
     function drawProgress(job) {
       const p = Math.min(1, job.progress);
       const { cx, cy, r } = job.spot;
       const { name, img } = job;
-      const angle = -Math.PI / 2 + Math.PI * 2 * Math.min(1, p * 1.35);
 
       sCtx.save();
+
+      // 1. Outer circle line drawn in sync with laser head (0 -> 0.45)
+      const circleFrac = Math.min(1, p / 0.45);
       sCtx.beginPath();
-      sCtx.arc(cx, cy, r, -Math.PI / 2, angle);
+      sCtx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * circleFrac);
       sCtx.lineWidth = 6;
       sCtx.strokeStyle = "#3a2b22";
       sCtx.stroke();
 
-      if (p > 0.25) {
-        const curR = Math.max(2, (r - 5) * Math.min(1, (p - 0.25) / 0.55));
+      // 2. Photo / avatar revealed smoothly as laser scans inside (0.35 -> 0.88)
+      if (p > 0.35) {
+        const fillFrac = Math.min(1, (p - 0.35) / 0.53);
         sCtx.save();
         sCtx.beginPath();
-        sCtx.arc(cx, cy, curR, 0, Math.PI * 2);
+        sCtx.arc(cx, cy, r - 4, 0, Math.PI * 2);
         sCtx.clip();
 
+        sCtx.globalAlpha = fillFrac;
         if (img) {
           sCtx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
         } else {
           sCtx.fillStyle = "#2b2520";
           sCtx.fillRect(cx - r, cy - r, r * 2, r * 2);
           sCtx.fillStyle = "#f5edd6";
-          sCtx.font = "bold 58px sans-serif";
+          sCtx.font = "bold 62px sans-serif";
           sCtx.textAlign = "center";
           sCtx.textBaseline = "middle";
           sCtx.fillText((name[0] || "T").toUpperCase(), cx, cy + 2);
@@ -332,8 +404,9 @@
         sCtx.restore();
       }
 
-      if (p > 0.55 && name) {
-        sCtx.globalAlpha = Math.min(1, (p - 0.55) / 0.45);
+      // 3. TikTok account name appears as laser sweeps across bottom label (0.82 -> 1.0)
+      if (p > 0.82 && name) {
+        sCtx.globalAlpha = Math.min(1, (p - 0.82) / 0.18);
         sCtx.font = "bold 26px sans-serif";
         sCtx.textAlign = "center";
         sCtx.fillStyle = "#241b14";
@@ -346,7 +419,7 @@
 
     function runSample() {
       const s = SAMPLES[Math.floor(Math.random() * SAMPLES.length)];
-      startPrint(s);
+      enqueuePrint(s);
     }
 
     function toggleAuto() {
@@ -361,16 +434,21 @@
       btn.textContent = "Stop Auto";
       btn.classList.add("on");
       runSample();
-      autoTimer = setInterval(runSample, 1800);
+      autoTimer = setInterval(runSample, 2200);
     }
 
     function resetAll() {
       if (autoTimer) toggleAuto();
+      queue = [];
       printCount = 0;
       activeJob = null;
+      feedPhase = "idle";
+      laserBeam.visible = false;
       laserDot.visible = false;
+      scrollZ = 0;
       targetScrollZ = 0;
-      targetHangAngle = 0.22;
+      hangAngle = 0.18;
+      targetHangAngle = 0.18;
       clearCreamCanvas();
     }
 
@@ -390,7 +468,7 @@
           const d = JSON.parse(ev.data);
           if (d.type === "reset") { resetAll(); return; }
           if (d.type === "gift" || d.type === "comment") {
-            startPrint({
+            enqueuePrint({
               name: d.nickname || d.uniqueId || "TikTok User",
               avatarUrl: d.profilePictureUrl || ""
             });
@@ -414,38 +492,68 @@
       const dt = Math.min(0.05, (now - prev) / 1000);
       prev = now;
 
-      scrollZ += (targetScrollZ - scrollZ) * Math.min(1, dt * 4.2);
-      paperScrollGroup.position.z = scrollZ;
-
-      hangAngle += (targetHangAngle - hangAngle) * Math.min(1, dt * 4.5);
-      hangPivot.rotation.x = hangAngle;
-
-      if (activeJob) {
-        activeJob.progress += dt * 0.95;
-        const { x3d, z3d } = activeJob.spot;
-        const orbit = activeJob.progress * Math.PI * 4;
-        const rad = 0.18 * Math.sin(Math.min(1, activeJob.progress) * Math.PI);
-
-        const nextX = x3d + Math.cos(orbit) * rad;
-        const nextZ = z3d + Math.sin(orbit) * rad * 0.65;
-
-        // Metal bar moves in Z with the head; black printhead slides in X along the bar
-        carriageAssembly.position.z += (nextZ - carriageAssembly.position.z) * Math.min(1, dt * 14);
-        blackHead.position.x += (nextX - blackHead.position.x) * Math.min(1, dt * 14);
-
-        drawProgress(activeJob);
-
-        if (activeJob.progress >= 1) {
-          activeJob = null;
-          laserDot.visible = false;
+      // Handle smooth natural sheet scroll & downward hang AFTER sheet finishes
+      if (feedPhase === "dropping") {
+        feedTimer += dt;
+        targetScrollZ = 0.85;
+        targetHangAngle = 1.48;
+        if (feedTimer > 1.7) {
+          clearCreamCanvas();
+          scrollZ = 0;
+          targetScrollZ = 0;
+          hangAngle = 0.18;
+          targetHangAngle = 0.18;
+          feedPhase = "idle";
+          processNextInQueue();
         }
       }
 
-      if (hopTimer > 0) {
-        hopTimer -= dt;
-        machineGroup.position.y = Math.sin(hopTimer * 40) * 0.03;
-      } else {
-        machineGroup.position.y = 0;
+      scrollZ += (targetScrollZ - scrollZ) * Math.min(1, dt * 2.2);
+      paperScrollGroup.position.z = scrollZ;
+
+      hangAngle += (targetHangAngle - hangAngle) * Math.min(1, dt * 2.4);
+      hangPivot.rotation.x = hangAngle;
+
+      if (activeJob) {
+        if (activeJob.phase === "moving") {
+          // Move single X-bar (Z) and black printhead (X) smoothly to start of circle
+          const startPt = canvasTo3D(activeJob.spot.cx, activeJob.spot.cy - activeJob.spot.r);
+          const dx = startPt.x - blackHead.position.x;
+          const dz = startPt.z - carriageAssembly.position.z;
+
+          blackHead.position.x += dx * Math.min(1, dt * 10);
+          carriageAssembly.position.z += dz * Math.min(1, dt * 10);
+
+          if (Math.hypot(dx, dz) < 0.035) {
+            activeJob.phase = "drawing";
+            laserBeam.visible = true;
+            laserDot.visible = true;
+          }
+        } else if (activeJob.phase === "drawing") {
+          activeJob.progress += dt * 0.72;
+          const { lx, ly } = getLaserCanvasPoint(activeJob);
+          const target3D = canvasTo3D(lx, ly);
+
+          // Exact 1:1 alignment between laser tip and canvas drawing coordinate
+          blackHead.position.x = target3D.x;
+          carriageAssembly.position.z = target3D.z;
+
+          drawProgress(activeJob);
+
+          if (activeJob.progress >= 1) {
+            const finishedLast = activeJob.isLastOnSheet;
+            activeJob = null;
+            laserBeam.visible = false;
+            laserDot.visible = false;
+
+            if (finishedLast) {
+              feedPhase = "dropping";
+              feedTimer = 0;
+            } else {
+              processNextInQueue();
+            }
+          }
+        }
       }
 
       fireLight.intensity = 3.0 + Math.sin(now * 0.012) * 0.6;
