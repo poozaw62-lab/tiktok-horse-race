@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      background: #090a0d;
+      background: #07080a;
       color: #fff;
       overflow: hidden;
       width: 100vw;
@@ -84,21 +84,20 @@
 
     const WS_URL = "wss://tiktok-horse-race-srwp.onrender.com";
     const SAMPLES = [
-      { name: "Kay", avatarUrl: "" },
-      { name: "Brayan", avatarUrl: "" },
-      { name: "Lany", avatarUrl: "" },
-      { name: "Leo", avatarUrl: "" },
-      { name: "Mina", avatarUrl: "" },
-      { name: "Alex", avatarUrl: "" }
+      { name: "emma civério", avatarUrl: "" },
+      { name: "Brayson", avatarUrl: "" },
+      { name: "Lore", avatarUrl: "" },
+      { name: "Leo", avatarUrl: "" }
     ];
 
     const wrap = document.getElementById("canvas-wrap");
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x090a0d);
+    scene.background = new THREE.Color(0x07080a);
 
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 5.45, 5.65);
-    camera.lookAt(0, -0.35, 0.55);
+    // Framed to match IMG_8870: upper wood plotter + curved hanging paper, lower campfire scene
+    const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 5.15, 6.35);
+    camera.lookAt(0, -0.42, 1.35);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -115,11 +114,11 @@
     dirLight.shadow.mapSize.set(1024, 1024);
     scene.add(dirLight);
 
-    const fireLight = new THREE.PointLight(0xff7711, 3.6, 10);
-    fireLight.position.set(0, -0.75, 3.3);
+    const fireLight = new THREE.PointLight(0xff7711, 4.5, 11);
+    fireLight.position.set(0, -0.55, 3.85);
     scene.add(fireLight);
 
-    // Realistic Wood Grain Texture for Wooden Bench / Table
+    // Realistic Wood Grain Texture
     function createWoodTexture() {
       const c = document.createElement("canvas");
       c.width = 512;
@@ -135,7 +134,6 @@
         g.fillRect(0, y, 512, 2);
       }
 
-      // Plank seams
       g.fillStyle = "rgba(28, 14, 5, 0.45)";
       for (let py = 128; py < 512; py += 128) {
         g.fillRect(0, py, 512, 3);
@@ -156,32 +154,31 @@
       metalness: 0.05
     });
 
-    // Main Wooden Bench Top + Front Trim Edge
-    const woodBenchTop = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.28, 5.6), woodMat);
-    woodBenchTop.position.set(0, -0.52, -1.0);
+    // Upper Wooden Bench Section (ends before the lower campfire section)
+    const woodBenchTop = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.28, 3.65), woodMat);
+    woodBenchTop.position.set(0, -0.52, -0.05);
     woodBenchTop.receiveShadow = true;
     scene.add(woodBenchTop);
 
     const woodBenchFrontLip = new THREE.Mesh(
-      new THREE.BoxGeometry(8.8, 0.34, 0.14),
+      new THREE.BoxGeometry(5.2, 0.34, 0.14),
       new THREE.MeshStandardMaterial({ map: woodTex, color: 0xd8be9e, roughness: 0.72 })
     );
     woodBenchFrontLip.position.set(0, -0.55, 1.82);
     scene.add(woodBenchFrontLip);
 
-    // Lower Dark Ember Floor
+    // Lower Dark Ground for Campfire Scene
     const darkFloor = new THREE.Mesh(
-      new THREE.BoxGeometry(9.6, 0.3, 6.5),
-      new THREE.MeshStandardMaterial({ color: 0x090a0d, roughness: 0.95 })
+      new THREE.BoxGeometry(6.2, 0.3, 4.2),
+      new THREE.MeshStandardMaterial({ color: 0x07080a, roughness: 0.95 })
     );
-    darkFloor.position.set(0, -0.68, 3.6);
+    darkFloor.position.set(0, -0.78, 3.85);
     scene.add(darkFloor);
 
-    // Machine Group
+    // Machine Group (Upper section)
     const machineGroup = new THREE.Group();
     scene.add(machineGroup);
 
-    // Slightly narrower cream paper width as requested
     const PAPER_W = 2.65;
     const PAPER_D = 3.2;
     const PAPER_Z0 = 0.05;
@@ -194,7 +191,7 @@
     backHousing.position.set(0, 0.08, -1.58);
     machineGroup.add(backHousing);
 
-    // Active top cream paper sheet (draws new prints cleanly)
+    // Active top cream paper sheet
     const sheetCanvas = document.createElement("canvas");
     sheetCanvas.width = 1024;
     sheetCanvas.height = 1024;
@@ -220,7 +217,7 @@
     topPaper.receiveShadow = true;
     machineGroup.add(topPaper);
 
-    // Hanging strip group for finished prints (drops down slowly & fades out below)
+    // Hanging strip group for finished prints (drops down slowly & disappears while new prints are drawn)
     const hangCanvas = document.createElement("canvas");
     hangCanvas.width = 1024;
     hangCanvas.height = 1024;
@@ -240,8 +237,8 @@
     hangPivot.position.set(0, -0.04, 1.65);
     machineGroup.add(hangPivot);
 
-    const hangStrip = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W, 0.04, 2.2), hangMat);
-    hangStrip.position.set(0, 0, 1.1);
+    const hangStrip = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W, 0.04, 1.5), hangMat);
+    hangStrip.position.set(0, 0, 0.75);
     hangPivot.add(hangStrip);
 
     // Front Slot Lip & Roll Edge
@@ -260,7 +257,7 @@
     frontCurlRoll.position.set(0, -0.15, 1.76);
     machineGroup.add(frontCurlRoll);
 
-    // Side Rails matched to narrower paper width
+    // Side Rails
     const railX = PAPER_W * 0.5 + 0.14;
     const railMat = new THREE.MeshStandardMaterial({ color: 0xcfd8dc, metalness: 0.75, roughness: 0.25 });
     const leftRail = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.5, 16), railMat);
@@ -309,17 +306,48 @@
     laserDot.visible = false;
     blackHead.add(laserDot);
 
-    // Bottom Campfire / Embers
+    // Lower Campfire Scene (Logs + Flame Cones + Sparks in lower section matching IMG_8870)
+    const campfireGroup = new THREE.Group();
+    campfireGroup.position.set(0, -0.62, 3.85);
+    scene.add(campfireGroup);
+
+    const logMat = new THREE.MeshStandardMaterial({ color: 0x3a2010, roughness: 0.9 });
+    for (let i = 0; i < 6; i++) {
+      const angle = (i / 6) * Math.PI * 2;
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.15, 10), logMat);
+      log.position.set(Math.cos(angle) * 0.26, 0.06, Math.sin(angle) * 0.26);
+      log.rotation.z = Math.PI / 2.4;
+      log.rotation.y = angle;
+      campfireGroup.add(log);
+    }
+
+    const flames = [];
+    const flameColors = [0xff3d00, 0xff6d00, 0xffab00, 0xffe57f];
+    for (let i = 0; i < 7; i++) {
+      const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(0.18 + (i % 3) * 0.05, 0.65 + (i % 4) * 0.16, 12),
+        new THREE.MeshBasicMaterial({
+          color: flameColors[i % flameColors.length],
+          transparent: true,
+          opacity: 0.88
+        })
+      );
+      cone.position.set((i - 3) * 0.11, 0.34, ((i % 3) - 1) * 0.1);
+      cone.userData.phase = i * 0.9;
+      campfireGroup.add(cone);
+      flames.push(cone);
+    }
+
     const sparks = [];
-    const sparkGeo = new THREE.SphereGeometry(0.055, 8, 8);
-    for (let i = 0; i < 24; i++) {
+    const sparkGeo = new THREE.SphereGeometry(0.045, 8, 8);
+    for (let i = 0; i < 20; i++) {
       const sp = new THREE.Mesh(
         sparkGeo,
         new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xff6d00 : 0xffca28 })
       );
-      sp.position.set((Math.random() - 0.5) * 2.2, -0.85 + Math.random() * 0.55, 2.8 + Math.random() * 0.8);
-      sp.userData.v = 0.01 + Math.random() * 0.016;
-      scene.add(sp);
+      sp.position.set((Math.random() - 0.5) * 1.3, 0.2 + Math.random() * 0.9, (Math.random() - 0.5) * 0.9);
+      sp.userData.v = 0.012 + Math.random() * 0.018;
+      campfireGroup.add(sp);
       sparks.push(sp);
     }
 
@@ -343,8 +371,7 @@
     let queue = [];
     let autoTimer = null;
 
-    // Hanging sheet state: smoothly drops down and disappears while new prints are drawn
-    let hangDrop = 0;      // 0 = tucked at lip, 1 = dropped down & gone
+    let hangDrop = 0;
     let hangActive = false;
 
     function loadAvatar(url) {
@@ -553,11 +580,10 @@
       const dt = Math.min(0.05, (now - prev) / 1000);
       prev = now;
 
-      // Slowly drop older finished prints downward & fade out while new prints are drawn
       if (hangActive) {
         hangDrop = Math.min(1, hangDrop + dt * 0.32);
         hangPivot.rotation.x = 0.25 + hangDrop * 1.25;
-        hangPivot.position.y = -0.04 - hangDrop * 1.35;
+        hangPivot.position.y = -0.04 - hangDrop * 1.15;
         hangMat.opacity = Math.max(0, 1 - Math.pow(hangDrop, 1.4));
 
         if (hangDrop >= 1) {
@@ -599,12 +625,18 @@
         }
       }
 
-      fireLight.intensity = 3.0 + Math.sin(now * 0.012) * 0.6;
+      flames.forEach((f) => {
+        const t = now * 0.008 + f.userData.phase;
+        f.scale.y = 0.85 + Math.sin(t * 1.7) * 0.25;
+        f.rotation.z = Math.sin(t) * 0.14;
+      });
+
+      fireLight.intensity = 4.0 + Math.sin(now * 0.012) * 0.8;
       sparks.forEach((sp) => {
         sp.position.y += sp.userData.v;
-        if (sp.position.y > -0.25) {
-          sp.position.y = -0.85;
-          sp.position.x = (Math.random() - 0.5) * 2.2;
+        if (sp.position.y > 1.35) {
+          sp.position.y = 0.2;
+          sp.position.x = (Math.random() - 0.5) * 1.3;
         }
       });
 
