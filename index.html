@@ -3,55 +3,57 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D TikTok Live Laser Plotter</title>
+  <title>TikTok Live Laser Plotter</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
       background: #090a0d;
       color: #fff;
-      overflow: hidden;
-      width: 100vw;
-      height: 100vh;
-    }
-    #canvas-wrap {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-    .hud {
-      position: fixed;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 20;
+      min-height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 6px;
-      background: rgba(18, 21, 27, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 6px 10px;
-      border-radius: 12px;
-      backdrop-filter: blur(6px);
-      flex-wrap: wrap;
-      justify-content: center;
+      justify-content: flex-start;
+      padding: 10px;
+      overflow-x: hidden;
     }
+
+    .hud {
+      width: 100%;
+      max-width: 480px;
+      background: rgba(20, 24, 31, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      z-index: 30;
+    }
+
     .badge {
       font-size: 11px;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 4px 9px;
       border-radius: 999px;
       background: rgba(255, 82, 82, 0.2);
       color: #ff8a80;
+      border: 1px solid rgba(255, 82, 82, 0.35);
     }
     .badge.ok {
       background: rgba(105, 240, 174, 0.2);
       color: #69f0ae;
+      border-color: rgba(105, 240, 174, 0.35);
     }
+
+    .btns { display: flex; gap: 6px; flex-wrap: wrap; }
     button {
       border: none;
       border-radius: 7px;
-      padding: 5px 9px;
+      padding: 6px 10px;
       font-size: 11px;
       font-weight: 700;
       color: #fff;
@@ -61,179 +63,269 @@
     .b-auto.on { background: #ef6c00; }
     .b-test { background: #1e88e5; }
     .b-rst { background: #c62828; }
-  </style>
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
-      }
+
+    .stage-box {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #090a0d;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
-  </script>
+
+    /* Wood + Gantry + Blank Cream Sheet */
+    .top-zone {
+      position: relative;
+      padding: 20px 18px 24px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #5c3a21 0px,
+          #6a4428 28px,
+          #51321c 56px,
+          #623e24 84px
+        );
+      box-shadow: inset 0 -16px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    .machine-body {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+    .machine-body.hop {
+      animation: machineHop 0.22s ease;
+    }
+
+    .side-rail-l, .side-rail-r {
+      position: absolute;
+      top: -4px;
+      bottom: 6px;
+      width: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #90a4ae, #eceff1, #546e7a);
+      box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.55);
+      z-index: 20;
+    }
+    .side-rail-l { left: -6px; }
+    .side-rail-r { right: -6px; }
+
+    .x-bar {
+      position: relative;
+      height: 11px;
+      margin: 0 -10px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #e2e8f0 0%, #90a4ae 55%, #455a64 100%);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.55);
+      z-index: 25;
+      transition: transform 0.2s ease;
+    }
+
+    .paper-wrap {
+      position: relative;
+      background: linear-gradient(180deg, #f4ebcf 0%, #eadcb9 100%);
+      border-radius: 4px 4px 10px 10px;
+      overflow: hidden;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+      z-index: 10;
+    }
+
+    #drawCanvas {
+      display: block;
+      width: 100%;
+      height: 330px;
+    }
+
+    .curl-edge {
+      height: 18px;
+      margin: -3px 4px 0;
+      background: linear-gradient(180deg, #fffdf7 0%, #e4d4b0 65%, #a58f65 100%);
+      border-radius: 0 0 16px 16px;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.55);
+      z-index: 15;
+    }
+
+    /* Laser Printhead */
+    .laser-head {
+      position: absolute;
+      top: 14px;
+      left: 40px;
+      width: 58px;
+      height: 40px;
+      background: linear-gradient(160deg, #2d3742, #14181d);
+      border: 2px solid #cfd8dc;
+      border-radius: 8px;
+      z-index: 35;
+      pointer-events: none;
+      box-shadow: 0 7px 14px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .laser-led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #00e676;
+      box-shadow: 0 0 7px #00e676;
+      margin-bottom: 2px;
+    }
+    .laser-nozzle {
+      width: 12px;
+      height: 5px;
+      background: #ffd54f;
+      border-radius: 0 0 4px 4px;
+    }
+    .laser-ray {
+      position: absolute;
+      top: 38px;
+      width: 3px;
+      height: 22px;
+      background: linear-gradient(180deg, #ff1744, rgba(255, 23, 68, 0));
+      opacity: 0;
+      transition: opacity 0.1s ease;
+    }
+    .laser-head.firing .laser-ray {
+      opacity: 1;
+    }
+
+    /* Bottom Ember Zone */
+    .bottom-zone {
+      position: relative;
+      height: 145px;
+      background: linear-gradient(180deg, #090a0d 0%, #170c06 55%, #290e04 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 14px;
+      overflow: hidden;
+    }
+    .ember-glow {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 210px;
+      height: 100px;
+      background: radial-gradient(circle, rgba(255, 125, 15, 0.65) 0%, rgba(255, 55, 0, 0.22) 60%, transparent 80%);
+      filter: blur(8px);
+      animation: glowPulse 1.2s infinite ease-in-out;
+    }
+    .ember-fire {
+      position: relative;
+      z-index: 3;
+      font-size: 50px;
+      line-height: 1;
+      filter: drop-shadow(0 0 12px rgba(255, 120, 20, 0.85));
+      animation: fireWobble 0.9s infinite ease-in-out;
+    }
+    .status-line {
+      position: relative;
+      z-index: 4;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffcc80;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 183, 77, 0.28);
+      max-width: 90%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @keyframes machineHop {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes glowPulse {
+      0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.85; }
+      50% { transform: translateX(-50%) scale(1.1); opacity: 1; }
+    }
+    @keyframes fireWobble {
+      0%, 100% { transform: scale(1) rotate(-1deg); }
+      50% { transform: scale(1.05) rotate(1.5deg); }
+    }
+  </style>
 </head>
 <body>
   <div class="hud">
     <span id="wsBadge" class="badge">Disconnected</span>
-    <button class="b-auto" id="btnAuto">Auto Print</button>
-    <button class="b-test" id="btnTest">Test Print</button>
-    <button class="b-rst" id="btnReset">Reset</button>
+    <div class="btns">
+      <button class="b-auto" id="btnAuto">Auto Print</button>
+      <button class="b-test" id="btnTest">Test Print</button>
+      <button class="b-rst" id="btnReset">Reset</button>
+    </div>
   </div>
-  <div id="canvas-wrap"></div>
 
-  <script type="module">
-    import * as THREE from "three";
+  <div class="stage-box">
+    <div class="top-zone">
+      <div class="machine-body" id="machineBody">
+        <div class="side-rail-l"></div>
+        <div class="side-rail-r"></div>
+        <div class="x-bar" id="xBar"></div>
 
+        <div class="laser-head" id="laserHead">
+          <div class="laser-led"></div>
+          <div class="laser-nozzle"></div>
+          <div class="laser-ray"></div>
+        </div>
+
+        <div class="paper-wrap" id="paperWrap">
+          <canvas id="drawCanvas" width="760" height="660"></canvas>
+        </div>
+        <div class="curl-edge"></div>
+      </div>
+    </div>
+
+    <div class="bottom-zone">
+      <div class="ember-glow"></div>
+      <div class="ember-fire">🔥</div>
+      <div class="status-line" id="statusLine">Blank sheet ready...</div>
+    </div>
+  </div>
+
+  <script>
     const WS_URL = "wss://tiktok-horse-race-srwp.onrender.com";
     const SAMPLES = [
-      { name: "Kay", gift: "Rose x1", avatarUrl: "" },
-      { name: "Brayan", gift: "Heart Me x1", avatarUrl: "" },
-      { name: "Lany", gift: "Ice Cream x1", avatarUrl: "" },
-      { name: "Leo", gift: "GG x5", avatarUrl: "" }
+      { name: "Kay", avatarUrl: "" },
+      { name: "Brayan", avatarUrl: "" },
+      { name: "Lany", avatarUrl: "" },
+      { name: "Leo", avatarUrl: "" }
     ];
 
-    const wrap = document.getElementById("canvas-wrap");
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x090a0d);
+    const canvas = document.getElementById("drawCanvas");
+    const ctx = canvas.getContext("2d");
+    const laserHead = document.getElementById("laserHead");
+    const xBar = document.getElementById("xBar");
+    const machineBody = document.getElementById("machineBody");
+    const paperWrap = document.getElementById("paperWrap");
+    const statusLine = document.getElementById("statusLine");
+    const wsBadge = document.getElementById("wsBadge");
+    const btnAuto = document.getElementById("btnAuto");
 
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 5.4, 5.1);
-    camera.lookAt(0, 0.2, 0.2);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    wrap.appendChild(renderer.domElement);
-
-    // Lighting
-    scene.add(new THREE.AmbientLight(0xffffff, 1.2));
-    const dirLight = new THREE.DirectionalLight(0xfff4e0, 1.35);
-    dirLight.position.set(2.5, 8, 4);
-    scene.add(dirLight);
-    const fireLight = new THREE.PointLight(0xff7711, 3.0, 9);
-    fireLight.position.set(0, -0.5, 3.3);
-    scene.add(fireLight);
-
-    // Upper Wood Wall & Lower Dark Ember Floor
-    const woodWall = new THREE.Mesh(
-      new THREE.BoxGeometry(8.5, 0.3, 6.2),
-      new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.85 })
-    );
-    woodWall.position.set(0, -0.45, -1.2);
-    scene.add(woodWall);
-
-    const darkFloor = new THREE.Mesh(
-      new THREE.BoxGeometry(9, 0.3, 5.5),
-      new THREE.MeshStandardMaterial({ color: 0x0c0d10, roughness: 0.95 })
-    );
-    darkFloor.position.set(0, -0.5, 3.3);
-    scene.add(darkFloor);
-
-    // Machine Group
-    const machineGroup = new THREE.Group();
-    scene.add(machineGroup);
-
-    // Blank Cream Paper Sheet
-    const paperCanvas = document.createElement("canvas");
-    paperCanvas.width = 1024;
-    paperCanvas.height = 1024;
-    const pCtx = paperCanvas.getContext("2d");
-    const paperTex = new THREE.CanvasTexture(paperCanvas);
-    paperTex.colorSpace = THREE.SRGBColorSpace;
-
-    const paperMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(3.2, 0.08, 3.5),
-      new THREE.MeshStandardMaterial({ map: paperTex, roughness: 0.72 })
-    );
-    paperMesh.position.set(0, 0.02, 0.1);
-    machineGroup.add(paperMesh);
-
-    // Front Paper Curl Lip
-    const frontLip = new THREE.Mesh(
-      new THREE.BoxGeometry(3.32, 0.24, 0.45),
-      new THREE.MeshStandardMaterial({ color: 0xd8c7a3, roughness: 0.65 })
-    );
-    frontLip.position.set(0, -0.1, 1.88);
-    machineGroup.add(frontLip);
-
-    // Side Rails & Moving Crossbar
-    const railMat = new THREE.MeshStandardMaterial({ color: 0xcfd8dc, metalness: 0.75, roughness: 0.25 });
-    const leftRail = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 3.8, 16), railMat);
-    leftRail.rotation.x = Math.PI / 2;
-    leftRail.position.set(-1.72, 0.35, 0.1);
-    machineGroup.add(leftRail);
-
-    const rightRail = leftRail.clone();
-    rightRail.position.x = 1.72;
-    machineGroup.add(rightRail);
-
-    const crossBar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3.56, 16), railMat);
-    crossBar.rotation.z = Math.PI / 2;
-    crossBar.position.set(0, 0.35, -0.5);
-    machineGroup.add(crossBar);
-
-    // Laser Printhead Carriage + Laser Beam
-    const headGroup = new THREE.Group();
-    const headBody = new THREE.Mesh(
-      new THREE.BoxGeometry(0.54, 0.24, 0.42),
-      new THREE.MeshStandardMaterial({ color: 0x263238, metalness: 0.45, roughness: 0.38 })
-    );
-    headGroup.add(headBody);
-
-    const laserBeam = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.018, 0.032, 0.34, 12),
-      new THREE.MeshBasicMaterial({ color: 0xff1744, transparent: true, opacity: 0.85 })
-    );
-    laserBeam.position.set(0, -0.22, 0);
-    laserBeam.visible = false;
-    headGroup.add(laserBeam);
-
-    const laserSpot = new THREE.Mesh(
-      new THREE.RingGeometry(0.03, 0.085, 24),
-      new THREE.MeshBasicMaterial({ color: 0xff1744, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
-    );
-    laserSpot.rotation.x = -Math.PI / 2;
-    laserSpot.position.set(0, -0.34, 0);
-    laserSpot.visible = false;
-    headGroup.add(laserSpot);
-
-    headGroup.position.set(0, 0.42, -0.5);
-    machineGroup.add(headGroup);
-
-    // Bottom Embers
-    const fireParticles = [];
-    const sparkGeo = new THREE.SphereGeometry(0.05, 8, 8);
-    for (let i = 0; i < 22; i++) {
-      const spark = new THREE.Mesh(
-        sparkGeo,
-        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xff7043 : 0xffca28 })
-      );
-      spark.position.set((Math.random() - 0.5) * 2.2, -0.3 + Math.random() * 0.8, 2.8 + Math.random() * 0.8);
-      spark.userData.speed = 0.012 + Math.random() * 0.02;
-      scene.add(spark);
-      fireParticles.push(spark);
-    }
-
-    // Clear blank sheet initially (no pre-filled items or text)
-    function clearSheet() {
-      pCtx.fillStyle = "#f2e7cc";
-      pCtx.fillRect(0, 0, paperCanvas.width, paperCanvas.height);
-      paperTex.needsUpdate = true;
-    }
-
-    // 4 Slot coordinates on paper canvas (in 3D local coords)
-    const SLOT_3D = [
-      { x: -0.78, z: -0.45, cx: 285, cy: 295, r: 125 },
-      { x: 0.78,  z: -0.45, cx: 739, cy: 295, r: 125 },
-      { x: -0.78, z: 0.65,  cx: 285, cy: 715, r: 125 },
-      { x: 0.78,  z: 0.65,  cx: 739, cy: 715, r: 125 }
+    const SLOTS = [
+      { cx: 195, cy: 175, r: 84 },
+      { cx: 565, cy: 175, r: 84 },
+      { cx: 195, cy: 465, r: 84 },
+      { cx: 565, cy: 465, r: 84 }
     ];
 
-    let slotIdx = 0;
-    let drawJob = null; // { active, progress, center3D, cx, cy, r, name, img }
-    let feedAnim = 0;
-    let hopTimer = 0;
-    let autoTimer = null;
+    // Keep paper completely blank at startup
+    function wipeBlankSheet() {
+      ctx.fillStyle = "#f2e7cc";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    wipeBlankSheet();
 
-    function loadAvatar(url) {
+    function loadImg(url) {
       return new Promise((resolve) => {
         if (!url) return resolve(null);
         const img = new Image();
@@ -244,114 +336,134 @@
       });
     }
 
-    async function queuePrint({ name = "Viewer", avatarUrl = "" }) {
-      const current = slotIdx % 4;
-      if (slotIdx > 0 && current === 0) {
-        clearSheet();
-        feedAnim = 1.0;
-      }
-      slotIdx++;
+    let slotIndex = 0;
+    let activeJob = null;
+    let autoTimer = null;
 
-      const img = await loadAvatar(avatarUrl);
-      const s = SLOT_3D[current];
-      drawJob = {
-        active: true,
+    async function enqueueAccountPrint({ name = "TikTok User", avatarUrl = "" }) {
+      const idx = slotIndex % 4;
+      if (slotIndex > 0 && idx === 0) {
+        wipeBlankSheet();
+        paperWrap.style.transform = "translateY(10px)";
+        setTimeout(() => { paperWrap.style.transform = "translateY(0)"; }, 260);
+      }
+      slotIndex++;
+
+      const img = await loadImg(avatarUrl);
+      const s = SLOTS[idx];
+      const cleanName = String(name || "TikTok User").trim();
+
+      activeJob = {
         progress: 0,
-        center3D: new THREE.Vector3(s.x, 0.42, s.z),
         cx: s.cx,
         cy: s.cy,
         r: s.r,
-        name: String(name || "Viewer").trim(),
+        name: cleanName,
         img
       };
-      hopTimer = 0.25;
-      laserBeam.visible = true;
-      laserSpot.visible = true;
+
+      machineBody.classList.remove("hop");
+      void machineBody.offsetWidth;
+      machineBody.classList.add("hop");
+      laserHead.classList.add("firing");
+      statusLine.textContent = `Drawing ${cleanName}...`;
     }
 
-    function renderLaserProgress(job) {
+    function positionLaserHead(cx, cy, angle) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = rect.width / canvas.width;
+      const scaleY = rect.height / canvas.height;
+      const orbit = 18;
+      const px = (cx + Math.cos(angle) * orbit) * scaleX - 29;
+      const py = (cy + Math.sin(angle) * orbit) * scaleY + 6;
+
+      laserHead.style.left = `${Math.max(4, Math.min(rect.width - 54, px))}px`;
+      laserHead.style.top = `${Math.max(4, Math.min(rect.height - 30, py))}px`;
+      xBar.style.transform = `translateY(${Math.max(0, Math.min(18, py * 0.08))}px)`;
+    }
+
+    function stepLaserDraw(job) {
       const p = Math.min(1, job.progress);
       const { cx, cy, r, name, img } = job;
+      const angle = -Math.PI / 2 + Math.PI * 2 * Math.min(1, p * 1.4);
 
-      pCtx.save();
-      // Outer circular laser path
-      pCtx.beginPath();
-      pCtx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, p * 1.35));
-      pCtx.lineWidth = 6;
-      pCtx.strokeStyle = "#3a2e25";
-      pCtx.stroke();
+      positionLaserHead(cx, cy, angle);
 
-      // Reveal photo/avatar inside circle progressively
+      ctx.save();
+      // Laser circle outline
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, -Math.PI / 2, angle);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "#3b2c22";
+      ctx.stroke();
+
+      // Progressive photo / initial reveal inside circle
       if (p > 0.25) {
-        const revealR = (r - 5) * Math.min(1, (p - 0.25) / 0.55);
-        pCtx.save();
-        pCtx.beginPath();
-        pCtx.arc(cx, cy, Math.max(2, revealR), 0, Math.PI * 2);
-        pCtx.clip();
+        const revealRatio = Math.min(1, (p - 0.25) / 0.55);
+        const curR = Math.max(2, (r - 4) * revealRatio);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, curR, 0, Math.PI * 2);
+        ctx.clip();
 
         if (img) {
-          pCtx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
+          ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
         } else {
-          pCtx.fillStyle = "#2b2520";
-          pCtx.fillRect(cx - r, cy - r, r * 2, r * 2);
-          pCtx.fillStyle = "#f5edd6";
-          pCtx.font = "bold 64px sans-serif";
-          pCtx.textAlign = "center";
-          pCtx.textBaseline = "middle";
-          const initial = (name[0] || "T").toUpperCase();
-          pCtx.fillText(initial, cx, cy + 2);
+          ctx.fillStyle = "#2b2520";
+          ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+          ctx.fillStyle = "#f6eed9";
+          ctx.font = "bold 46px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText((name[0] || "T").toUpperCase(), cx, cy + 2);
         }
-        pCtx.restore();
+        ctx.restore();
       }
 
-      // Draw TikTok account name below circle as progress finishes
+      // Draw TikTok account name under circle
       if (p > 0.55 && name) {
-        const alpha = Math.min(1, (p - 0.55) / 0.45);
-        pCtx.globalAlpha = alpha;
-        pCtx.font = "bold 26px sans-serif";
-        pCtx.textAlign = "center";
-        pCtx.fillStyle = "#241c15";
-        pCtx.fillText(name, cx, cy + r + 34);
+        ctx.globalAlpha = Math.min(1, (p - 0.55) / 0.45);
+        ctx.font = "bold 20px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#241b14";
+        ctx.fillText(name, cx, cy + r + 26);
       }
 
-      pCtx.restore();
-      paperTex.needsUpdate = true;
+      ctx.restore();
     }
 
     function runSample() {
-      const item = SAMPLES[Math.floor(Math.random() * SAMPLES.length)];
-      queuePrint(item);
+      const s = SAMPLES[Math.floor(Math.random() * SAMPLES.length)];
+      enqueueAccountPrint(s);
     }
 
     function toggleAuto() {
-      const btn = document.getElementById("btnAuto");
       if (autoTimer) {
         clearInterval(autoTimer);
         autoTimer = null;
-        btn.textContent = "Auto Print";
-        btn.classList.remove("on");
+        btnAuto.textContent = "Auto Print";
+        btnAuto.classList.remove("on");
         return;
       }
-      btn.textContent = "Stop Auto";
-      btn.classList.add("on");
+      btnAuto.textContent = "Stop Auto";
+      btnAuto.classList.add("on");
       runSample();
       autoTimer = setInterval(runSample, 1800);
     }
 
-    function resetSheet() {
+    function resetAll() {
       if (autoTimer) toggleAuto();
-      slotIdx = 0;
-      drawJob = null;
-      laserBeam.visible = false;
-      laserSpot.visible = false;
-      clearSheet();
+      slotIndex = 0;
+      activeJob = null;
+      laserHead.classList.remove("firing");
+      wipeBlankSheet();
+      statusLine.textContent = "Blank sheet ready...";
     }
 
-    document.getElementById("btnAuto").addEventListener("click", toggleAuto);
+    btnAuto.addEventListener("click", toggleAuto);
     document.getElementById("btnTest").addEventListener("click", runSample);
-    document.getElementById("btnReset").addEventListener("click", resetSheet);
+    document.getElementById("btnReset").addEventListener("click", resetAll);
 
-    const wsBadge = document.getElementById("wsBadge");
     function connectWS() {
       const ws = new WebSocket(WS_URL);
       ws.onopen = () => {
@@ -361,11 +473,11 @@
       ws.onmessage = (ev) => {
         try {
           const d = JSON.parse(ev.data);
-          if (d.type === "reset") { resetSheet(); return; }
+          if (d.type === "reset") { resetAll(); return; }
           if (d.type === "gift" || d.type === "comment") {
             const accountName = d.nickname || d.uniqueId || "TikTok User";
             const avatarUrl = d.profilePictureUrl || "";
-            queuePrint({ name: accountName, avatarUrl });
+            enqueueAccountPrint({ name: accountName, avatarUrl });
           }
         } catch (e) {}
       };
@@ -380,68 +492,24 @@
       };
     }
 
-    let prev = performance.now();
-    function animate(now) {
-      requestAnimationFrame(animate);
-      const dt = Math.min(0.05, (now - prev) / 1000);
-      prev = now;
+    let last = performance.now();
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
 
-      if (drawJob && drawJob.active) {
-        drawJob.progress += dt * 0.95;
-        const angle = drawJob.progress * Math.PI * 4;
-        const radius3D = 0.24 * Math.sin(Math.min(1, drawJob.progress) * Math.PI);
-
-        const targetX = drawJob.center3D.x + Math.cos(angle) * radius3D;
-        const targetZ = drawJob.center3D.z + Math.sin(angle) * radius3D;
-
-        headGroup.position.x += (targetX - headGroup.position.x) * Math.min(1, dt * 14);
-        headGroup.position.z += (targetZ - headGroup.position.z) * Math.min(1, dt * 14);
-        crossBar.position.z = headGroup.position.z;
-
-        renderLaserProgress(drawJob);
-
-        if (drawJob.progress >= 1) {
-          drawJob.active = false;
-          laserBeam.visible = false;
-          laserSpot.visible = false;
+      if (activeJob) {
+        activeJob.progress += dt * 0.9;
+        stepLaserDraw(activeJob);
+        if (activeJob.progress >= 1) {
+          activeJob = null;
+          laserHead.classList.remove("firing");
         }
       }
-
-      if (hopTimer > 0) {
-        hopTimer -= dt;
-        machineGroup.position.y = Math.sin(hopTimer * 42) * 0.035;
-      } else {
-        machineGroup.position.y = 0;
-      }
-
-      if (feedAnim > 0) {
-        feedAnim = Math.max(0, feedAnim - dt * 2.2);
-        paperMesh.position.z = 0.1 + Math.sin(feedAnim * Math.PI) * 0.25;
-      } else {
-        paperMesh.position.z = 0.1;
-      }
-
-      fireLight.intensity = 2.8 + Math.sin(now * 0.012) * 0.6;
-      fireParticles.forEach((p) => {
-        p.position.y += p.userData.speed;
-        if (p.position.y > 0.6) {
-          p.position.y = -0.35;
-          p.position.x = (Math.random() - 0.5) * 2.2;
-        }
-      });
-
-      renderer.render(scene, camera);
     }
 
-    window.addEventListener("resize", () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
-    clearSheet();
     connectWS();
-    requestAnimationFrame(animate);
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
