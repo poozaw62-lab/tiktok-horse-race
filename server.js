@@ -1,10 +1,87 @@
 const http = require('http');
+const https = require('https');
+const { URL } = require('url');
 const WebSocket = require('ws');
 const { WebcastPushConnection } = require('tiktok-live-connector');
 
 const PORT = process.env.PORT || 10000;
+const PUBLIC_BASE_URL = process.env.PUBLIC_URL || 'https://tiktok-horse-race-2.onrender.com';
 
-const server = http.createServer((req, res) => {
+function fetchImageBuffer(targetUrl, redirectCount = 0) {
+  return new Promise((resolve, reject) => {
+    if (!targetUrl || redirectCount > 5) {
+      return reject(new Error('Invalid or redirected URL'));
+    }
+
+    let parsed;
+    try {
+      parsed = new URL(targetUrl);
+    } catch (e) {
+      return reject(new Error('Malformed URL'));
+    }
+
+    const client = parsed.protocol === 'http:' ? http : https;
+    const req = client.get(
+      parsed,
+      {
+        headers: {
+          'User-Agent': 'Mozilla/5.0',
+          Referer: 'https://www.tiktok.com/'
+        }
+      },
+      (res) => {
+        if (
+          res.statusCode >= 300 &&
+          res.statusCode < 400 &&
+          res.headers.location
+        ) {
+          const nextUrl = new URL(res.headers.location, parsed).toString();
+          res.resume();
+          return resolve(fetchImageBuffer(nextUrl, redirectCount + 1));
+        }
+
+        if (res.statusCode !== 200) {
+          res.resume();
+          return reject(new Error(`Image status ${res.statusCode}`));
+        }
+
+        const chunks = [];
+        res.on('data', (chunk) => chunks.push(chunk));
+        res.on('end', () => {
+          resolve({
+            buffer: Buffer.concat(chunks),
+            contentType: res.headers['content-type'] || 'image/jpeg'
+          });
+        });
+      }
+    );
+
+    req.on('error', reject);
+    req.setTimeout(8000, () => {
+      req.destroy(new Error('Image fetch timeout'));
+    });
+  });
+}
+
+const server = http.createServer(async (req, res) => {
+  if (req.url && req.url.startsWith('/avatar')) {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    try {
+      const parsedReq = new URL(req.url, `http://localhost:${PORT}`);
+      const imgUrl = parsedReq.searchParams.get('url');
+      const { buffer, contentType } = await fetchImageBuffer(imgUrl);
+      res.writeHead(200, {
+        'Content-Type': contentType,
+        'Cache-Control': 'public, max-age=3600'
+      });
+      res.end(buffer);
+    } catch (err) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Avatar unavailable');
+    }
+    return;
+  }
+
   res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
   res.end('TikTok Live Laser Plotter WebSocket Server is running.');
 });
@@ -76,6 +153,11 @@ async function connectToTikTokLive(username) {
       return;
     }
 
+    const rawAvatar = data.profilePictureUrl || '';
+    const proxiedAvatar = rawAvatar
+      ? `${PUBLIC_BASE_URL}/avatar?url=${encodeURIComponent(rawAvatar)}`
+      : '';
+
     const payload = {
       type: 'tiktok_gift',
       username: data.uniqueId || 'viewer',
@@ -83,7 +165,8 @@ async function connectToTikTokLive(username) {
       giftName: data.giftName || 'Gift',
       repeatCount: data.repeatCount || 1,
       diamondCount: data.diamondCount || 1,
-      avatarUrl: data.profilePictureUrl || ''
+      avatarUrl: proxiedAvatar || rawAvatar,
+      rawAvatarUrl: rawAvatar
     };
 
     console.log('Gift received:', payload.username, payload.giftName, 'x' + payload.repeatCount);
