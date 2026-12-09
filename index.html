@@ -579,7 +579,6 @@
     baseboard.position.set(0, -3.37, -5.73);
     roomGroup.add(baseboard);
 
-    // Warm framed picture / window accent on the room back wall
     const wallFrameOuter = new THREE.Mesh(
       new THREE.BoxGeometry(2.6, 1.8, 0.1),
       new THREE.MeshStandardMaterial({ color: 0x2b170d, roughness: 0.65 })
@@ -622,7 +621,6 @@
     machineWoodBase.castShadow = true;
     machineGroup.add(machineWoodBase);
 
-    // Table apron / skirt under the tabletop
     const apronFront = new THREE.Mesh(
       new THREE.BoxGeometry(TABLE_W - 0.36, 0.22, 0.12),
       legWoodMat
@@ -645,7 +643,6 @@
     apronRight.position.x = TABLE_W * 0.5 - 0.22;
     machineGroup.add(apronRight);
 
-    // 4 Sturdy Wooden Table Legs reaching down to the room floor
     const legTopY = TABLE_TOP_Y - TABLE_H * 0.5;
     const legBottomY = -3.55;
     const legHeight = legTopY - legBottomY;
@@ -870,7 +867,6 @@
       return { x, z };
     }
 
-    // Large 2x2 circles on the top paper bed
     const PRINT_SPOTS = [
       { cx: 266, cy: 264, r: 132 },
       { cx: 758, cy: 264, r: 132 },
@@ -1159,66 +1155,125 @@
       return clean.replace(/^@+/, "").split(/[/?#]/)[0].trim();
     }
 
+    function unwrapMessage(raw) {
+      let current = raw;
+      for (let i = 0; i < 3; i++) {
+        if (typeof current === "string") {
+          current = JSON.parse(current);
+        } else {
+          break;
+        }
+      }
+      return current;
+    }
+
     function extractGiftPayload(rawData) {
       if (!rawData || typeof rawData !== "object") return null;
-      const payload = rawData.data && typeof rawData.data === "object" ? rawData.data : rawData;
+
+      const candidates = [
+        rawData,
+        rawData.data,
+        rawData.payload,
+        rawData.gift,
+        rawData.giftData,
+        rawData.user
+      ].filter((x) => x && typeof x === "object");
+
+      const primary = candidates[1] || rawData;
       const kind = String(
-        rawData.type || rawData.event || payload.type || payload.event || ""
+        rawData.type ||
+        rawData.event ||
+        rawData.action ||
+        primary.type ||
+        primary.event ||
+        primary.action ||
+        ""
       ).toLowerCase();
 
-      const hasGiftFields = Boolean(
-        payload.giftId ||
-        payload.giftName ||
-        payload.diamondCount !== undefined ||
-        payload.giftValue !== undefined ||
-        payload.repeatCount !== undefined
+      const hasGiftFields = candidates.some((obj) =>
+        obj.giftId !== undefined ||
+        obj.giftName !== undefined ||
+        obj.diamondCount !== undefined ||
+        obj.giftValue !== undefined ||
+        obj.repeatCount !== undefined ||
+        obj.coins !== undefined ||
+        obj.coinCount !== undefined ||
+        obj.diamonds !== undefined
       );
 
-      if (kind === "gift" || kind === "ongift" || kind.includes("gift") || hasGiftFields) {
-        const repeatCount = Math.max(1, Number(payload.repeatCount ?? payload.count ?? 1) || 1);
-        const unitDiamonds = Number(
-          payload.diamondCount ?? payload.giftValue ?? payload.coins ?? payload.coinCount ?? payload.diamonds ?? 1
+      if (kind.includes("gift") || hasGiftFields) {
+        const repeatCount = Math.max(
+          1,
+          Number(primary.repeatCount ?? rawData.repeatCount ?? primary.count ?? rawData.count ?? 1) || 1
         );
-        const totalDiamonds = unitDiamonds * (payload.diamondCount !== undefined && payload.repeatCount ? 1 : repeatCount);
+        const unitDiamonds = Number(
+          primary.diamondCount ??
+          rawData.diamondCount ??
+          primary.giftValue ??
+          rawData.giftValue ??
+          primary.coins ??
+          rawData.coins ??
+          primary.coinCount ??
+          rawData.coinCount ??
+          primary.diamonds ??
+          rawData.diamonds ??
+          1
+        );
+        const totalDiamonds =
+          unitDiamonds *
+          ((primary.diamondCount !== undefined || rawData.diamondCount !== undefined) &&
+          (primary.repeatCount !== undefined || rawData.repeatCount !== undefined)
+            ? 1
+            : repeatCount);
+
+        const name =
+          primary.nickname ||
+          rawData.nickname ||
+          primary.uniqueId ||
+          rawData.uniqueId ||
+          primary.username ||
+          rawData.username ||
+          primary.user ||
+          rawData.user ||
+          "TikTok User";
+
+        const avatarUrl =
+          primary.profilePictureUrl ||
+          rawData.profilePictureUrl ||
+          primary.avatarUrl ||
+          rawData.avatarUrl ||
+          primary.avatar ||
+          rawData.avatar ||
+          "";
 
         return {
-          name:
-            payload.nickname ||
-            payload.uniqueId ||
-            payload.username ||
-            payload.user ||
-            rawData.nickname ||
-            rawData.uniqueId ||
-            "TikTok User",
-          avatarUrl:
-            payload.profilePictureUrl ||
-            payload.avatarUrl ||
-            payload.avatar ||
-            rawData.profilePictureUrl ||
-            "",
+          name: String(name),
+          avatarUrl: String(avatarUrl),
           diamonds: totalDiamonds,
-          isVip: Boolean(payload.isVip || rawData.isVip)
+          isVip: Boolean(primary.isVip || rawData.isVip)
         };
       }
 
-      if (kind === "comment" || kind === "chat") {
+      if (kind.includes("comment") || kind.includes("chat")) {
+        const name =
+          primary.nickname ||
+          rawData.nickname ||
+          primary.uniqueId ||
+          rawData.uniqueId ||
+          primary.username ||
+          rawData.username ||
+          "TikTok User";
+        const avatarUrl =
+          primary.profilePictureUrl ||
+          rawData.profilePictureUrl ||
+          primary.avatarUrl ||
+          rawData.avatarUrl ||
+          "";
         return {
-          name:
-            payload.nickname ||
-            payload.uniqueId ||
-            payload.username ||
-            payload.user ||
-            rawData.nickname ||
-            rawData.uniqueId ||
-            "TikTok User",
-          avatarUrl:
-            payload.profilePictureUrl ||
-            payload.avatarUrl ||
-            payload.avatar ||
-            rawData.profilePictureUrl ||
-            "",
-          diamonds: payload.diamondCount ?? payload.giftValue ?? payload.coins ?? payload.coinCount ?? 0,
-          isVip: Boolean(payload.isVip || rawData.isVip)
+          name: String(name),
+          avatarUrl: String(avatarUrl),
+          diamonds: Number(primary.diamondCount ?? primary.giftValue ?? primary.coins ?? 0) || 0,
+          isVip: Boolean(primary.isVip || rawData.isVip)
         };
       }
 
@@ -1271,7 +1326,8 @@
 
       ws.onmessage = (ev) => {
         try {
-          const d = JSON.parse(ev.data);
+          const d = unwrapMessage(ev.data);
+          if (!d || typeof d !== "object") return;
           if (d.type === "reset") { resetAll(); return; }
           const giftItem = extractGiftPayload(d);
           if (giftItem) {
