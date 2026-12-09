@@ -3,609 +3,442 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TikTok Live Plotter Printer</title>
+  <title>3D TikTok Live Plotter</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      background: #0b0d10;
+      background: #090a0d;
       color: #fff;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      padding: 10px;
-      overflow-x: hidden;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
     }
-
-    /* Compact Control Bar */
-    .top-controls {
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
       width: 100%;
-      max-width: 480px;
-      background: rgba(20, 24, 30, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 7px 11px;
-      margin-bottom: 8px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      z-index: 50;
+      height: 100%;
     }
-    .ws-badge {
+    .hud {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(18, 21, 27, 0.78);
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 6px 10px;
+      border-radius: 12px;
+      backdrop-filter: blur(6px);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .badge {
       font-size: 11px;
       font-weight: 700;
-      padding: 4px 9px;
+      padding: 3px 8px;
       border-radius: 999px;
-      background: rgba(255, 82, 82, 0.18);
+      background: rgba(255, 82, 82, 0.2);
       color: #ff8a80;
-      border: 1px solid rgba(255, 82, 82, 0.4);
     }
-    .ws-badge.connected {
-      background: rgba(105, 240, 174, 0.18);
+    .badge.ok {
+      background: rgba(105, 240, 174, 0.2);
       color: #69f0ae;
-      border-color: rgba(105, 240, 174, 0.4);
     }
-    .ctrl-btns { display: flex; gap: 5px; flex-wrap: wrap; }
     button {
       border: none;
       border-radius: 7px;
-      padding: 6px 10px;
+      padding: 5px 9px;
       font-size: 11px;
       font-weight: 700;
+      color: #fff;
       cursor: pointer;
-      color: #fff;
     }
-    .btn-auto { background: #2e7d32; }
-    .btn-auto.active { background: #ef6c00; }
-    .btn-mode { background: #6a1b9a; }
-    .btn-test { background: #1e88e5; }
-    .btn-reset { background: #c62828; }
-
-    /* Main Scene Wrapper */
-    .scene-wrapper {
-      position: relative;
-      width: 100%;
-      max-width: 480px;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.8);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: #090a0d;
-    }
-
-    /* Warm Wood Upper Wall Background */
-    .wood-bg {
-      position: relative;
-      padding: 18px 18px 28px;
-      background:
-        repeating-linear-gradient(
-          90deg,
-          #5d3a22 0px,
-          #6b4428 28px,
-          #53321c 56px,
-          #633e24 84px
-        );
-      box-shadow: inset 0 -18px 28px rgba(0, 0, 0, 0.55);
-    }
-
-    /* Machine Assembly (hops subtly while printing) */
-    .machine-unit {
-      position: relative;
-      width: 100%;
-      max-width: 390px;
-      margin: 0 auto;
-    }
-    .machine-unit.hopping {
-      animation: machineHop 0.24s ease;
-    }
-
-    /* Side & Top Gantry Rails */
-    .rail-vertical-left, .rail-vertical-right {
-      position: absolute;
-      top: -6px;
-      bottom: 8px;
-      width: 10px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #90a4ae, #eceff1, #546e7a);
-      box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.55);
-      z-index: 22;
-    }
-    .rail-vertical-left { left: -6px; }
-    .rail-vertical-right { right: -6px; }
-
-    .rail-crossbar {
-      position: relative;
-      height: 11px;
-      margin: 0 -10px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #e0e7ec 0%, #90a4ae 55%, #455a64 100%);
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.55);
-      z-index: 26;
-      transition: transform 0.35s ease;
-    }
-
-    /* Moving Printhead Carriage */
-    .printhead-carriage {
-      position: absolute;
-      top: 16px;
-      left: 48px;
-      width: 64px;
-      height: 44px;
-      background: linear-gradient(155deg, #2d343d, #15191e);
-      border: 2px solid #cfd8dc;
-      border-radius: 8px;
-      z-index: 35;
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.65);
-      transition: left 0.32s cubic-bezier(0.22, 1, 0.36, 1), top 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-    .carriage-led {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #00e676;
-      box-shadow: 0 0 8px #00e676;
-      margin-bottom: 3px;
-    }
-    .carriage-nozzle {
-      width: 14px;
-      height: 6px;
-      background: #ffd54f;
-      border-radius: 0 0 5px 5px;
-    }
-    .carriage-scan {
-      position: absolute;
-      top: 42px;
-      width: 4px;
-      height: 22px;
-      background: linear-gradient(180deg, rgba(255, 64, 129, 0.95), transparent);
-      opacity: 0;
-      transition: opacity 0.14s ease;
-    }
-    .printhead-carriage.printing .carriage-scan { opacity: 1; }
-
-    /* Cream Paper Sheet */
-    .cream-paper {
-      position: relative;
-      background: linear-gradient(180deg, #f5edd6 0%, #ede1c2 100%);
-      border-radius: 4px 4px 12px 12px;
-      padding: 20px 16px 22px;
-      min-height: 335px;
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45), inset 0 0 20px rgba(135, 110, 65, 0.22);
-      overflow: hidden;
-      z-index: 10;
-      transition: transform 0.45s ease;
-    }
-    .cream-paper.advancing {
-      transform: translateY(14px);
-    }
-
-    /* Curved Front Roll Lip */
-    .paper-curl-lip {
-      position: relative;
-      height: 20px;
-      margin: -4px 4px 0;
-      background: linear-gradient(180deg, #fffdf7 0%, #e5d6b4 60%, #a9936a 100%);
-      border-radius: 0 0 18px 18px;
-      box-shadow: 0 7px 14px rgba(0, 0, 0, 0.6);
-      z-index: 15;
-    }
-
-    /* Mode 1: 2x2 Circular Grid */
-    .grid-2x2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px 14px;
-    }
-    .slot-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      min-height: 118px;
-    }
-    .circle-frame {
-      width: 82px;
-      height: 82px;
-      border-radius: 50%;
-      background: #2b2620;
-      border: 3px solid #cbb891;
-      box-shadow: inset 0 4px 9px rgba(0, 0, 0, 0.55);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      font-size: 34px;
-      color: #fff;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-    .circle-frame.lit {
-      border-color: #ff4081;
-      box-shadow: 0 0 14px rgba(255, 64, 129, 0.55);
-      animation: stampPop 0.32s ease;
-    }
-    .circle-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .slot-title {
-      margin-top: 5px;
-      font-size: 11px;
-      font-weight: 800;
-      color: #262019;
-      max-width: 120px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-height: 15px;
-    }
-    .slot-tag {
-      font-size: 10px;
-      font-weight: 700;
-      color: #6f5e4a;
-      min-height: 13px;
-    }
-
-    /* Mode 2: Center Hero Circle + Shoutout Note */
-    .hero-layout {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding-top: 6px;
-    }
-    .hero-circle {
-      width: 112px;
-      height: 112px;
-      border-radius: 50%;
-      background: #2b2620;
-      border: 4px solid #c5b085;
-      box-shadow: inset 0 5px 12px rgba(0, 0, 0, 0.6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      font-size: 46px;
-      color: #fff;
-    }
-    .hero-circle.lit {
-      border-color: #ff4081;
-      box-shadow: 0 0 18px rgba(255, 64, 129, 0.55);
-      animation: stampPop 0.35s ease;
-    }
-    .hero-circle img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .hero-name {
-      margin-top: 8px;
-      font-size: 15px;
-      font-weight: 900;
-      color: #231d17;
-    }
-    .hero-note {
-      margin-top: 4px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #5d4037;
-    }
-
-    /* Lower Dark Scene with Campfire / Embers */
-    .ember-scene {
-      position: relative;
-      height: 155px;
-      background: linear-gradient(180deg, #0b0d10 0%, #160c07 55%, #260d04 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      padding-bottom: 14px;
-      overflow: hidden;
-    }
-    .fire-glow {
-      position: absolute;
-      bottom: -10px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 220px;
-      height: 110px;
-      background: radial-gradient(circle, rgba(255, 130, 20, 0.65) 0%, rgba(255, 60, 0, 0.25) 55%, transparent 75%);
-      filter: blur(8px);
-      animation: firePulse 1.2s infinite ease-in-out;
-      pointer-events: none;
-    }
-    .fire-emoji {
-      position: relative;
-      z-index: 4;
-      font-size: 54px;
-      line-height: 1;
-      filter: drop-shadow(0 0 14px rgba(255, 120, 20, 0.85));
-      animation: fireFlicker 0.9s infinite ease-in-out;
-    }
-    .live-ticker {
-      position: relative;
-      z-index: 5;
-      margin-top: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #ffcc80;
-      background: rgba(0, 0, 0, 0.55);
-      padding: 3px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 183, 77, 0.3);
-      max-width: 92%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    @keyframes machineHop {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
-    }
-    @keyframes stampPop {
-      0% { transform: scale(0.55); }
-      100% { transform: scale(1); }
-    }
-    @keyframes firePulse {
-      0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.85; }
-      50% { transform: translateX(-50%) scale(1.12); opacity: 1; }
-    }
-    @keyframes fireFlicker {
-      0%, 100% { transform: scale(1) rotate(-1deg); }
-      50% { transform: scale(1.06) rotate(1.5deg); }
-    }
+    .b-auto { background: #2e7d32; }
+    .b-auto.on { background: #ef6c00; }
+    .b-tpl { background: #6a1b9a; }
+    .b-test { background: #1e88e5; }
+    .b-rst { background: #c62828; }
   </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
 </head>
 <body>
-  <div class="top-controls">
-    <span id="wsBadge" class="ws-badge">Disconnected</span>
-    <div class="ctrl-btns">
-      <button class="btn-auto" id="btnAuto">Auto Print</button>
-      <button class="btn-mode" id="btnMode">Switch Layout</button>
-      <button class="btn-test" id="btnTest">Test Print</button>
-      <button class="btn-reset" id="btnReset">Reset</button>
-    </div>
+  <div class="hud">
+    <span id="wsBadge" class="badge">Disconnected</span>
+    <button class="b-auto" id="btnAuto">Auto Print</button>
+    <button class="b-tpl" id="btnTpl">Template</button>
+    <button class="b-test" id="btnTest">Test Print</button>
+    <button class="b-rst" id="btnReset">Reset</button>
   </div>
+  <div id="canvas-wrap"></div>
 
-  <div class="scene-wrapper">
-    <div class="wood-bg">
-      <div class="machine-unit" id="machineUnit">
-        <div class="rail-vertical-left"></div>
-        <div class="rail-vertical-right"></div>
-        <div class="rail-crossbar" id="railCrossbar"></div>
+  <script type="module">
+    import * as THREE from "three";
 
-        <div class="printhead-carriage" id="printheadCarriage">
-          <div class="carriage-led"></div>
-          <div class="carriage-nozzle"></div>
-          <div class="carriage-scan"></div>
-        </div>
-
-        <div class="cream-paper" id="creamPaper">
-          <div id="paperContent"></div>
-        </div>
-        <div class="paper-curl-lip"></div>
-      </div>
-    </div>
-
-    <div class="ember-scene">
-      <div class="fire-glow"></div>
-      <div class="fire-emoji">🔥</div>
-      <div class="live-ticker" id="liveTicker">Waiting for TikTok Live gifts &amp; comments...</div>
-    </div>
-  </div>
-
-  <script>
     const WS_URL = "wss://tiktok-horse-race-srwp.onrender.com";
-    const SAMPLE_CARDS = [
-      { name: "Kay", emoji: "🌸", gift: "Rose 🌹" },
-      { name: "Brayan", emoji: "😎", gift: "Heart Me ❤️" },
-      { name: "Lany", emoji: "✨", gift: "Ice Cream 🍦" },
-      { name: "Leo", emoji: "🔥", gift: "GG 🎮" },
-      { name: "Mina", emoji: "💖", gift: "Blow a kiss 💋" },
-      { name: "Alex", emoji: "🌟", gift: "You're awesome ⭐" }
+    const SAMPLES = [
+      { name: "Kay", emoji: "🌸", gift: "Rose x1" },
+      { name: "Brayan", emoji: "😎", gift: "Heart Me x1" },
+      { name: "Lany", emoji: "✨", gift: "Ice Cream x1" },
+      { name: "Leo", emoji: "🔥", gift: "GG x5" },
+      { name: "Mina", emoji: "💖", gift: "Blow a kiss x1" },
+      { name: "Alex", emoji: "🌟", gift: "You're awesome x1" }
     ];
 
-    const machineUnit = document.getElementById("machineUnit");
-    const creamPaper = document.getElementById("creamPaper");
-    const paperContent = document.getElementById("paperContent");
-    const printheadCarriage = document.getElementById("printheadCarriage");
-    const railCrossbar = document.getElementById("railCrossbar");
-    const liveTicker = document.getElementById("liveTicker");
-    const wsBadge = document.getElementById("wsBadge");
-    const btnAuto = document.getElementById("btnAuto");
+    const wrap = document.getElementById("canvas-wrap");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x090a0d);
 
-    let layoutMode = "grid"; // "grid" or "hero"
-    let slotCursor = 0;
-    let autoInterval = null;
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 5.4, 5.2);
+    camera.lookAt(0, 0.2, 0.2);
 
-    function renderLayout() {
-      if (layoutMode === "grid") {
-        paperContent.innerHTML = `
-          <div class="grid-2x2">
-            ${[0, 1, 2, 3].map((i) => `
-              <div class="slot-item">
-                <div class="circle-frame" id="cframe-${i}"></div>
-                <div class="slot-title" id="ctitle-${i}"></div>
-                <div class="slot-tag" id="ctag-${i}"></div>
-              </div>
-            `).join("")}
-          </div>
-        `;
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    scene.add(renderer.domElement);
+
+    // Lighting
+    const ambLight = new THREE.AmbientLight(0xffffff, 1.15);
+    scene.add(ambLight);
+    const dirLight = new THREE.DirectionalLight(0xfff4e0, 1.3);
+    dirLight.position.set(2.5, 8, 4);
+    scene.add(dirLight);
+    const fireLight = new THREE.PointLight(0xff7711, 3.2, 9);
+    fireLight.position.set(0, -0.5, 3.3);
+    scene.add(fireLight);
+
+    // Upper Wood Wall & Lower Dark Ember Base
+    const woodWall = new THREE.Mesh(
+      new THREE.BoxGeometry(8.5, 0.3, 6.2),
+      new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.85 })
+    );
+    woodWall.position.set(0, -0.45, -1.2);
+    scene.add(woodWall);
+
+    const darkFloor = new THREE.Mesh(
+      new THREE.BoxGeometry(9, 0.3, 5.5),
+      new THREE.MeshStandardMaterial({ color: 0x0c0d10, roughness: 0.95 })
+    );
+    darkFloor.position.set(0, -0.5, 3.3);
+    scene.add(darkFloor);
+
+    // Machine Group (hops slightly when printing)
+    const machineGroup = new THREE.Group();
+    scene.add(machineGroup);
+
+    // Cream Paper Bed / Sheet
+    const paperCanvas = document.createElement("canvas");
+    paperCanvas.width = 1024;
+    paperCanvas.height = 1024;
+    const pCtx = paperCanvas.getContext("2d");
+    const paperTex = new THREE.CanvasTexture(paperCanvas);
+    paperTex.colorSpace = THREE.SRGBColorSpace;
+
+    const paperMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(3.2, 0.08, 3.5),
+      new THREE.MeshStandardMaterial({ map: paperTex, roughness: 0.72 })
+    );
+    paperMesh.position.set(0, 0.02, 0.1);
+    machineGroup.add(paperMesh);
+
+    // Front Slot / Curl Lip
+    const frontLip = new THREE.Mesh(
+      new THREE.BoxGeometry(3.32, 0.24, 0.45),
+      new THREE.MeshStandardMaterial({ color: 0xd8c7a3, roughness: 0.65 })
+    );
+    frontLip.position.set(0, -0.1, 1.88);
+    machineGroup.add(frontLip);
+
+    // Side & Cross Gantry Bars
+    const railMat = new THREE.MeshStandardMaterial({ color: 0xcfd8dc, metalness: 0.75, roughness: 0.25 });
+    const leftRail = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 3.8, 16), railMat);
+    leftRail.rotation.x = Math.PI / 2;
+    leftRail.position.set(-1.72, 0.35, 0.1);
+    machineGroup.add(leftRail);
+
+    const rightRail = leftRail.clone();
+    rightRail.position.x = 1.72;
+    machineGroup.add(rightRail);
+
+    const crossBar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3.56, 16), railMat);
+    crossBar.rotation.z = Math.PI / 2;
+    crossBar.position.set(0, 0.35, -0.6);
+    machineGroup.add(crossBar);
+
+    // Moving Printhead Carriage
+    const headGroup = new THREE.Group();
+    const headBody = new THREE.Mesh(
+      new THREE.BoxGeometry(0.56, 0.24, 0.44),
+      new THREE.MeshStandardMaterial({ color: 0x263238, metalness: 0.4, roughness: 0.4 })
+    );
+    headGroup.add(headBody);
+
+    const laserTip = new THREE.Mesh(
+      new THREE.SphereGeometry(0.045, 12, 12),
+      new THREE.MeshBasicMaterial({ color: 0xff4081 })
+    );
+    laserTip.position.set(0, -0.13, 0);
+    headGroup.add(laserTip);
+
+    headGroup.position.set(0, 0.42, -0.6);
+    machineGroup.add(headGroup);
+
+    // Embers / Fire Particles at Bottom
+    const fireParticles = [];
+    const sparkGeo = new THREE.SphereGeometry(0.055, 8, 8);
+    for (let i = 0; i < 24; i++) {
+      const sparkMat = new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xff7043 : 0xffca28 });
+      const spark = new THREE.Mesh(sparkGeo, sparkMat);
+      spark.position.set((Math.random() - 0.5) * 2.2, -0.3 + Math.random() * 0.8, 2.8 + Math.random() * 0.8);
+      spark.userData.speed = 0.012 + Math.random() * 0.02;
+      scene.add(spark);
+      fireParticles.push(spark);
+    }
+
+    // State & Slots
+    let templateMode = 0; // 0: 2x2 circles, 1: Hero + thanks note, 2: AMORE + 2 circles
+    let cursor = 0;
+    let hopTimer = 0;
+    let targetHeadPos = new THREE.Vector3(0, 0.42, -0.4);
+    let autoTimer = null;
+
+    const slots = [
+      { name: "", emoji: "", gift: "", img: null },
+      { name: "", emoji: "", gift: "", img: null },
+      { name: "", emoji: "", gift: "", img: null },
+      { name: "", emoji: "", gift: "", img: null }
+    ];
+
+    function drawCircleSlot(ctx, cx, cy, r, item) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = "#2b2520";
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = "#b8a37c";
+      ctx.stroke();
+
+      if (item && (item.img || item.emoji)) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r - 4, 0, Math.PI * 2);
+        ctx.clip();
+        if (item.img) {
+          ctx.drawImage(item.img, cx - r, cy - r, r * 2, r * 2);
+        } else {
+          ctx.font = `${Math.round(r * 1.15)}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(item.emoji, cx, cy + 4);
+        }
+        ctx.restore();
+
+        ctx.font = "bold 26px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#2b2118";
+        ctx.fillText(item.name || "", cx, cy + r + 32);
+
+        ctx.font = "600 20px sans-serif";
+        ctx.fillStyle = "#795548";
+        ctx.fillText(item.gift || "", cx, cy + r + 58);
+      }
+      ctx.restore();
+    }
+
+    function redrawPaper() {
+      pCtx.fillStyle = "#f2e7cc";
+      pCtx.fillRect(0, 0, paperCanvas.width, paperCanvas.height);
+
+      // Subtle border line
+      pCtx.strokeStyle = "#d5c29d";
+      pCtx.lineWidth = 6;
+      pCtx.strokeRect(36, 36, paperCanvas.width - 72, paperCanvas.height - 72);
+
+      if (templateMode === 0) {
+        const coords = [
+          [290, 290],
+          [734, 290],
+          [290, 710],
+          [734, 710]
+        ];
+        coords.forEach(([x, y], idx) => drawCircleSlot(pCtx, x, y, 128, slots[idx]));
+      } else if (templateMode === 1) {
+        const main = slots[0];
+        drawCircleSlot(pCtx, 512, 340, 175, main);
+        pCtx.font = "bold 36px sans-serif";
+        pCtx.textAlign = "center";
+        pCtx.fillStyle = "#2b2118";
+        pCtx.fillText(main.name ? `Big hug and thanks, ${main.name}!` : "Waiting for gift...", 512, 600);
+        pCtx.font = "600 26px sans-serif";
+        pCtx.fillStyle = "#6d4c41";
+        pCtx.fillText(main.gift ? `Tap & follow — ${main.gift}` : "", 512, 645);
       } else {
-        paperContent.innerHTML = `
-          <div class="hero-layout">
-            <div class="hero-circle" id="heroCircle"></div>
-            <div class="hero-name" id="heroName">Ready to Print</div>
-            <div class="hero-note" id="heroNote">Send a gift or comment to print!</div>
-          </div>
-        `;
+        pCtx.font = "900 74px sans-serif";
+        pCtx.textAlign = "center";
+        pCtx.fillStyle = "#261e17";
+        pCtx.fillText("AMORE", 512, 230);
+        drawCircleSlot(pCtx, 310, 560, 130, slots[0]);
+        drawCircleSlot(pCtx, 714, 560, 130, slots[1]);
+      }
+
+      paperTex.needsUpdate = true;
+    }
+
+    function triggerPrint({ name = "Supporter", emoji = "🎁", avatarUrl = "", gift = "Gift" }) {
+      const idx = cursor % 4;
+      cursor++;
+
+      const setSlotAndMove = (imgObj = null) => {
+        slots[idx] = { name, emoji, gift, img: imgObj };
+        redrawPaper();
+        hopTimer = 0.22;
+
+        // Move head to approximate target on paper
+        const targetX = templateMode === 1 ? 0 : (idx % 2 === 0 ? -0.75 : 0.75);
+        const targetZ = templateMode === 1 ? -0.2 : (idx < 2 ? -0.45 : 0.65);
+        targetHeadPos.set(targetX, 0.42, targetZ);
+        crossBar.position.z = targetZ;
+      };
+
+      if (avatarUrl) {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => setSlotAndMove(img);
+        img.onerror = () => setSlotAndMove(null);
+        img.src = avatarUrl;
+      } else {
+        setSlotAndMove(null);
       }
     }
 
-    function triggerMachineHop() {
-      machineUnit.classList.remove("hopping");
-      void machineUnit.offsetWidth;
-      machineUnit.classList.add("hopping");
-      setTimeout(() => machineUnit.classList.remove("hopping"), 250);
+    function runSample() {
+      const s = SAMPLES[Math.floor(Math.random() * SAMPLES.length)];
+      triggerPrint(s);
     }
 
-    function moveHeadToElement(targetEl, onArrive) {
-      const paperRect = creamPaper.getBoundingClientRect();
-      const targetRect = targetEl.getBoundingClientRect();
-      const x = Math.max(8, Math.min(paperRect.width - 72, targetRect.left - paperRect.left + targetRect.width / 2 - 32));
-      const y = Math.max(8, Math.min(paperRect.height - 52, targetRect.top - paperRect.top + targetRect.height / 2 - 22));
-
-      printheadCarriage.style.left = `${x}px`;
-      printheadCarriage.style.top = `${y}px`;
-      railCrossbar.style.transform = `translateY(${Math.max(0, Math.min(18, (y - 12) * 0.08))}px)`;
-      printheadCarriage.classList.add("printing");
-      triggerMachineHop();
-
-      setTimeout(() => {
-        if (onArrive) onArrive();
-      }, 240);
-
-      setTimeout(() => {
-        printheadCarriage.classList.remove("printing");
-      }, 580);
-    }
-
-    function printEvent({ name = "Supporter", emoji = "🎁", avatarUrl = "", gift = "Gift" }) {
-      creamPaper.classList.add("advancing");
-      setTimeout(() => creamPaper.classList.remove("advancing"), 350);
-
-      const content = avatarUrl
-        ? `<img src="${avatarUrl}" alt="${name}" />`
-        : `<span>${emoji}</span>`;
-
-      if (layoutMode === "grid") {
-        const idx = slotCursor % 4;
-        slotCursor++;
-        const frame = document.getElementById(`cframe-${idx}`);
-        const title = document.getElementById(`ctitle-${idx}`);
-        const tag = document.getElementById(`ctag-${idx}`);
-        if (!frame) return;
-
-        moveHeadToElement(frame, () => {
-          frame.classList.remove("lit");
-          void frame.offsetWidth;
-          frame.classList.add("lit");
-          frame.innerHTML = content;
-          if (title) title.textContent = name;
-          if (tag) tag.textContent = gift;
-          liveTicker.textContent = `${emoji} ${name} — ${gift}`;
-        });
-      } else {
-        const heroCircle = document.getElementById("heroCircle");
-        const heroName = document.getElementById("heroName");
-        const heroNote = document.getElementById("heroNote");
-        if (!heroCircle) return;
-
-        moveHeadToElement(heroCircle, () => {
-          heroCircle.classList.remove("lit");
-          void heroCircle.offsetWidth;
-          heroCircle.classList.add("lit");
-          heroCircle.innerHTML = content;
-          if (heroName) heroName.textContent = name;
-          if (heroNote) heroNote.textContent = `Big hug & thanks — ${gift}!`;
-          liveTicker.textContent = `${emoji} ${name} — ${gift}`;
-        });
-      }
-    }
-
-    function runSamplePrint() {
-      const sample = SAMPLE_CARDS[Math.floor(Math.random() * SAMPLE_CARDS.length)];
-      printEvent(sample);
-    }
-
-    function toggleAutoPrint() {
-      if (autoInterval) {
-        clearInterval(autoInterval);
-        autoInterval = null;
-        btnAuto.textContent = "Auto Print";
-        btnAuto.classList.remove("active");
+    function toggleAuto() {
+      const btn = document.getElementById("btnAuto");
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        btn.textContent = "Auto Print";
+        btn.classList.remove("on");
         return;
       }
-      btnAuto.textContent = "Stop Auto";
-      btnAuto.classList.add("active");
-      runSamplePrint();
-      autoInterval = setInterval(runSamplePrint, 1300);
+      btn.textContent = "Stop Auto";
+      btn.classList.add("on");
+      runSample();
+      autoTimer = setInterval(runSample, 1400);
     }
 
-    function resetScene() {
-      if (autoInterval) toggleAutoPrint();
-      slotCursor = 0;
-      renderLayout();
-      liveTicker.textContent = "Reset complete. Ready for live gifts!";
+    function resetAll() {
+      if (autoTimer) toggleAuto();
+      cursor = 0;
+      for (let i = 0; i < 4; i++) slots[i] = { name: "", emoji: "", gift: "", img: null };
+      redrawPaper();
     }
 
-    btnAuto.addEventListener("click", toggleAutoPrint);
-    document.getElementById("btnMode").addEventListener("click", () => {
-      layoutMode = layoutMode === "grid" ? "hero" : "grid";
-      slotCursor = 0;
-      renderLayout();
+    document.getElementById("btnAuto").addEventListener("click", toggleAuto);
+    document.getElementById("btnTpl").addEventListener("click", () => {
+      templateMode = (templateMode + 1) % 3;
+      cursor = 0;
+      redrawPaper();
     });
-    document.getElementById("btnTest").addEventListener("click", runSamplePrint);
-    document.getElementById("btnReset").addEventListener("click", resetScene);
+    document.getElementById("btnTest").addEventListener("click", runSample);
+    document.getElementById("btnReset").addEventListener("click", resetAll);
 
+    // WebSocket
+    const wsBadge = document.getElementById("wsBadge");
     function connectWS() {
       const ws = new WebSocket(WS_URL);
       ws.onopen = () => {
         wsBadge.textContent = "Connected";
-        wsBadge.classList.add("connected");
+        wsBadge.classList.add("ok");
       };
-      ws.onmessage = (event) => {
+      ws.onmessage = (ev) => {
         try {
-          const data = JSON.parse(event.data);
-          if (data.type === "reset") { resetScene(); return; }
-          if (data.type === "gift") {
-            const name = data.nickname || data.uniqueId || "Supporter";
-            const gift = `${data.giftName || "Gift"} x${data.repeatCount || 1}`;
-            printEvent({
-              name,
+          const d = JSON.parse(ev.data);
+          if (d.type === "reset") { resetAll(); return; }
+          if (d.type === "gift") {
+            triggerPrint({
+              name: d.nickname || d.uniqueId || "Supporter",
               emoji: "🎁",
-              avatarUrl: data.profilePictureUrl || "",
-              gift
+              avatarUrl: d.profilePictureUrl || "",
+              gift: `${d.giftName || "Gift"} x${d.repeatCount || 1}`
             });
-          } else if (data.type === "comment") {
-            const name = data.nickname || data.uniqueId || "Viewer";
-            const comment = String(data.comment || "").trim();
-            if (comment) {
-              printEvent({
-                name,
+          } else if (d.type === "comment") {
+            const c = String(d.comment || "").trim();
+            if (c) {
+              triggerPrint({
+                name: d.nickname || d.uniqueId || "Viewer",
                 emoji: "💬",
-                avatarUrl: data.profilePictureUrl || "",
-                gift: comment
+                avatarUrl: d.profilePictureUrl || "",
+                gift: c
               });
             }
           }
-        } catch (err) {
-          console.error(err);
-        }
+        } catch (e) {}
       };
       ws.onclose = () => {
         wsBadge.textContent = "Disconnected";
-        wsBadge.classList.remove("connected");
+        wsBadge.classList.remove("ok");
         setTimeout(connectWS, 3000);
       };
       ws.onerror = () => {
         wsBadge.textContent = "Error";
-        wsBadge.classList.remove("connected");
+        wsBadge.classList.remove("ok");
       };
     }
 
-    renderLayout();
+    // Animation loop
+    let prevTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - prevTime) / 1000);
+      prevTime = now;
+
+      headGroup.position.lerp(targetHeadPos, Math.min(1, dt * 10));
+
+      if (hopTimer > 0) {
+        hopTimer -= dt;
+        machineGroup.position.y = Math.sin(hopTimer * 45) * 0.04;
+      } else {
+        machineGroup.position.y = 0;
+      }
+
+      fireLight.intensity = 2.8 + Math.sin(now * 0.012) * 0.6;
+      fireParticles.forEach((p) => {
+        p.position.y += p.userData.speed;
+        if (p.position.y > 0.6) {
+          p.position.y = -0.35;
+          p.position.x = (Math.random() - 0.5) * 2.2;
+        }
+      });
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    redrawPaper();
     connectWS();
+    requestAnimationFrame(animate);
   </script>
 </body>
 </html>
