@@ -427,8 +427,23 @@
     scene.background = new THREE.Color(0x07080a);
 
     const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 5.25, 6.45);
-    camera.lookAt(0, -0.45, 1.35);
+    const lookTarget = new THREE.Vector3(0, -0.38, 1.35);
+
+    function applyCameraFraming() {
+      const aspect = window.innerWidth / window.innerHeight;
+      if (aspect < 0.72) {
+        camera.fov = 52;
+        camera.position.set(0, 6.25, 7.65);
+        lookTarget.set(0, -0.35, 1.45);
+      } else {
+        camera.fov = 44;
+        camera.position.set(0, 5.25, 6.45);
+        lookTarget.set(0, -0.45, 1.35);
+      }
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
+      camera.lookAt(lookTarget);
+    }
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -436,6 +451,7 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     wrap.appendChild(renderer.domElement);
+    applyCameraFraming();
 
     // Lighting
     scene.add(new THREE.AmbientLight(0xffffff, 1.15));
@@ -1174,8 +1190,7 @@
     }
 
     window.addEventListener("resize", () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
+      applyCameraFraming();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
