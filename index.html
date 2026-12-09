@@ -1008,6 +1008,72 @@
       return clean.replace(/^@+/, "").split(/[/?#]/)[0].trim();
     }
 
+    function extractGiftPayload(rawData) {
+      if (!rawData || typeof rawData !== "object") return null;
+      const payload = rawData.data && typeof rawData.data === "object" ? rawData.data : rawData;
+      const kind = String(
+        rawData.type || rawData.event || payload.type || payload.event || ""
+      ).toLowerCase();
+
+      const hasGiftFields = Boolean(
+        payload.giftId ||
+        payload.giftName ||
+        payload.diamondCount !== undefined ||
+        payload.giftValue !== undefined ||
+        payload.repeatCount !== undefined
+      );
+
+      if (kind === "gift" || kind === "ongift" || kind.includes("gift") || hasGiftFields) {
+        const repeatCount = Math.max(1, Number(payload.repeatCount ?? payload.count ?? 1) || 1);
+        const unitDiamonds = Number(
+          payload.diamondCount ?? payload.giftValue ?? payload.coins ?? payload.coinCount ?? payload.diamonds ?? 1
+        );
+        const totalDiamonds = unitDiamonds * (payload.diamondCount !== undefined && payload.repeatCount ? 1 : repeatCount);
+
+        return {
+          name:
+            payload.nickname ||
+            payload.uniqueId ||
+            payload.username ||
+            payload.user ||
+            rawData.nickname ||
+            rawData.uniqueId ||
+            "TikTok User",
+          avatarUrl:
+            payload.profilePictureUrl ||
+            payload.avatarUrl ||
+            payload.avatar ||
+            rawData.profilePictureUrl ||
+            "",
+          diamonds: totalDiamonds,
+          isVip: Boolean(payload.isVip || rawData.isVip)
+        };
+      }
+
+      if (kind === "comment" || kind === "chat") {
+        return {
+          name:
+            payload.nickname ||
+            payload.uniqueId ||
+            payload.username ||
+            payload.user ||
+            rawData.nickname ||
+            rawData.uniqueId ||
+            "TikTok User",
+          avatarUrl:
+            payload.profilePictureUrl ||
+            payload.avatarUrl ||
+            payload.avatar ||
+            rawData.profilePictureUrl ||
+            "",
+          diamonds: payload.diamondCount ?? payload.giftValue ?? payload.coins ?? payload.coinCount ?? 0,
+          isVip: Boolean(payload.isVip || rawData.isVip)
+        };
+      }
+
+      return null;
+    }
+
     const wsBadge = document.getElementById("wsBadge");
     const liveLinkInput = document.getElementById("liveLinkInput");
     const btnConnectLive = document.getElementById("btnConnectLive");
@@ -1056,13 +1122,9 @@
         try {
           const d = JSON.parse(ev.data);
           if (d.type === "reset") { resetAll(); return; }
-          if (d.type === "gift" || d.type === "comment") {
-            enqueuePrint({
-              name: d.nickname || d.uniqueId || "TikTok User",
-              avatarUrl: d.profilePictureUrl || "",
-              diamonds: d.diamondCount ?? d.giftValue ?? d.coins ?? d.coinCount ?? 0,
-              isVip: Boolean(d.isVip)
-            });
+          const giftItem = extractGiftPayload(d);
+          if (giftItem) {
+            enqueuePrint(giftItem);
           }
         } catch (e) {}
       };
@@ -1071,7 +1133,7 @@
         if (activeSocket !== ws) return;
         wsBadge.textContent = "Disconnected";
         wsBadge.classList.remove("ok");
-        reconnectTimer = setTimeout(() => connectWS(currentTarget), 3000);
+        reconnectTimer = setTimeout(() => connectWS(currentTarget), 2500);
       };
 
       ws.onerror = () => {
@@ -1095,6 +1157,16 @@
     liveLinkInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         btnConnectLive.click();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        prev = performance.now();
+        applyCameraFraming();
+        if (!activeSocket || activeSocket.readyState === WebSocket.CLOSED) {
+          connectWS(currentTarget);
+        }
       }
     });
 
