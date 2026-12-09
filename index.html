@@ -3,256 +3,205 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TikTok Live Printer Machine</title>
+  <title>TikTok Live Circular Plotter Printer</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      background: radial-gradient(circle at top, #1d2633, #090c10 75%);
+      background: #14171c;
       color: #fff;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 14px;
+      justify-content: flex-start;
+      padding: 12px;
     }
 
-    .top-panel {
+    .top-bar {
       width: 100%;
-      max-width: 560px;
-      background: rgba(17, 24, 34, 0.9);
+      max-width: 520px;
+      background: rgba(24, 28, 35, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 14px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
 
     .status-pill {
       font-size: 12px;
       font-weight: 700;
-      padding: 5px 10px;
+      padding: 4px 10px;
       border-radius: 999px;
       background: rgba(255, 82, 82, 0.16);
       color: #ff8a80;
-      border: 1px solid rgba(255, 82, 82, 0.4);
+      border: 1px solid rgba(255, 82, 82, 0.35);
     }
     .status-pill.connected {
       background: rgba(105, 240, 174, 0.16);
       color: #69f0ae;
-      border-color: rgba(105, 240, 174, 0.4);
+      border-color: rgba(105, 240, 174, 0.35);
     }
 
-    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
     button {
       border: none;
-      border-radius: 8px;
-      padding: 7px 12px;
+      border-radius: 7px;
+      padding: 6px 11px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       color: #fff;
-      transition: transform 0.12s ease, opacity 0.15s ease;
     }
-    button:active { transform: scale(0.96); }
     .btn-auto { background: #2e7d32; }
     .btn-auto.active { background: #ef6c00; }
-    .btn-print { background: #1e88e5; }
-    .btn-clear { background: #d32f2f; }
+    .btn-test { background: #1e88e5; }
+    .btn-reset { background: #d32f2f; }
 
-    /* Machine Stage */
-    .machine-stage {
+    /* Main Plotter Stage */
+    .plotter-frame {
       position: relative;
       width: 100%;
-      max-width: 440px;
-      background: linear-gradient(180deg, #2b2f36 0%, #171a1f 100%);
-      border: 2px solid rgba(255, 255, 255, 0.16);
-      border-radius: 22px;
-      padding: 18px 16px 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
-      overflow: hidden;
+      max-width: 430px;
+      background: #22262d;
+      border-radius: 14px;
+      padding: 14px 12px 10px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
-    /* Gantry rails */
-    .rail-top, .rail-bottom {
+    /* Metallic Gantry Bars */
+    .gantry-bar {
       position: relative;
       height: 10px;
-      background: linear-gradient(90deg, #78909c, #eceff1, #546e7a);
       border-radius: 999px;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
-      z-index: 15;
+      background: linear-gradient(180deg, #cfd8dc 0%, #90a4ae 45%, #546e7a 100%);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55);
+      z-index: 25;
     }
-    .rail-top { margin-bottom: -4px; }
-    .rail-bottom { margin-top: -4px; }
+    .gantry-top { margin-bottom: -4px; }
+    .gantry-bottom { margin-top: -5px; }
 
-    /* Print bed & paper */
-    .print-bed {
+    /* Cream Paper Bed */
+    .paper-stage {
       position: relative;
-      background: #23272e;
-      border-radius: 14px;
-      padding: 16px;
-      overflow: hidden;
-      min-height: 410px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-    }
-
-    .paper-sheet {
-      position: relative;
-      width: 100%;
+      background: linear-gradient(180deg, #f3ebd5 0%, #eadec0 100%);
+      border-radius: 6px;
+      padding: 20px 18px 24px;
       min-height: 360px;
-      background: linear-gradient(180deg, #f7f3e8 0%, #efe8d5 100%);
-      color: #1c222b;
-      border-radius: 10px;
-      padding: 16px 14px 22px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(180, 160, 120, 0.25);
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 4;
+      overflow: hidden;
+      box-shadow: inset 0 0 24px rgba(140, 115, 70, 0.22);
     }
 
-    .paper-sheet.feeding {
-      transform: translateY(18px);
-    }
-
-    .paper-header {
-      text-align: center;
-      border-bottom: 2px dashed rgba(28, 34, 43, 0.18);
-      padding-bottom: 8px;
-      margin-bottom: 12px;
-    }
-    .paper-title {
-      font-size: 16px;
-      font-weight: 900;
-      letter-spacing: 2px;
-      color: #b71c1c;
-    }
-    .paper-sub {
-      font-size: 11px;
-      font-weight: 700;
-      color: #546e7a;
-      margin-top: 2px;
-    }
-
-    .slots-grid {
+    /* 2x2 Circular Print Grid */
+    .circle-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: 18px 16px;
+      position: relative;
+      z-index: 5;
     }
 
-    .print-slot {
-      position: relative;
-      background: rgba(255, 255, 255, 0.72);
-      border: 2px dashed rgba(30, 41, 59, 0.25);
-      border-radius: 14px;
-      height: 118px;
+    .circle-node {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 8px;
       text-align: center;
-      overflow: hidden;
-      transition: border-color 0.25s ease, transform 0.25s ease;
+      min-height: 122px;
     }
 
-    .print-slot.active-print {
-      border-style: solid;
-      border-color: #ff4081;
-      box-shadow: 0 0 14px rgba(255, 64, 129, 0.35);
-    }
-
-    .slot-placeholder {
-      font-size: 11px;
-      font-weight: 700;
-      color: #90a4ae;
-    }
-
-    .avatar-ring {
-      width: 58px;
-      height: 58px;
+    .circle-hole {
+      position: relative;
+      width: 88px;
+      height: 88px;
       border-radius: 50%;
-      padding: 3px;
-      background: linear-gradient(135deg, #ff4081, #ffab00, #00e5ff);
+      background: #2b2620;
+      border: 3px solid #cbb994;
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.55), 0 2px 5px rgba(255, 255, 255, 0.6);
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 5px;
-      animation: popIn 0.35s ease;
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease;
     }
 
-    .avatar-circle {
+    .circle-hole.active {
+      border-color: #ff4081;
+      box-shadow: 0 0 14px rgba(255, 64, 129, 0.5), inset 0 3px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .circle-content {
       width: 100%;
       height: 100%;
-      border-radius: 50%;
-      background: #16202a;
-      color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
-      font-weight: 800;
-      overflow: hidden;
+      font-size: 36px;
+      color: #fff;
+      animation: revealCircle 0.35s ease;
     }
-    .avatar-circle img {
+
+    .circle-content img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
 
-    .slot-name {
+    .node-label {
+      margin-top: 6px;
       font-size: 12px;
       font-weight: 800;
-      color: #111827;
-      max-width: 100%;
+      color: #2c251e;
+      max-width: 125px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      min-height: 16px;
     }
 
-    .slot-gift-tag {
-      margin-top: 3px;
+    .node-sub {
       font-size: 10px;
       font-weight: 700;
-      background: #fff3cd;
-      color: #795548;
-      border: 1px solid #ffe082;
-      padding: 1px 7px;
-      border-radius: 999px;
+      color: #6d5d4b;
+      min-height: 13px;
     }
 
-    .banner-card {
-      grid-column: span 2;
-      height: 76px;
-      flex-direction: row;
-      gap: 10px;
-      background: linear-gradient(90deg, rgba(255, 235, 238, 0.9), rgba(255, 248, 225, 0.9));
-      border-style: solid;
-      border-color: rgba(233, 30, 99, 0.35);
+    /* Paper Roll Lip at Bottom */
+    .roll-lip {
+      position: relative;
+      height: 22px;
+      margin: 8px -12px 0;
+      background: linear-gradient(180deg, #fffdf7 0%, #e6d8b8 65%, #b8a47e 100%);
+      border-radius: 0 0 16px 16px;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.45);
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .banner-emoji { font-size: 28px; }
-    .banner-text-wrap { text-align: left; }
-    .banner-main { font-size: 13px; font-weight: 900; color: #c2185b; }
-    .banner-sub { font-size: 11px; font-weight: 600; color: #37474f; }
+    .roll-lip-text {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #4e4234;
+    }
 
-    /* Moving Printhead Carriage */
+    /* Moving Printhead */
     .printhead {
       position: absolute;
-      top: 40px;
-      left: 40px;
-      width: 68px;
-      height: 54px;
-      background: linear-gradient(145deg, #455a64, #263238);
-      border: 2px solid #cfd8dc;
-      border-radius: 10px;
-      z-index: 20;
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+      top: 26px;
+      left: 36px;
+      width: 64px;
+      height: 46px;
+      background: linear-gradient(160deg, #37474f, #1c242b);
+      border: 2px solid #eceff1;
+      border-radius: 8px;
+      z-index: 30;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6);
       transition: left 0.35s ease, top 0.35s ease;
       display: flex;
       flex-direction: column;
@@ -260,233 +209,200 @@
       justify-content: center;
       pointer-events: none;
     }
-    .printhead-led {
-      width: 10px;
-      height: 10px;
+    .head-dot {
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: #00e676;
-      box-shadow: 0 0 10px #00e676;
-      margin-bottom: 4px;
+      box-shadow: 0 0 8px #00e676;
+      margin-bottom: 3px;
     }
-    .printhead-nozzle {
-      width: 18px;
-      height: 8px;
+    .head-tip {
+      width: 14px;
+      height: 7px;
       background: #ffd54f;
-      border-radius: 0 0 6px 6px;
+      border-radius: 0 0 5px 5px;
     }
-    .laser-beam {
+    .head-beam {
       position: absolute;
-      top: 52px;
-      width: 4px;
-      height: 22px;
-      background: linear-gradient(180deg, rgba(255, 64, 129, 0.9), rgba(255, 64, 129, 0));
+      top: 44px;
+      width: 3px;
+      height: 24px;
+      background: linear-gradient(180deg, rgba(255, 64, 129, 0.95), transparent);
       opacity: 0;
       transition: opacity 0.15s ease;
     }
-    .printhead.printing .laser-beam { opacity: 1; }
+    .printhead.active .head-beam { opacity: 1; }
 
-    /* Bottom Front Output Roller */
-    .output-tray {
+    /* Bottom Shoutout Strip */
+    .shoutout-strip {
+      width: 100%;
+      max-width: 430px;
       margin-top: 10px;
-      background: #12151a;
+      background: rgba(24, 28, 35, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 12px;
-      padding: 8px 12px;
+      padding: 9px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 11px;
-      color: #b0bec5;
-    }
-    .printed-count {
-      font-weight: 800;
-      color: #ffd54f;
-    }
-
-    .feed-log {
-      width: 100%;
-      max-width: 560px;
-      margin-top: 12px;
-      background: rgba(13, 18, 24, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 12px;
-      padding: 8px 12px;
-      max-height: 92px;
-      overflow-y: auto;
+      gap: 8px;
       font-size: 12px;
+    }
+    .shoutout-main { font-weight: 800; color: #ffd54f; }
+    .shoutout-count { font-weight: 700; color: #90a4ae; white-space: nowrap; }
+
+    .event-log {
+      width: 100%;
+      max-width: 520px;
+      margin-top: 10px;
+      background: rgba(14, 17, 22, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 7px 11px;
+      max-height: 82px;
+      overflow-y: auto;
+      font-size: 11px;
       color: #cfd8dc;
     }
 
-    @keyframes popIn {
-      0% { transform: scale(0.4); opacity: 0; }
+    @keyframes revealCircle {
+      0% { transform: scale(0.45); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
   </style>
 </head>
 <body>
-  <div class="top-panel">
+  <div class="top-bar">
     <span id="wsStatus" class="status-pill">Disconnected</span>
-    <div class="btn-group">
+    <div class="btn-row">
       <button class="btn-auto" id="btnAuto">Auto Print</button>
-      <button class="btn-print" id="btnTest">Test Gift Print</button>
-      <button class="btn-clear" id="btnClear">Reset Sheet</button>
+      <button class="btn-test" id="btnTest">Test Gift Print</button>
+      <button class="btn-reset" id="btnReset">Reset</button>
     </div>
   </div>
 
-  <div class="machine-stage">
-    <div class="rail-top"></div>
-    <div class="print-bed" id="printBed">
+  <div class="plotter-frame">
+    <div class="gantry-bar gantry-top"></div>
+    <div class="paper-stage" id="paperStage">
       <div class="printhead" id="printhead">
-        <div class="printhead-led"></div>
-        <div class="printhead-nozzle"></div>
-        <div class="laser-beam"></div>
+        <div class="head-dot"></div>
+        <div class="head-tip"></div>
+        <div class="head-beam"></div>
       </div>
 
-      <div class="paper-sheet" id="paperSheet">
-        <div class="paper-header">
-          <div class="paper-title">LIVE GIFT PRINTER</div>
-          <div class="paper-sub">Send Gifts or Comment 1–6 to Print Your Card</div>
-        </div>
-        <div class="slots-grid" id="slotsGrid"></div>
-      </div>
+      <div class="circle-grid" id="circleGrid"></div>
     </div>
-    <div class="rail-bottom"></div>
-
-    <div class="output-tray">
-      <span>🖨️ Auto-Feed Ready</span>
-      <span>Printed: <span class="printed-count" id="printedCount">0</span></span>
+    <div class="gantry-bar gantry-bottom"></div>
+    <div class="roll-lip">
+      <span class="roll-lip-text">● LIVE PLOTTER ROLL ●</span>
     </div>
   </div>
 
-  <div class="feed-log" id="feedLog">
-    <div>Waiting for TikTok Live gifts &amp; comments...</div>
+  <div class="shoutout-strip">
+    <span class="shoutout-main" id="shoutoutMain">Waiting for gifts &amp; comments...</span>
+    <span class="shoutout-count">Total: <span id="totalCount">0</span></span>
+  </div>
+
+  <div class="event-log" id="eventLog">
+    <div>Ready for TikTok Live events...</div>
   </div>
 
   <script>
     const WS_URL = "wss://tiktok-horse-race-srwp.onrender.com";
-    const TOTAL_SLOTS = 4;
+    const NODE_COUNT = 4;
 
-    const SAMPLE_USERS = [
-      { name: "Kay", emoji: "🌸", gift: "Rose 🌹", msg: "Big hug & thanks!" },
-      { name: "Brayan", emoji: "😎", gift: "Heart Me ❤️", msg: "Stay awesome!" },
-      { name: "Lany", emoji: "✨", gift: "Ice Cream 🍦", msg: "Love from live!" },
-      { name: "Leo", emoji: "🔥", gift: "GG 🎮", msg: "Top supporter!" },
-      { name: "Mina", emoji: "💖", gift: "Blow a kiss 💋", msg: "Sweet vibes!" },
-      { name: "Alex", emoji: "🌟", gift: "You're awesome ⭐", msg: "Keep shining!" }
+    const DEMOS = [
+      { name: "Kay", emoji: "🌸", gift: "Rose 🌹" },
+      { name: "Brayan", emoji: "😎", gift: "Heart Me ❤️" },
+      { name: "Lany", emoji: "✨", gift: "Ice Cream 🍦" },
+      { name: "Leo", emoji: "🔥", gift: "GG 🎮" },
+      { name: "Mina", emoji: "💖", gift: "Blow a kiss 💋" },
+      { name: "Alex", emoji: "🌟", gift: "You're awesome ⭐" }
     ];
 
-    const slotsGrid = document.getElementById("slotsGrid");
+    const circleGrid = document.getElementById("circleGrid");
+    const paperStage = document.getElementById("paperStage");
     const printhead = document.getElementById("printhead");
-    const paperSheet = document.getElementById("paperSheet");
-    const feedLog = document.getElementById("feedLog");
+    const shoutoutMain = document.getElementById("shoutoutMain");
+    const totalCountEl = document.getElementById("totalCount");
+    const eventLog = document.getElementById("eventLog");
     const wsStatus = document.getElementById("wsStatus");
-    const printedCountEl = document.getElementById("printedCount");
     const btnAuto = document.getElementById("btnAuto");
 
-    let slotIndex = 0;
+    let currentIndex = 0;
     let totalPrinted = 0;
     let autoTimer = null;
 
-    function logEvent(text) {
-      const el = document.createElement("div");
-      el.textContent = text;
-      feedLog.prepend(el);
-      while (feedLog.children.length > 30) feedLog.removeChild(feedLog.lastChild);
+    function addLog(msg) {
+      const div = document.createElement("div");
+      div.textContent = msg;
+      eventLog.prepend(div);
+      while (eventLog.children.length > 25) eventLog.removeChild(eventLog.lastChild);
     }
 
-    function initSheet() {
-      slotsGrid.innerHTML = "";
-      for (let i = 0; i < TOTAL_SLOTS; i++) {
-        const slot = document.createElement("div");
-        slot.className = "print-slot";
-        slot.id = `slot-${i}`;
-        slot.innerHTML = `<span class="slot-placeholder">SLOT #${i + 1}<br/>Ready to Print</span>`;
-        slotsGrid.appendChild(slot);
+    function buildGrid() {
+      circleGrid.innerHTML = "";
+      for (let i = 0; i < NODE_COUNT; i++) {
+        const node = document.createElement("div");
+        node.className = "circle-node";
+        node.innerHTML = `
+          <div class="circle-hole" id="hole-${i}"></div>
+          <div class="node-label" id="label-${i}"></div>
+          <div class="node-sub" id="sub-${i}"></div>
+        `;
+        circleGrid.appendChild(node);
       }
-
-      const banner = document.createElement("div");
-      banner.className = "print-slot banner-card";
-      banner.id = "bannerCard";
-      banner.innerHTML = `
-        <div class="banner-emoji">🎁</div>
-        <div class="banner-text-wrap">
-          <div class="banner-main" id="bannerMain">LIVE SHOUTOUT CARD</div>
-          <div class="banner-sub" id="bannerSub">Your gift prints right here!</div>
-        </div>
-      `;
-      slotsGrid.appendChild(banner);
     }
 
-    function movePrintheadToSlot(slotEl, callback) {
-      const bedRect = document.getElementById("printBed").getBoundingClientRect();
-      const targetRect = slotEl.getBoundingClientRect();
-      const left = Math.max(12, Math.min(bedRect.width - 80, targetRect.left - bedRect.left + targetRect.width / 2 - 34));
-      const top = Math.max(12, Math.min(bedRect.height - 70, targetRect.top - bedRect.top + targetRect.height / 2 - 27));
+    function moveHeadTo(holeEl, done) {
+      const stageRect = paperStage.getBoundingClientRect();
+      const holeRect = holeEl.getBoundingClientRect();
+      const left = Math.max(10, Math.min(stageRect.width - 74, holeRect.left - stageRect.left + holeRect.width / 2 - 32));
+      const top = Math.max(10, Math.min(stageRect.height - 56, holeRect.top - stageRect.top + holeRect.height / 2 - 23));
 
       printhead.style.left = `${left}px`;
       printhead.style.top = `${top}px`;
-      printhead.classList.add("printing");
+      printhead.classList.add("active");
 
       setTimeout(() => {
-        if (callback) callback();
-      }, 280);
+        if (done) done();
+      }, 260);
 
       setTimeout(() => {
-        printhead.classList.remove("printing");
-      }, 650);
+        printhead.classList.remove("active");
+      }, 620);
     }
 
-    function printItem({ name = "Viewer", emoji = "🎉", avatarUrl = "", gift = "Gift", msg = "Thanks for supporting!" }) {
-      if (slotIndex >= TOTAL_SLOTS) {
-        paperSheet.classList.add("feeding");
-        setTimeout(() => {
-          initSheet();
-          slotIndex = 0;
-          paperSheet.classList.remove("feeding");
-          renderIntoSlot(0, { name, emoji, avatarUrl, gift, msg });
-          slotIndex = 1;
-        }, 420);
-        return;
-      }
+    function printToCircle({ name = "Viewer", emoji = "🎁", avatarUrl = "", gift = "Gift" }) {
+      const idx = currentIndex % NODE_COUNT;
+      currentIndex++;
 
-      renderIntoSlot(slotIndex, { name, emoji, avatarUrl, gift, msg });
-      slotIndex++;
-    }
+      const hole = document.getElementById(`hole-${idx}`);
+      const label = document.getElementById(`label-${idx}`);
+      const sub = document.getElementById(`sub-${idx}`);
+      if (!hole) return;
 
-    function renderIntoSlot(idx, { name, emoji, avatarUrl, gift, msg }) {
-      const slot = document.getElementById(`slot-${idx}`);
-      const bannerMain = document.getElementById("bannerMain");
-      const bannerSub = document.getElementById("bannerSub");
-      if (!slot) return;
-
-      movePrintheadToSlot(slot, () => {
-        const avatarHtml = avatarUrl
+      moveHeadTo(hole, () => {
+        const inner = avatarUrl
           ? `<img src="${avatarUrl}" alt="${name}" />`
           : `<span>${emoji}</span>`;
 
-        slot.classList.add("active-print");
-        slot.innerHTML = `
-          <div class="avatar-ring">
-            <div class="avatar-circle">${avatarHtml}</div>
-          </div>
-          <div class="slot-name">${name}</div>
-          <div class="slot-gift-tag">${gift}</div>
-        `;
-
-        if (bannerMain && bannerSub) {
-          bannerMain.textContent = `${emoji} ${name} — ${gift}`;
-          bannerSub.textContent = msg;
-        }
+        hole.classList.add("active");
+        hole.innerHTML = `<div class="circle-content">${inner}</div>`;
+        if (label) label.textContent = name;
+        if (sub) sub.textContent = gift;
 
         totalPrinted++;
-        printedCountEl.textContent = totalPrinted;
-        logEvent(`🖨️ Printed ${name} (${gift}) in Slot #${idx + 1}`);
+        totalCountEl.textContent = totalPrinted;
+        shoutoutMain.textContent = `${emoji} ${name} — ${gift}`;
+        addLog(`🖨️ ${name} (${gift}) -> Circle #${idx + 1}`);
       });
     }
 
-    function triggerSamplePrint() {
-      const u = SAMPLE_USERS[Math.floor(Math.random() * SAMPLE_USERS.length)];
-      printItem({ name: u.name, emoji: u.emoji, gift: u.gift, msg: u.msg });
+    function runSample() {
+      const item = DEMOS[Math.floor(Math.random() * DEMOS.length)];
+      printToCircle(item);
     }
 
     function toggleAuto() {
@@ -495,65 +411,64 @@
         autoTimer = null;
         btnAuto.textContent = "Auto Print";
         btnAuto.classList.remove("active");
-        logEvent("⏸️ Auto Print stopped.");
+        addLog("⏸️ Auto Print stopped.");
         return;
       }
       btnAuto.textContent = "Stop Auto";
       btnAuto.classList.add("active");
-      logEvent("▶️ Auto Print started.");
-      triggerSamplePrint();
-      autoTimer = setInterval(triggerSamplePrint, 1600);
+      addLog("▶️ Auto Print started.");
+      runSample();
+      autoTimer = setInterval(runSample, 1400);
     }
 
-    function resetSheet() {
+    function resetAll() {
       if (autoTimer) toggleAuto();
-      slotIndex = 0;
+      currentIndex = 0;
       totalPrinted = 0;
-      printedCountEl.textContent = "0";
-      initSheet();
-      logEvent("🔄 Sheet reset.");
+      totalCountEl.textContent = "0";
+      shoutoutMain.textContent = "Waiting for gifts & comments...";
+      buildGrid();
+      addLog("🔄 Reset complete.");
     }
 
     btnAuto.addEventListener("click", toggleAuto);
-    document.getElementById("btnTest").addEventListener("click", triggerSamplePrint);
-    document.getElementById("btnClear").addEventListener("click", resetSheet);
+    document.getElementById("btnTest").addEventListener("click", runSample);
+    document.getElementById("btnReset").addEventListener("click", resetAll);
 
     function connectWS() {
       const ws = new WebSocket(WS_URL);
       ws.onopen = () => {
         wsStatus.textContent = "Connected";
         wsStatus.classList.add("connected");
-        logEvent("✅ Connected to WebSocket server.");
+        addLog("✅ Connected to WebSocket server.");
       };
       ws.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data);
-          if (data.type === "reset") { resetSheet(); return; }
+          if (data.type === "reset") { resetAll(); return; }
           if (data.type === "gift") {
             const name = data.nickname || data.uniqueId || "Supporter";
-            const giftName = `${data.giftName || "Gift"} x${data.repeatCount || 1}`;
-            printItem({
+            const gift = `${data.giftName || "Gift"} x${data.repeatCount || 1}`;
+            printToCircle({
               name,
               emoji: "🎁",
               avatarUrl: data.profilePictureUrl || "",
-              gift: giftName,
-              msg: `Big hug & thanks to ${name}!`
+              gift
             });
           } else if (data.type === "comment") {
             const name = data.nickname || data.uniqueId || "Viewer";
             const comment = String(data.comment || "").trim();
             if (comment) {
-              printItem({
+              printToCircle({
                 name,
                 emoji: "💬",
                 avatarUrl: data.profilePictureUrl || "",
-                gift: "Comment",
-                msg: comment
+                gift: comment
               });
             }
           }
-        } catch (e) {
-          console.error(e);
+        } catch (err) {
+          console.error(err);
         }
       };
       ws.onclose = () => {
@@ -567,7 +482,7 @@
       };
     }
 
-    initSheet();
+    buildGrid();
     connectWS();
   </script>
 </body>
