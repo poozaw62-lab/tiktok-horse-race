@@ -84,7 +84,7 @@
 
     const WS_URL = "wss://tiktok-horse-race-srwp.onrender.com";
     const SAMPLES = [
-      { name: "emma civério", avatarUrl: "" },
+      { name: "Kay", avatarUrl: "" },
       { name: "Brayson", avatarUrl: "" },
       { name: "Lore", avatarUrl: "" },
       { name: "Leo", avatarUrl: "" }
@@ -94,7 +94,6 @@
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x07080a);
 
-    // Framed to match IMG_8870: upper wood plotter + curved hanging paper, lower campfire scene
     const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
     camera.position.set(0, 5.15, 6.35);
     camera.lookAt(0, -0.42, 1.35);
@@ -154,7 +153,6 @@
       metalness: 0.05
     });
 
-    // Upper Wooden Bench Section (ends before the lower campfire section)
     const woodBenchTop = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.28, 3.65), woodMat);
     woodBenchTop.position.set(0, -0.52, -0.05);
     woodBenchTop.receiveShadow = true;
@@ -167,7 +165,6 @@
     woodBenchFrontLip.position.set(0, -0.55, 1.82);
     scene.add(woodBenchFrontLip);
 
-    // Lower Dark Ground for Campfire Scene
     const darkFloor = new THREE.Mesh(
       new THREE.BoxGeometry(6.2, 0.3, 4.2),
       new THREE.MeshStandardMaterial({ color: 0x07080a, roughness: 0.95 })
@@ -175,7 +172,7 @@
     darkFloor.position.set(0, -0.78, 3.85);
     scene.add(darkFloor);
 
-    // Machine Group (Upper section)
+    // Machine Group
     const machineGroup = new THREE.Group();
     scene.add(machineGroup);
 
@@ -183,7 +180,6 @@
     const PAPER_D = 3.2;
     const PAPER_Z0 = 0.05;
 
-    // Top-back dark roll housing
     const backHousing = new THREE.Mesh(
       new THREE.BoxGeometry(PAPER_W + 0.32, 0.22, 0.32),
       new THREE.MeshStandardMaterial({ color: 0x171a1f, roughness: 0.65, metalness: 0.25 })
@@ -191,7 +187,7 @@
     backHousing.position.set(0, 0.08, -1.58);
     machineGroup.add(backHousing);
 
-    // Active top cream paper sheet
+    // Top Paper Bed (stays in place; draws new prints)
     const sheetCanvas = document.createElement("canvas");
     sheetCanvas.width = 1024;
     sheetCanvas.height = 1024;
@@ -217,7 +213,7 @@
     topPaper.receiveShadow = true;
     machineGroup.add(topPaper);
 
-    // Hanging strip group for finished prints (drops down slowly & disappears while new prints are drawn)
+    // Hanging Paper Scroll Strip (shows finished prints curling & hanging downward toward the fire)
     const hangCanvas = document.createElement("canvas");
     hangCanvas.width = 1024;
     hangCanvas.height = 1024;
@@ -225,20 +221,26 @@
     const hangTex = new THREE.CanvasTexture(hangCanvas);
     hangTex.colorSpace = THREE.SRGBColorSpace;
 
+    function clearHangCanvas() {
+      hCtx.fillStyle = "#f2e7cc";
+      hCtx.fillRect(0, 0, hangCanvas.width, hangCanvas.height);
+      hangTex.needsUpdate = true;
+    }
+    clearHangCanvas();
+
     const hangMat = new THREE.MeshStandardMaterial({
       map: hangTex,
-      roughness: 0.75,
-      transparent: true,
-      opacity: 1,
+      roughness: 0.74,
       side: THREE.DoubleSide
     });
 
     const hangPivot = new THREE.Group();
-    hangPivot.position.set(0, -0.04, 1.65);
+    hangPivot.position.set(0, -0.05, 1.66);
+    hangPivot.rotation.x = 0.28;
     machineGroup.add(hangPivot);
 
-    const hangStrip = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W, 0.04, 1.5), hangMat);
-    hangStrip.position.set(0, 0, 0.75);
+    const hangStrip = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W, 0.04, 2.0), hangMat);
+    hangStrip.position.set(0, 0, 1.0);
     hangPivot.add(hangStrip);
 
     // Front Slot Lip & Roll Edge
@@ -306,7 +308,7 @@
     laserDot.visible = false;
     blackHead.add(laserDot);
 
-    // Lower Campfire Scene (Logs + Flame Cones + Sparks in lower section matching IMG_8870)
+    // Lower Campfire Scene
     const campfireGroup = new THREE.Group();
     campfireGroup.position.set(0, -0.62, 3.85);
     scene.add(campfireGroup);
@@ -371,8 +373,9 @@
     let queue = [];
     let autoTimer = null;
 
-    let hangDrop = 0;
-    let hangActive = false;
+    // Hanging paper scroll angle & scale so finished prints visibly hang downward from the front lip
+    let hangAngle = 0.35;
+    let targetHangAngle = 0.35;
 
     function loadAvatar(url) {
       return new Promise((resolve) => {
@@ -385,20 +388,48 @@
       });
     }
 
-    function sendFinishedSheetToHang() {
-      hCtx.clearRect(0, 0, hangCanvas.width, hangCanvas.height);
+    function pushFinishedPrintToHangingScroll(spot, name, img) {
+      // Shift previous hanging print down/up as new finished print hangs down
       hCtx.fillStyle = "#f2e7cc";
       hCtx.fillRect(0, 0, hangCanvas.width, hangCanvas.height);
-      hCtx.drawImage(sheetCanvas, 0, 0, hangCanvas.width, hangCanvas.height);
+
+      const hcx = 512;
+      const hcy = 340;
+      const hr = 145;
+
+      hCtx.save();
+      hCtx.beginPath();
+      hCtx.arc(hcx, hcy, hr, 0, Math.PI * 2);
+      hCtx.lineWidth = 7;
+      hCtx.strokeStyle = "#3a2b22";
+      hCtx.stroke();
+
+      hCtx.beginPath();
+      hCtx.arc(hcx, hcy, hr - 5, 0, Math.PI * 2);
+      hCtx.clip();
+
+      if (img) {
+        hCtx.drawImage(img, hcx - hr, hcy - hr, hr * 2, hr * 2);
+      } else {
+        hCtx.fillStyle = "#2b2520";
+        hCtx.fillRect(hcx - hr, hcy - hr, hr * 2, hr * 2);
+        hCtx.fillStyle = "#f5edd6";
+        hCtx.font = "bold 72px sans-serif";
+        hCtx.textAlign = "center";
+        hCtx.textBaseline = "middle";
+        hCtx.fillText((name[0] || "T").toUpperCase(), hcx, hcy + 2);
+      }
+      hCtx.restore();
+
+      if (name) {
+        hCtx.font = "bold 32px sans-serif";
+        hCtx.textAlign = "center";
+        hCtx.fillStyle = "#241b14";
+        hCtx.fillText(name, hcx, hcy + hr + 42);
+      }
+
       hangTex.needsUpdate = true;
-
-      hangDrop = 0;
-      hangMat.opacity = 1;
-      hangPivot.rotation.x = 0.25;
-      hangPivot.position.y = -0.04;
-      hangActive = true;
-
-      clearCreamCanvas();
+      targetHangAngle = 1.28;
     }
 
     function enqueuePrint(item) {
@@ -411,12 +442,11 @@
 
       const idx = printCount % PRINT_SPOTS.length;
       if (printCount > 0 && idx === 0) {
-        sendFinishedSheetToHang();
+        clearCreamCanvas();
       }
-
-      const item = queue.shift();
       printCount++;
 
+      const item = queue.shift();
       const img = await loadAvatar(item.avatarUrl);
       const spot = PRINT_SPOTS[idx];
       const center3D = canvasTo3D(spot.cx, spot.cy);
@@ -532,12 +562,11 @@
       queue = [];
       printCount = 0;
       activeJob = null;
-      hangActive = false;
-      hangDrop = 0;
-      hangMat.opacity = 0;
+      targetHangAngle = 0.35;
       laserBeam.visible = false;
       laserDot.visible = false;
       clearCreamCanvas();
+      clearHangCanvas();
     }
 
     document.getElementById("btnAuto").addEventListener("click", toggleAuto);
@@ -580,17 +609,8 @@
       const dt = Math.min(0.05, (now - prev) / 1000);
       prev = now;
 
-      if (hangActive) {
-        hangDrop = Math.min(1, hangDrop + dt * 0.32);
-        hangPivot.rotation.x = 0.25 + hangDrop * 1.25;
-        hangPivot.position.y = -0.04 - hangDrop * 1.15;
-        hangMat.opacity = Math.max(0, 1 - Math.pow(hangDrop, 1.4));
-
-        if (hangDrop >= 1) {
-          hangActive = false;
-          hangMat.opacity = 0;
-        }
-      }
+      hangAngle += (targetHangAngle - hangAngle) * Math.min(1, dt * 3.5);
+      hangPivot.rotation.x = hangAngle;
 
       if (activeJob) {
         if (activeJob.phase === "moving") {
@@ -617,9 +637,12 @@
           drawProgress(activeJob);
 
           if (activeJob.progress >= 1) {
+            const finishedJob = activeJob;
             activeJob = null;
             laserBeam.visible = false;
             laserDot.visible = false;
+
+            pushFinishedPrintToHangingScroll(finishedJob.spot, finishedJob.name, finishedJob.img);
             processNextInQueue();
           }
         }
