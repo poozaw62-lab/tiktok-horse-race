@@ -3,316 +3,410 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TikTok Live Circular Plotter Printer</title>
+  <title>TikTok Live Plotter Printer</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      background: #14171c;
+      background: #0b0d10;
       color: #fff;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding: 12px;
+      padding: 10px;
+      overflow-x: hidden;
     }
 
-    .top-bar {
+    /* Compact Control Bar */
+    .top-controls {
       width: 100%;
-      max-width: 520px;
-      background: rgba(24, 28, 35, 0.92);
+      max-width: 480px;
+      background: rgba(20, 24, 30, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 12px;
-      padding: 8px 12px;
-      margin-bottom: 10px;
+      padding: 7px 11px;
+      margin-bottom: 8px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
+      z-index: 50;
     }
-
-    .status-pill {
-      font-size: 12px;
+    .ws-badge {
+      font-size: 11px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: 999px;
-      background: rgba(255, 82, 82, 0.16);
+      background: rgba(255, 82, 82, 0.18);
       color: #ff8a80;
-      border: 1px solid rgba(255, 82, 82, 0.35);
+      border: 1px solid rgba(255, 82, 82, 0.4);
     }
-    .status-pill.connected {
-      background: rgba(105, 240, 174, 0.16);
+    .ws-badge.connected {
+      background: rgba(105, 240, 174, 0.18);
       color: #69f0ae;
-      border-color: rgba(105, 240, 174, 0.35);
+      border-color: rgba(105, 240, 174, 0.4);
     }
-
-    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .ctrl-btns { display: flex; gap: 5px; flex-wrap: wrap; }
     button {
       border: none;
       border-radius: 7px;
-      padding: 6px 11px;
-      font-size: 12px;
+      padding: 6px 10px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       color: #fff;
     }
     .btn-auto { background: #2e7d32; }
     .btn-auto.active { background: #ef6c00; }
+    .btn-mode { background: #6a1b9a; }
     .btn-test { background: #1e88e5; }
-    .btn-reset { background: #d32f2f; }
+    .btn-reset { background: #c62828; }
 
-    /* Main Plotter Stage */
-    .plotter-frame {
+    /* Main Scene Wrapper */
+    .scene-wrapper {
       position: relative;
       width: 100%;
-      max-width: 430px;
-      background: #22262d;
-      border-radius: 14px;
-      padding: 14px 12px 10px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+      max-width: 480px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.8);
       border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #090a0d;
     }
 
-    /* Metallic Gantry Bars */
-    .gantry-bar {
+    /* Warm Wood Upper Wall Background */
+    .wood-bg {
       position: relative;
-      height: 10px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #cfd8dc 0%, #90a4ae 45%, #546e7a 100%);
-      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55);
-      z-index: 25;
+      padding: 18px 18px 28px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #5d3a22 0px,
+          #6b4428 28px,
+          #53321c 56px,
+          #633e24 84px
+        );
+      box-shadow: inset 0 -18px 28px rgba(0, 0, 0, 0.55);
     }
-    .gantry-top { margin-bottom: -4px; }
-    .gantry-bottom { margin-top: -5px; }
 
-    /* Cream Paper Bed */
-    .paper-stage {
+    /* Machine Assembly (hops subtly while printing) */
+    .machine-unit {
       position: relative;
-      background: linear-gradient(180deg, #f3ebd5 0%, #eadec0 100%);
-      border-radius: 6px;
-      padding: 20px 18px 24px;
-      min-height: 360px;
-      overflow: hidden;
-      box-shadow: inset 0 0 24px rgba(140, 115, 70, 0.22);
-    }
-
-    /* 2x2 Circular Print Grid */
-    .circle-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 18px 16px;
-      position: relative;
-      z-index: 5;
-    }
-
-    .circle-node {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      min-height: 122px;
-    }
-
-    .circle-hole {
-      position: relative;
-      width: 88px;
-      height: 88px;
-      border-radius: 50%;
-      background: #2b2620;
-      border: 3px solid #cbb994;
-      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.55), 0 2px 5px rgba(255, 255, 255, 0.6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      transition: transform 0.25s ease, border-color 0.25s ease;
-    }
-
-    .circle-hole.active {
-      border-color: #ff4081;
-      box-shadow: 0 0 14px rgba(255, 64, 129, 0.5), inset 0 3px 8px rgba(0, 0, 0, 0.45);
-    }
-
-    .circle-content {
       width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 36px;
-      color: #fff;
-      animation: revealCircle 0.35s ease;
+      max-width: 390px;
+      margin: 0 auto;
+    }
+    .machine-unit.hopping {
+      animation: machineHop 0.24s ease;
     }
 
-    .circle-content img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .node-label {
-      margin-top: 6px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #2c251e;
-      max-width: 125px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-height: 16px;
-    }
-
-    .node-sub {
-      font-size: 10px;
-      font-weight: 700;
-      color: #6d5d4b;
-      min-height: 13px;
-    }
-
-    /* Paper Roll Lip at Bottom */
-    .roll-lip {
-      position: relative;
-      height: 22px;
-      margin: 8px -12px 0;
-      background: linear-gradient(180deg, #fffdf7 0%, #e6d8b8 65%, #b8a47e 100%);
-      border-radius: 0 0 16px 16px;
-      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.45);
-      z-index: 12;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .roll-lip-text {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      color: #4e4234;
-    }
-
-    /* Moving Printhead */
-    .printhead {
+    /* Side & Top Gantry Rails */
+    .rail-vertical-left, .rail-vertical-right {
       position: absolute;
-      top: 26px;
-      left: 36px;
+      top: -6px;
+      bottom: 8px;
+      width: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #90a4ae, #eceff1, #546e7a);
+      box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.55);
+      z-index: 22;
+    }
+    .rail-vertical-left { left: -6px; }
+    .rail-vertical-right { right: -6px; }
+
+    .rail-crossbar {
+      position: relative;
+      height: 11px;
+      margin: 0 -10px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #e0e7ec 0%, #90a4ae 55%, #455a64 100%);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.55);
+      z-index: 26;
+      transition: transform 0.35s ease;
+    }
+
+    /* Moving Printhead Carriage */
+    .printhead-carriage {
+      position: absolute;
+      top: 16px;
+      left: 48px;
       width: 64px;
-      height: 46px;
-      background: linear-gradient(160deg, #37474f, #1c242b);
-      border: 2px solid #eceff1;
+      height: 44px;
+      background: linear-gradient(155deg, #2d343d, #15191e);
+      border: 2px solid #cfd8dc;
       border-radius: 8px;
-      z-index: 30;
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6);
-      transition: left 0.35s ease, top 0.35s ease;
+      z-index: 35;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.65);
+      transition: left 0.32s cubic-bezier(0.22, 1, 0.36, 1), top 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      pointer-events: none;
     }
-    .head-dot {
-      width: 9px;
-      height: 9px;
+    .carriage-led {
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: #00e676;
       box-shadow: 0 0 8px #00e676;
       margin-bottom: 3px;
     }
-    .head-tip {
+    .carriage-nozzle {
       width: 14px;
-      height: 7px;
+      height: 6px;
       background: #ffd54f;
       border-radius: 0 0 5px 5px;
     }
-    .head-beam {
+    .carriage-scan {
       position: absolute;
-      top: 44px;
-      width: 3px;
-      height: 24px;
+      top: 42px;
+      width: 4px;
+      height: 22px;
       background: linear-gradient(180deg, rgba(255, 64, 129, 0.95), transparent);
       opacity: 0;
-      transition: opacity 0.15s ease;
+      transition: opacity 0.14s ease;
     }
-    .printhead.active .head-beam { opacity: 1; }
+    .printhead-carriage.printing .carriage-scan { opacity: 1; }
 
-    /* Bottom Shoutout Strip */
-    .shoutout-strip {
-      width: 100%;
-      max-width: 430px;
-      margin-top: 10px;
-      background: rgba(24, 28, 35, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 9px 12px;
+    /* Cream Paper Sheet */
+    .cream-paper {
+      position: relative;
+      background: linear-gradient(180deg, #f5edd6 0%, #ede1c2 100%);
+      border-radius: 4px 4px 12px 12px;
+      padding: 20px 16px 22px;
+      min-height: 335px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45), inset 0 0 20px rgba(135, 110, 65, 0.22);
+      overflow: hidden;
+      z-index: 10;
+      transition: transform 0.45s ease;
+    }
+    .cream-paper.advancing {
+      transform: translateY(14px);
+    }
+
+    /* Curved Front Roll Lip */
+    .paper-curl-lip {
+      position: relative;
+      height: 20px;
+      margin: -4px 4px 0;
+      background: linear-gradient(180deg, #fffdf7 0%, #e5d6b4 60%, #a9936a 100%);
+      border-radius: 0 0 18px 18px;
+      box-shadow: 0 7px 14px rgba(0, 0, 0, 0.6);
+      z-index: 15;
+    }
+
+    /* Mode 1: 2x2 Circular Grid */
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px 14px;
+    }
+    .slot-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-height: 118px;
+    }
+    .circle-frame {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: #2b2620;
+      border: 3px solid #cbb891;
+      box-shadow: inset 0 4px 9px rgba(0, 0, 0, 0.55);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 34px;
+      color: #fff;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
-    .shoutout-main { font-weight: 800; color: #ffd54f; }
-    .shoutout-count { font-weight: 700; color: #90a4ae; white-space: nowrap; }
-
-    .event-log {
+    .circle-frame.lit {
+      border-color: #ff4081;
+      box-shadow: 0 0 14px rgba(255, 64, 129, 0.55);
+      animation: stampPop 0.32s ease;
+    }
+    .circle-frame img {
       width: 100%;
-      max-width: 520px;
-      margin-top: 10px;
-      background: rgba(14, 17, 22, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 10px;
-      padding: 7px 11px;
-      max-height: 82px;
-      overflow-y: auto;
+      height: 100%;
+      object-fit: cover;
+    }
+    .slot-title {
+      margin-top: 5px;
       font-size: 11px;
-      color: #cfd8dc;
+      font-weight: 800;
+      color: #262019;
+      max-width: 120px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-height: 15px;
+    }
+    .slot-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: #6f5e4a;
+      min-height: 13px;
     }
 
-    @keyframes revealCircle {
-      0% { transform: scale(0.45); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
+    /* Mode 2: Center Hero Circle + Shoutout Note */
+    .hero-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding-top: 6px;
+    }
+    .hero-circle {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: #2b2620;
+      border: 4px solid #c5b085;
+      box-shadow: inset 0 5px 12px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 46px;
+      color: #fff;
+    }
+    .hero-circle.lit {
+      border-color: #ff4081;
+      box-shadow: 0 0 18px rgba(255, 64, 129, 0.55);
+      animation: stampPop 0.35s ease;
+    }
+    .hero-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .hero-name {
+      margin-top: 8px;
+      font-size: 15px;
+      font-weight: 900;
+      color: #231d17;
+    }
+    .hero-note {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #5d4037;
+    }
+
+    /* Lower Dark Scene with Campfire / Embers */
+    .ember-scene {
+      position: relative;
+      height: 155px;
+      background: linear-gradient(180deg, #0b0d10 0%, #160c07 55%, #260d04 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 14px;
+      overflow: hidden;
+    }
+    .fire-glow {
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 220px;
+      height: 110px;
+      background: radial-gradient(circle, rgba(255, 130, 20, 0.65) 0%, rgba(255, 60, 0, 0.25) 55%, transparent 75%);
+      filter: blur(8px);
+      animation: firePulse 1.2s infinite ease-in-out;
+      pointer-events: none;
+    }
+    .fire-emoji {
+      position: relative;
+      z-index: 4;
+      font-size: 54px;
+      line-height: 1;
+      filter: drop-shadow(0 0 14px rgba(255, 120, 20, 0.85));
+      animation: fireFlicker 0.9s infinite ease-in-out;
+    }
+    .live-ticker {
+      position: relative;
+      z-index: 5;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffcc80;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 183, 77, 0.3);
+      max-width: 92%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @keyframes machineHop {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes stampPop {
+      0% { transform: scale(0.55); }
+      100% { transform: scale(1); }
+    }
+    @keyframes firePulse {
+      0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.85; }
+      50% { transform: translateX(-50%) scale(1.12); opacity: 1; }
+    }
+    @keyframes fireFlicker {
+      0%, 100% { transform: scale(1) rotate(-1deg); }
+      50% { transform: scale(1.06) rotate(1.5deg); }
     }
   </style>
 </head>
 <body>
-  <div class="top-bar">
-    <span id="wsStatus" class="status-pill">Disconnected</span>
-    <div class="btn-row">
+  <div class="top-controls">
+    <span id="wsBadge" class="ws-badge">Disconnected</span>
+    <div class="ctrl-btns">
       <button class="btn-auto" id="btnAuto">Auto Print</button>
-      <button class="btn-test" id="btnTest">Test Gift Print</button>
+      <button class="btn-mode" id="btnMode">Switch Layout</button>
+      <button class="btn-test" id="btnTest">Test Print</button>
       <button class="btn-reset" id="btnReset">Reset</button>
     </div>
   </div>
 
-  <div class="plotter-frame">
-    <div class="gantry-bar gantry-top"></div>
-    <div class="paper-stage" id="paperStage">
-      <div class="printhead" id="printhead">
-        <div class="head-dot"></div>
-        <div class="head-tip"></div>
-        <div class="head-beam"></div>
+  <div class="scene-wrapper">
+    <div class="wood-bg">
+      <div class="machine-unit" id="machineUnit">
+        <div class="rail-vertical-left"></div>
+        <div class="rail-vertical-right"></div>
+        <div class="rail-crossbar" id="railCrossbar"></div>
+
+        <div class="printhead-carriage" id="printheadCarriage">
+          <div class="carriage-led"></div>
+          <div class="carriage-nozzle"></div>
+          <div class="carriage-scan"></div>
+        </div>
+
+        <div class="cream-paper" id="creamPaper">
+          <div id="paperContent"></div>
+        </div>
+        <div class="paper-curl-lip"></div>
       </div>
-
-      <div class="circle-grid" id="circleGrid"></div>
     </div>
-    <div class="gantry-bar gantry-bottom"></div>
-    <div class="roll-lip">
-      <span class="roll-lip-text">● LIVE PLOTTER ROLL ●</span>
+
+    <div class="ember-scene">
+      <div class="fire-glow"></div>
+      <div class="fire-emoji">🔥</div>
+      <div class="live-ticker" id="liveTicker">Waiting for TikTok Live gifts &amp; comments...</div>
     </div>
-  </div>
-
-  <div class="shoutout-strip">
-    <span class="shoutout-main" id="shoutoutMain">Waiting for gifts &amp; comments...</span>
-    <span class="shoutout-count">Total: <span id="totalCount">0</span></span>
-  </div>
-
-  <div class="event-log" id="eventLog">
-    <div>Ready for TikTok Live events...</div>
   </div>
 
   <script>
     const WS_URL = "wss://tiktok-horse-race-srwp.onrender.com";
-    const NODE_COUNT = 4;
-
-    const DEMOS = [
+    const SAMPLE_CARDS = [
       { name: "Kay", emoji: "🌸", gift: "Rose 🌹" },
       { name: "Brayan", emoji: "😎", gift: "Heart Me ❤️" },
       { name: "Lany", emoji: "✨", gift: "Ice Cream 🍦" },
@@ -321,135 +415,163 @@
       { name: "Alex", emoji: "🌟", gift: "You're awesome ⭐" }
     ];
 
-    const circleGrid = document.getElementById("circleGrid");
-    const paperStage = document.getElementById("paperStage");
-    const printhead = document.getElementById("printhead");
-    const shoutoutMain = document.getElementById("shoutoutMain");
-    const totalCountEl = document.getElementById("totalCount");
-    const eventLog = document.getElementById("eventLog");
-    const wsStatus = document.getElementById("wsStatus");
+    const machineUnit = document.getElementById("machineUnit");
+    const creamPaper = document.getElementById("creamPaper");
+    const paperContent = document.getElementById("paperContent");
+    const printheadCarriage = document.getElementById("printheadCarriage");
+    const railCrossbar = document.getElementById("railCrossbar");
+    const liveTicker = document.getElementById("liveTicker");
+    const wsBadge = document.getElementById("wsBadge");
     const btnAuto = document.getElementById("btnAuto");
 
-    let currentIndex = 0;
-    let totalPrinted = 0;
-    let autoTimer = null;
+    let layoutMode = "grid"; // "grid" or "hero"
+    let slotCursor = 0;
+    let autoInterval = null;
 
-    function addLog(msg) {
-      const div = document.createElement("div");
-      div.textContent = msg;
-      eventLog.prepend(div);
-      while (eventLog.children.length > 25) eventLog.removeChild(eventLog.lastChild);
-    }
-
-    function buildGrid() {
-      circleGrid.innerHTML = "";
-      for (let i = 0; i < NODE_COUNT; i++) {
-        const node = document.createElement("div");
-        node.className = "circle-node";
-        node.innerHTML = `
-          <div class="circle-hole" id="hole-${i}"></div>
-          <div class="node-label" id="label-${i}"></div>
-          <div class="node-sub" id="sub-${i}"></div>
+    function renderLayout() {
+      if (layoutMode === "grid") {
+        paperContent.innerHTML = `
+          <div class="grid-2x2">
+            ${[0, 1, 2, 3].map((i) => `
+              <div class="slot-item">
+                <div class="circle-frame" id="cframe-${i}"></div>
+                <div class="slot-title" id="ctitle-${i}"></div>
+                <div class="slot-tag" id="ctag-${i}"></div>
+              </div>
+            `).join("")}
+          </div>
         `;
-        circleGrid.appendChild(node);
+      } else {
+        paperContent.innerHTML = `
+          <div class="hero-layout">
+            <div class="hero-circle" id="heroCircle"></div>
+            <div class="hero-name" id="heroName">Ready to Print</div>
+            <div class="hero-note" id="heroNote">Send a gift or comment to print!</div>
+          </div>
+        `;
       }
     }
 
-    function moveHeadTo(holeEl, done) {
-      const stageRect = paperStage.getBoundingClientRect();
-      const holeRect = holeEl.getBoundingClientRect();
-      const left = Math.max(10, Math.min(stageRect.width - 74, holeRect.left - stageRect.left + holeRect.width / 2 - 32));
-      const top = Math.max(10, Math.min(stageRect.height - 56, holeRect.top - stageRect.top + holeRect.height / 2 - 23));
+    function triggerMachineHop() {
+      machineUnit.classList.remove("hopping");
+      void machineUnit.offsetWidth;
+      machineUnit.classList.add("hopping");
+      setTimeout(() => machineUnit.classList.remove("hopping"), 250);
+    }
 
-      printhead.style.left = `${left}px`;
-      printhead.style.top = `${top}px`;
-      printhead.classList.add("active");
+    function moveHeadToElement(targetEl, onArrive) {
+      const paperRect = creamPaper.getBoundingClientRect();
+      const targetRect = targetEl.getBoundingClientRect();
+      const x = Math.max(8, Math.min(paperRect.width - 72, targetRect.left - paperRect.left + targetRect.width / 2 - 32));
+      const y = Math.max(8, Math.min(paperRect.height - 52, targetRect.top - paperRect.top + targetRect.height / 2 - 22));
+
+      printheadCarriage.style.left = `${x}px`;
+      printheadCarriage.style.top = `${y}px`;
+      railCrossbar.style.transform = `translateY(${Math.max(0, Math.min(18, (y - 12) * 0.08))}px)`;
+      printheadCarriage.classList.add("printing");
+      triggerMachineHop();
 
       setTimeout(() => {
-        if (done) done();
-      }, 260);
+        if (onArrive) onArrive();
+      }, 240);
 
       setTimeout(() => {
-        printhead.classList.remove("active");
-      }, 620);
+        printheadCarriage.classList.remove("printing");
+      }, 580);
     }
 
-    function printToCircle({ name = "Viewer", emoji = "🎁", avatarUrl = "", gift = "Gift" }) {
-      const idx = currentIndex % NODE_COUNT;
-      currentIndex++;
+    function printEvent({ name = "Supporter", emoji = "🎁", avatarUrl = "", gift = "Gift" }) {
+      creamPaper.classList.add("advancing");
+      setTimeout(() => creamPaper.classList.remove("advancing"), 350);
 
-      const hole = document.getElementById(`hole-${idx}`);
-      const label = document.getElementById(`label-${idx}`);
-      const sub = document.getElementById(`sub-${idx}`);
-      if (!hole) return;
+      const content = avatarUrl
+        ? `<img src="${avatarUrl}" alt="${name}" />`
+        : `<span>${emoji}</span>`;
 
-      moveHeadTo(hole, () => {
-        const inner = avatarUrl
-          ? `<img src="${avatarUrl}" alt="${name}" />`
-          : `<span>${emoji}</span>`;
+      if (layoutMode === "grid") {
+        const idx = slotCursor % 4;
+        slotCursor++;
+        const frame = document.getElementById(`cframe-${idx}`);
+        const title = document.getElementById(`ctitle-${idx}`);
+        const tag = document.getElementById(`ctag-${idx}`);
+        if (!frame) return;
 
-        hole.classList.add("active");
-        hole.innerHTML = `<div class="circle-content">${inner}</div>`;
-        if (label) label.textContent = name;
-        if (sub) sub.textContent = gift;
+        moveHeadToElement(frame, () => {
+          frame.classList.remove("lit");
+          void frame.offsetWidth;
+          frame.classList.add("lit");
+          frame.innerHTML = content;
+          if (title) title.textContent = name;
+          if (tag) tag.textContent = gift;
+          liveTicker.textContent = `${emoji} ${name} — ${gift}`;
+        });
+      } else {
+        const heroCircle = document.getElementById("heroCircle");
+        const heroName = document.getElementById("heroName");
+        const heroNote = document.getElementById("heroNote");
+        if (!heroCircle) return;
 
-        totalPrinted++;
-        totalCountEl.textContent = totalPrinted;
-        shoutoutMain.textContent = `${emoji} ${name} — ${gift}`;
-        addLog(`🖨️ ${name} (${gift}) -> Circle #${idx + 1}`);
-      });
+        moveHeadToElement(heroCircle, () => {
+          heroCircle.classList.remove("lit");
+          void heroCircle.offsetWidth;
+          heroCircle.classList.add("lit");
+          heroCircle.innerHTML = content;
+          if (heroName) heroName.textContent = name;
+          if (heroNote) heroNote.textContent = `Big hug & thanks — ${gift}!`;
+          liveTicker.textContent = `${emoji} ${name} — ${gift}`;
+        });
+      }
     }
 
-    function runSample() {
-      const item = DEMOS[Math.floor(Math.random() * DEMOS.length)];
-      printToCircle(item);
+    function runSamplePrint() {
+      const sample = SAMPLE_CARDS[Math.floor(Math.random() * SAMPLE_CARDS.length)];
+      printEvent(sample);
     }
 
-    function toggleAuto() {
-      if (autoTimer) {
-        clearInterval(autoTimer);
-        autoTimer = null;
+    function toggleAutoPrint() {
+      if (autoInterval) {
+        clearInterval(autoInterval);
+        autoInterval = null;
         btnAuto.textContent = "Auto Print";
         btnAuto.classList.remove("active");
-        addLog("⏸️ Auto Print stopped.");
         return;
       }
       btnAuto.textContent = "Stop Auto";
       btnAuto.classList.add("active");
-      addLog("▶️ Auto Print started.");
-      runSample();
-      autoTimer = setInterval(runSample, 1400);
+      runSamplePrint();
+      autoInterval = setInterval(runSamplePrint, 1300);
     }
 
-    function resetAll() {
-      if (autoTimer) toggleAuto();
-      currentIndex = 0;
-      totalPrinted = 0;
-      totalCountEl.textContent = "0";
-      shoutoutMain.textContent = "Waiting for gifts & comments...";
-      buildGrid();
-      addLog("🔄 Reset complete.");
+    function resetScene() {
+      if (autoInterval) toggleAutoPrint();
+      slotCursor = 0;
+      renderLayout();
+      liveTicker.textContent = "Reset complete. Ready for live gifts!";
     }
 
-    btnAuto.addEventListener("click", toggleAuto);
-    document.getElementById("btnTest").addEventListener("click", runSample);
-    document.getElementById("btnReset").addEventListener("click", resetAll);
+    btnAuto.addEventListener("click", toggleAutoPrint);
+    document.getElementById("btnMode").addEventListener("click", () => {
+      layoutMode = layoutMode === "grid" ? "hero" : "grid";
+      slotCursor = 0;
+      renderLayout();
+    });
+    document.getElementById("btnTest").addEventListener("click", runSamplePrint);
+    document.getElementById("btnReset").addEventListener("click", resetScene);
 
     function connectWS() {
       const ws = new WebSocket(WS_URL);
       ws.onopen = () => {
-        wsStatus.textContent = "Connected";
-        wsStatus.classList.add("connected");
-        addLog("✅ Connected to WebSocket server.");
+        wsBadge.textContent = "Connected";
+        wsBadge.classList.add("connected");
       };
       ws.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data);
-          if (data.type === "reset") { resetAll(); return; }
+          if (data.type === "reset") { resetScene(); return; }
           if (data.type === "gift") {
             const name = data.nickname || data.uniqueId || "Supporter";
             const gift = `${data.giftName || "Gift"} x${data.repeatCount || 1}`;
-            printToCircle({
+            printEvent({
               name,
               emoji: "🎁",
               avatarUrl: data.profilePictureUrl || "",
@@ -459,7 +581,7 @@
             const name = data.nickname || data.uniqueId || "Viewer";
             const comment = String(data.comment || "").trim();
             if (comment) {
-              printToCircle({
+              printEvent({
                 name,
                 emoji: "💬",
                 avatarUrl: data.profilePictureUrl || "",
@@ -472,17 +594,17 @@
         }
       };
       ws.onclose = () => {
-        wsStatus.textContent = "Disconnected";
-        wsStatus.classList.remove("connected");
+        wsBadge.textContent = "Disconnected";
+        wsBadge.classList.remove("connected");
         setTimeout(connectWS, 3000);
       };
       ws.onerror = () => {
-        wsStatus.textContent = "Error";
-        wsStatus.classList.remove("connected");
+        wsBadge.textContent = "Error";
+        wsBadge.classList.remove("connected");
       };
     }
 
-    buildGrid();
+    renderLayout();
     connectWS();
   </script>
 </body>
