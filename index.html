@@ -192,7 +192,7 @@
     backHousing.position.set(0, 0.08, PAPER_Z0 - PAPER_D * 0.5 - 0.12);
     machineGroup.add(backHousing);
 
-    // Top Paper Bed (2x2 grid for 4 prints like video_1.mov)
+    // Top Paper Bed (2x2 grid for 4 prints)
     const sheetCanvas = document.createElement("canvas");
     sheetCanvas.width = 1024;
     sheetCanvas.height = 1024;
@@ -218,7 +218,7 @@
     topPaper.receiveShadow = true;
     machineGroup.add(topPaper);
 
-    // Curved / Hanging Paper Scroll draping downward from the front roll into the lower view
+    // Hanging Paper Strip draping strictly downward from the front roll into the lower area
     const hangCanvas = document.createElement("canvas");
     hangCanvas.width = 1024;
     hangCanvas.height = 1024;
@@ -239,23 +239,23 @@
       side: THREE.DoubleSide
     });
 
-    // Segmented curved hanging strip so it curves smoothly downward like video_1.mov
     const hangRoot = new THREE.Group();
-    hangRoot.position.set(0, -0.14, PAPER_FRONT_Z + 0.14);
+    hangRoot.position.set(0, -0.15, PAPER_FRONT_Z + 0.18);
     machineGroup.add(hangRoot);
 
-    const segCount = 6;
-    const segLen = 0.42;
+    const segCount = 5;
+    const segLen = 0.44;
     const hangSegments = [];
     let parentSeg = hangRoot;
 
     for (let i = 0; i < segCount; i++) {
       const pivot = new THREE.Group();
       if (i === 0) {
-        pivot.rotation.x = 0.85;
+        // Angle <= 1.48 keeps the strip pointing downward & forward, never flipping upward
+        pivot.rotation.x = 1.26;
       } else {
         pivot.position.set(0, 0, segLen);
-        pivot.rotation.x = 0.14;
+        pivot.rotation.x = 0.05;
       }
       parentSeg.add(pivot);
 
@@ -405,7 +405,6 @@
       return { x, z };
     }
 
-    // 4 spots on the paper sheet (2x2 layout like video_1.mov)
     const PRINT_SPOTS = [
       { cx: 285, cy: 285, r: 92 },
       { cx: 739, cy: 285, r: 92 },
@@ -544,7 +543,6 @@
     }
 
     function pushFullSheetToHangingScroll() {
-      // Shift previous hanging prints downward without wiping the hanging scroll
       const temp = document.createElement("canvas");
       temp.width = hangCanvas.width;
       temp.height = hangCanvas.height;
@@ -554,11 +552,10 @@
       hCtx.fillRect(0, 0, hangCanvas.width, hangCanvas.height);
       hCtx.drawImage(temp, 0, 320);
 
-      // Place the completed 4-print sheet at the top of the hanging scroll so it drapes downward
       hCtx.drawImage(sheetCanvas, 0, 0, 1024, 1024, 176, 16, 672, 296);
       hangTex.needsUpdate = true;
 
-      targetHangDrop = Math.min(1, targetHangDrop + 0.28);
+      targetHangDrop = Math.min(1, targetHangDrop + 0.25);
       clearCreamCanvas();
     }
 
@@ -705,12 +702,14 @@
       const dt = Math.min(0.05, (now - prev) / 1000);
       prev = now;
 
-      // Smoothly drape & descend the hanging paper strip downward
+      // Move hanging paper strip strictly downward without curling/flipping back up
       hangDrop += (targetHangDrop - hangDrop) * Math.min(1, dt * 3.2);
+      hangRoot.position.y = -0.15 - hangDrop * 0.42;
+      hangRoot.position.z = PAPER_FRONT_Z + 0.18 + hangDrop * 0.16;
       if (hangSegments.length > 0) {
-        hangSegments[0].rotation.x = 0.85 + hangDrop * 0.55;
+        hangSegments[0].rotation.x = Math.min(1.48, 1.26 + hangDrop * 0.18);
         for (let i = 1; i < hangSegments.length; i++) {
-          hangSegments[i].rotation.x = 0.14 + hangDrop * 0.08;
+          hangSegments[i].rotation.x = Math.min(0.12, 0.05 + hangDrop * 0.04);
         }
       }
 
