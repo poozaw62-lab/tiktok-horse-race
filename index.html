@@ -167,7 +167,7 @@
     topPaper.position.set(0, 0.0, 0.05);
     machineGroup.add(topPaper);
 
-    // Front hanging paper sheet (scrolls down over the front edge into the lower scene)
+    // Front hanging paper sheet
     const hangPivot = new THREE.Group();
     hangPivot.position.set(0, -0.03, 1.65);
     machineGroup.add(hangPivot);
@@ -192,7 +192,7 @@
     frontCurlRoll.position.set(0, -0.15, 1.76);
     machineGroup.add(frontCurlRoll);
 
-    // Gantry Rails + Dual Bars + Black Printhead Carriage
+    // Side Rails + Single Middle Metal Crossbar + Black Printhead Carriage
     const railMat = new THREE.MeshStandardMaterial({ color: 0xcfd8dc, metalness: 0.75, roughness: 0.25 });
     const leftRail = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.5, 16), railMat);
     leftRail.rotation.x = Math.PI / 2;
@@ -203,21 +203,17 @@
     rightRail.position.x = 1.66;
     machineGroup.add(rightRail);
 
-    const gantryBar1 = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 3.44, 16), railMat);
-    gantryBar1.rotation.z = Math.PI / 2;
-    gantryBar1.position.set(0, 0.34, -0.45);
-    machineGroup.add(gantryBar1);
-
-    const gantryBar2 = gantryBar1.clone();
-    gantryBar2.position.z = 0.65;
-    machineGroup.add(gantryBar2);
+    const middleBar = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 3.44, 16), railMat);
+    middleBar.rotation.z = Math.PI / 2;
+    middleBar.position.set(0, 0.34, 0.05);
+    machineGroup.add(middleBar);
 
     // Black Printhead Carriage
     const blackHead = new THREE.Mesh(
       new THREE.BoxGeometry(0.68, 0.26, 0.56),
       new THREE.MeshStandardMaterial({ color: 0x16191d, metalness: 0.35, roughness: 0.45 })
     );
-    blackHead.position.set(0, 0.42, 0.1);
+    blackHead.position.set(0, 0.42, 0.05);
     machineGroup.add(blackHead);
 
     const laserDot = new THREE.Mesh(
@@ -242,7 +238,6 @@
       sparks.push(sp);
     }
 
-    // Print spots across top sheet & lower hanging sheet
     const PRINT_SPOTS = [
       { cx: 290, cy: 320,  r: 125, x3d: -0.75, z3d: -0.45 },
       { cx: 734, cy: 320,  r: 125, x3d: 0.75,  z3d: -0.45 },
@@ -278,7 +273,6 @@
       }
       printCount++;
 
-      // Gradually bend & drop the printed paper sheet down toward the lower scene
       targetHangAngle = Math.min(1.42, 0.35 + (idx + 1) * 0.18);
       hopTimer = 0.24;
 
@@ -417,8 +411,12 @@
         const orbit = activeJob.progress * Math.PI * 4;
         const rad = 0.2 * Math.sin(Math.min(1, activeJob.progress) * Math.PI);
 
-        blackHead.position.x += (x3d + Math.cos(orbit) * rad - blackHead.position.x) * Math.min(1, dt * 14);
-        blackHead.position.z += (z3d + Math.sin(orbit) * rad - blackHead.position.z) * Math.min(1, dt * 14);
+        const nextX = x3d + Math.cos(orbit) * rad;
+        const nextZ = z3d + Math.sin(orbit) * rad;
+
+        blackHead.position.x += (nextX - blackHead.position.x) * Math.min(1, dt * 14);
+        blackHead.position.z += (nextZ - blackHead.position.z) * Math.min(1, dt * 14);
+        middleBar.position.z = blackHead.position.z;
 
         drawProgress(activeJob);
 
