@@ -97,7 +97,7 @@
     scene.background = new THREE.Color(0x090a0d);
 
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 5.35, 5.55);
+    camera.position.set(0, 5.4, 5.6);
     camera.lookAt(0, -0.35, 0.55);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -162,7 +162,6 @@
       side: THREE.DoubleSide
     });
 
-    // Scrolling Paper Assembly (slides forward toward front lip as prints progress)
     const paperScrollGroup = new THREE.Group();
     machineGroup.add(paperScrollGroup);
 
@@ -174,8 +173,8 @@
     hangPivot.position.set(0, -0.03, 1.65);
     paperScrollGroup.add(hangPivot);
 
-    const hangPaper = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.05, 2.8), paperMat);
-    hangPaper.position.set(0, 0, 1.4);
+    const hangPaper = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.05, 2.4), paperMat);
+    hangPaper.position.set(0, 0, 1.2);
     hangPivot.add(hangPaper);
 
     // Front Slot Lip & Roll Edge
@@ -194,7 +193,7 @@
     frontCurlRoll.position.set(0, -0.15, 1.76);
     machineGroup.add(frontCurlRoll);
 
-    // Side Rails + Single Fixed Middle Metal Crossbar + Black Printhead Carriage
+    // Side Rails
     const railMat = new THREE.MeshStandardMaterial({ color: 0xcfd8dc, metalness: 0.75, roughness: 0.25 });
     const leftRail = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.5, 16), railMat);
     leftRail.rotation.x = Math.PI / 2;
@@ -205,28 +204,34 @@
     rightRail.position.x = 1.66;
     machineGroup.add(rightRail);
 
-    const middleBar = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 3.44, 16), railMat);
-    middleBar.rotation.z = Math.PI / 2;
-    middleBar.position.set(0, 0.34, -0.25);
-    machineGroup.add(middleBar);
+    // Single Metal Crossbar + Attached Black Laser Printhead (move together along Z, head slides along X)
+    const carriageAssembly = new THREE.Group();
+    carriageAssembly.position.set(0, 0.34, 0.05);
+    machineGroup.add(carriageAssembly);
 
-    // Black Printhead Carriage (slides along the single middle metal crossbar)
+    const singleMetalBar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.055, 0.055, 3.44, 16),
+      railMat
+    );
+    singleMetalBar.rotation.z = Math.PI / 2;
+    carriageAssembly.add(singleMetalBar);
+
     const blackHead = new THREE.Mesh(
-      new THREE.BoxGeometry(0.68, 0.26, 0.56),
+      new THREE.BoxGeometry(0.66, 0.25, 0.54),
       new THREE.MeshStandardMaterial({ color: 0x16191d, metalness: 0.35, roughness: 0.45 })
     );
-    blackHead.position.set(0, 0.42, -0.25);
-    machineGroup.add(blackHead);
+    blackHead.position.set(0, 0.07, 0);
+    carriageAssembly.add(blackHead);
 
     const laserDot = new THREE.Mesh(
       new THREE.SphereGeometry(0.04, 12, 12),
       new THREE.MeshBasicMaterial({ color: 0xff1744 })
     );
-    laserDot.position.set(0, -0.14, 0);
+    laserDot.position.set(0, -0.07, 0);
     laserDot.visible = false;
     blackHead.add(laserDot);
 
-    // Bottom Campfire / Embers
+    // Bottom Campfire / Embers (positioned below the hanging sheet in lower dark zone)
     const sparks = [];
     const sparkGeo = new THREE.SphereGeometry(0.055, 8, 8);
     for (let i = 0; i < 24; i++) {
@@ -234,19 +239,19 @@
         sparkGeo,
         new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xff6d00 : 0xffca28 })
       );
-      sp.position.set((Math.random() - 0.5) * 2.4, -0.4 + Math.random() * 0.9, 3.1 + Math.random() * 0.9);
-      sp.userData.v = 0.014 + Math.random() * 0.022;
+      sp.position.set((Math.random() - 0.5) * 2.2, -0.85 + Math.random() * 0.55, 2.8 + Math.random() * 0.8);
+      sp.userData.v = 0.01 + Math.random() * 0.016;
       scene.add(sp);
       sparks.push(sp);
     }
 
     const PRINT_SPOTS = [
-      { cx: 290, cy: 320,  r: 125, x3d: -0.75, z3d: -0.25 },
-      { cx: 734, cy: 320,  r: 125, x3d: 0.75,  z3d: -0.25 },
-      { cx: 290, cy: 860,  r: 125, x3d: -0.75, z3d: -0.25 },
-      { cx: 734, cy: 860,  r: 125, x3d: 0.75,  z3d: -0.25 },
-      { cx: 290, cy: 1380, r: 125, x3d: -0.75, z3d: -0.25 },
-      { cx: 734, cy: 1380, r: 125, x3d: 0.75,  z3d: -0.25 }
+      { cx: 290, cy: 320,  r: 125, x3d: -0.75, z3d: -0.35 },
+      { cx: 734, cy: 320,  r: 125, x3d: 0.75,  z3d: -0.35 },
+      { cx: 290, cy: 860,  r: 125, x3d: -0.75, z3d: 0.55  },
+      { cx: 734, cy: 860,  r: 125, x3d: 0.75,  z3d: 0.55  },
+      { cx: 290, cy: 1380, r: 125, x3d: -0.75, z3d: 0.55  },
+      { cx: 734, cy: 1380, r: 125, x3d: 0.75,  z3d: 0.55  }
     ];
 
     let printCount = 0;
@@ -278,9 +283,8 @@
       }
       printCount++;
 
-      // Advance paper forward and bend over the front lip into the lower view
       targetScrollZ = Math.min(0.65, idx * 0.13);
-      targetHangAngle = Math.min(1.45, 0.38 + (idx + 1) * 0.18);
+      targetHangAngle = Math.min(1.42, 0.35 + (idx + 1) * 0.17);
       hopTimer = 0.24;
 
       const img = await loadAvatar(avatarUrl);
@@ -423,10 +427,11 @@
         const rad = 0.18 * Math.sin(Math.min(1, activeJob.progress) * Math.PI);
 
         const nextX = x3d + Math.cos(orbit) * rad;
-        const nextZ = z3d + Math.sin(orbit) * rad * 0.5;
+        const nextZ = z3d + Math.sin(orbit) * rad * 0.65;
 
+        // Metal bar moves in Z with the head; black printhead slides in X along the bar
+        carriageAssembly.position.z += (nextZ - carriageAssembly.position.z) * Math.min(1, dt * 14);
         blackHead.position.x += (nextX - blackHead.position.x) * Math.min(1, dt * 14);
-        blackHead.position.z += (nextZ - blackHead.position.z) * Math.min(1, dt * 14);
 
         drawProgress(activeJob);
 
@@ -446,9 +451,9 @@
       fireLight.intensity = 3.0 + Math.sin(now * 0.012) * 0.6;
       sparks.forEach((sp) => {
         sp.position.y += sp.userData.v;
-        if (sp.position.y > 0.65) {
-          sp.position.y = -0.4;
-          sp.position.x = (Math.random() - 0.5) * 2.4;
+        if (sp.position.y > -0.25) {
+          sp.position.y = -0.85;
+          sp.position.x = (Math.random() - 0.5) * 2.2;
         }
       });
 
