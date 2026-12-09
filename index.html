@@ -40,24 +40,24 @@
     .flag-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(15,23,30,.72);border:1px solid rgba(255,255,255,.45);border-radius:6px;padding:2px 6px;font-size:16px;line-height:1;font-weight:700;white-space:nowrap}
     .score-pill{font-size:11px;background:rgba(255,255,255,.18);color:#fff;padding:1px 5px;border-radius:4px;font-weight:700}
 
-    .horse-svg{width:92px;height:56px;overflow:visible;flex-shrink:0;animation:hBob .36s infinite ease-in-out}
-    .leg-f1{transform-origin:45px 27px;animation:legFront1 .36s infinite ease-in-out}
-    .leg-f2{transform-origin:43px 27px;animation:legFront2 .36s infinite ease-in-out}
-    .leg-b1{transform-origin:24px 27px;animation:legBack1 .36s infinite ease-in-out}
-    .leg-b2{transform-origin:22px 27px;animation:legBack2 .36s infinite ease-in-out}
+    .horse-svg{width:96px;height:58px;overflow:visible;flex-shrink:0;animation:hBob .36s infinite ease-in-out}
+    .leg-f1{transform-origin:47px 28px;animation:legFront1 .36s infinite ease-in-out}
+    .leg-f2{transform-origin:45px 28px;animation:legFront2 .36s infinite ease-in-out}
+    .leg-b1{transform-origin:24px 28px;animation:legBack1 .36s infinite ease-in-out}
+    .leg-b2{transform-origin:22px 28px;animation:legBack2 .36s infinite ease-in-out}
     .mane-flow,.tail-flow{animation:hFlow .36s infinite ease-in-out}
-    .mane-flow{transform-origin:44px 13px}
-    .tail-flow{transform-origin:20px 21px}
+    .mane-flow{transform-origin:47px 14px}
+    .tail-flow{transform-origin:19px 22px}
 
     .runner.moving .horse-svg,.runner.moving .leg-f1,.runner.moving .leg-f2,.runner.moving .leg-b1,.runner.moving .leg-b2,.runner.moving .mane-flow,.runner.moving .tail-flow{animation-duration:.22s}
     .runner.boosting .horse-svg,.runner.boosting .leg-f1,.runner.boosting .leg-f2,.runner.boosting .leg-b1,.runner.boosting .leg-b2,.runner.boosting .mane-flow,.runner.boosting .tail-flow{animation-duration:.15s}
 
     @keyframes hBob{0%,100%{transform:translateY(0px) rotate(1deg)}50%{transform:translateY(-3.5px) rotate(2.5deg)}}
-    @keyframes legFront1{0%,100%{transform:rotate(18deg)}50%{transform:rotate(-24deg)}}
-    @keyframes legFront2{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(20deg)}}
-    @keyframes legBack1{0%,100%{transform:rotate(-20deg)}50%{transform:rotate(18deg)}}
-    @keyframes legBack2{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-16deg)}}
-    @keyframes hFlow{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-10deg)}}
+    @keyframes legFront1{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-22deg)}}
+    @keyframes legFront2{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(18deg)}}
+    @keyframes legBack1{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(16deg)}}
+    @keyframes legBack2{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
+    @keyframes hFlow{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-9deg)}}
 
     .finish-line{position:absolute;top:0;bottom:0;right:36px;width:14px;z-index:4;background-image:linear-gradient(45deg,#fff 25%,transparent 25%),linear-gradient(-45deg,#fff 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#111 75%),linear-gradient(-45deg,transparent 75%,#111 75%);background-size:14px 14px;background-color:#111;opacity:.9}
     .photo-finish-banner{display:none;position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.58);align-items:center;justify-content:center;flex-direction:column;text-align:center;backdrop-filter:blur(2px)}
@@ -131,46 +131,47 @@
     function createHorseSVG(h, idx = 0) {
       const g = h.glow || "#ffffff";
       const gradId = `hGrad-${h.id}-${idx}`;
-      return `<svg class="horse-svg" viewBox="0 0 92 56" style="filter:drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 11px ${g})">
+      return `<svg class="horse-svg" viewBox="0 0 96 58" style="filter:drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 11px ${g})">
         <defs>
           <linearGradient id="${gradId}" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="68%" stop-color="#f5f8fc"/>
-            <stop offset="100%" stop-color="#dce5ef"/>
+            <stop offset="70%" stop-color="#f6f9fc"/>
+            <stop offset="100%" stop-color="#dfe7f0"/>
           </linearGradient>
         </defs>
+
         <!-- Flowing tail -->
-        <path class="tail-flow" d="M21 22 C13.5 18 6 22 1.5 35.5 C8.5 30.8 14 27.6 19.8 25.4 C15.8 31.5 14.2 36.8 15.8 41.5 C19.5 34.5 21.5 28.8 22.8 23.6 Z" fill="url(#${gradId})"/>
+        <path class="tail-flow" d="M20 23 C12.5 18.5 5 21 1 32.5 C7.2 28.8 12.8 26.8 18.8 25.6 C14.5 31 12.8 36 14.2 40.5 C18 34 20.2 28.5 21.6 24 Z" fill="url(#${gradId})"/>
 
-        <!-- Back leg 2 (bending joint + hoof) -->
+        <!-- Hind leg 2 (bent hock + hoof) -->
         <g class="leg-b2">
-          <path d="M23 27 L17.5 35.5 L12.5 43.5 L14.5 44.8 L19.8 36.8 L25.2 28.2 Z" fill="#e2e9f1"/>
-          <path d="M12.2 43.2 L14.6 44.6 L13.6 46.6 L11.4 45.2 Z" fill="#ffffff"/>
+          <path d="M22.5 28 L16.5 35.5 L12.2 42.5 L14.2 43.7 L18.8 36.8 L24.5 29 Z" fill="#e2e9f1"/>
+          <path d="M12.0 42.3 L14.3 43.6 L13.4 45.4 L11.2 44.1 Z" fill="#ffffff"/>
         </g>
 
-        <!-- Back leg 1 (bending joint + hoof) -->
+        <!-- Hind leg 1 (bent hock + hoof) -->
         <g class="leg-b1">
-          <path d="M25.5 27 L21 36.5 L17.8 45.5 L20 46.3 L23.5 37.8 L27.8 28.2 Z" fill="url(#${gradId})"/>
-          <path d="M17.6 45.2 L20.1 46.1 L19.4 48.2 L17.0 47.3 Z" fill="#ffffff"/>
+          <path d="M25 28 L19.8 36.8 L16.5 44.5 L18.6 45.3 L22.2 37.8 L27.2 29 Z" fill="url(#${gradId})"/>
+          <path d="M16.3 44.3 L18.7 45.2 L18.0 47.0 L15.7 46.1 Z" fill="#ffffff"/>
         </g>
 
-        <!-- Front leg 2 (bending knee/fetlock + hoof) -->
+        <!-- Fore leg 2 (bent knee + sloped lower leg + hoof) -->
         <g class="leg-f2">
-          <path d="M44 27 L53 33.5 L62.5 41 L64.2 39.2 L55.2 31.8 L46 25.8 Z" fill="#e2e9f1"/>
-          <path d="M62.3 40.8 L64.3 39.1 L66.1 40.8 L64.1 42.5 Z" fill="#ffffff"/>
+          <path d="M45.5 28 L54.5 32.5 L61.5 40.5 L63.3 39.0 L56.2 30.8 L47.2 26.5 Z" fill="#e2e9f1"/>
+          <path d="M61.3 40.3 L63.4 38.9 L65.0 40.6 L62.9 42.0 Z" fill="#ffffff"/>
         </g>
 
-        <!-- Front leg 1 (bending knee/fetlock + hoof) -->
+        <!-- Fore leg 1 (bent knee + sloped lower leg + hoof) -->
         <g class="leg-f1">
-          <path d="M46 27 L56.5 33 L68.5 41.8 L70.2 39.9 L58.8 31.2 L48 25.5 Z" fill="url(#${gradId})"/>
-          <path d="M68.3 41.6 L70.3 39.8 L72.2 41.6 L70.2 43.4 Z" fill="#ffffff"/>
+          <path d="M47.5 28 L57.8 32 L66.5 41.5 L68.3 39.9 L59.5 30.2 L49.2 26.2 Z" fill="url(#${gradId})"/>
+          <path d="M66.3 41.3 L68.4 39.8 L70.1 41.5 L68.0 43.0 Z" fill="#ffffff"/>
         </g>
 
-        <!-- Torso + arched neck + longer muzzle + distinct ears -->
-        <path d="M20.5 22 C22.5 16 30.5 15.2 40.5 16.5 C44.5 17 46.8 15.2 48.5 11.8 C50 8.8 52.8 7.8 55.8 8.8 L56.6 5.2 L58.4 9.2 L59.4 5.8 L60.5 9.8 C63.2 10.6 66.2 11.8 68.8 13.4 C70.2 14.3 70.3 16.2 68.8 17.2 C67.2 18.2 64.5 17.8 61.5 17.2 C57.5 16.5 53.2 16.4 51.2 17.4 C49.8 18.2 49.4 20.5 48.8 23.8 C48 28.4 44.2 31 37.5 31 C28.5 31 23 29.6 19.8 27 C18.6 25.8 19.2 23.8 20.5 22 Z" fill="url(#${gradId})"/>
+        <!-- Sculpted horse body, slender neck, refined ears & tapered muzzle -->
+        <path d="M19.8 23 C21.8 17.5 29.5 16.8 39.5 17.6 C44.5 18 47.2 16.5 49.5 12.8 C51.5 9.6 54.2 8.8 56.8 9.6 L57.5 6.8 L58.9 9.8 L59.8 7.4 L60.6 10.4 C63.5 11.4 67.5 12.8 71.5 14.4 C72.8 15.0 72.8 16.6 71.2 17.3 C68.8 18.2 65.2 17.8 61.8 17.2 C58.2 16.6 55.2 16.8 53.5 18.2 C51.8 19.6 50.8 22.5 49.8 25.5 C48.6 29.2 44.5 31.2 37.5 31.2 C28.5 31.2 22.8 29.8 19.8 27.2 C18.8 26.2 19.0 24.4 19.8 23 Z" fill="url(#${gradId})"/>
 
-        <!-- Flowing mane -->
-        <path class="mane-flow" d="M46.8 12.6 C41.5 10.2 35.5 11.6 32.5 15.2 C37.5 14.2 42.5 14.8 46.2 16.8 Z" fill="#edf2f7"/>
+        <!-- Sleek mane along neck -->
+        <path class="mane-flow" d="M48.5 13.8 C44.2 11.8 39.2 13.0 36.2 16.2 C40.5 15.2 44.8 15.6 47.8 17.2 Z" fill="#edf2f7"/>
       </svg>`;
     }
 
