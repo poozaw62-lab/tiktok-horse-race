@@ -97,7 +97,7 @@
     scene.background = new THREE.Color(0x090a0d);
 
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 5.4, 5.6);
+    camera.position.set(0, 5.35, 5.55);
     camera.lookAt(0, -0.35, 0.55);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -162,15 +162,17 @@
       side: THREE.DoubleSide
     });
 
-    // Top horizontal paper bed
+    // Scrolling Paper Assembly (slides forward toward front lip as prints progress)
+    const paperScrollGroup = new THREE.Group();
+    machineGroup.add(paperScrollGroup);
+
     const topPaper = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.06, 3.2), paperMat);
     topPaper.position.set(0, 0.0, 0.05);
-    machineGroup.add(topPaper);
+    paperScrollGroup.add(topPaper);
 
-    // Front hanging paper sheet
     const hangPivot = new THREE.Group();
     hangPivot.position.set(0, -0.03, 1.65);
-    machineGroup.add(hangPivot);
+    paperScrollGroup.add(hangPivot);
 
     const hangPaper = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.05, 2.8), paperMat);
     hangPaper.position.set(0, 0, 1.4);
@@ -192,7 +194,7 @@
     frontCurlRoll.position.set(0, -0.15, 1.76);
     machineGroup.add(frontCurlRoll);
 
-    // Side Rails + Single Middle Metal Crossbar + Black Printhead Carriage
+    // Side Rails + Single Fixed Middle Metal Crossbar + Black Printhead Carriage
     const railMat = new THREE.MeshStandardMaterial({ color: 0xcfd8dc, metalness: 0.75, roughness: 0.25 });
     const leftRail = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.5, 16), railMat);
     leftRail.rotation.x = Math.PI / 2;
@@ -205,15 +207,15 @@
 
     const middleBar = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 3.44, 16), railMat);
     middleBar.rotation.z = Math.PI / 2;
-    middleBar.position.set(0, 0.34, 0.05);
+    middleBar.position.set(0, 0.34, -0.25);
     machineGroup.add(middleBar);
 
-    // Black Printhead Carriage
+    // Black Printhead Carriage (slides along the single middle metal crossbar)
     const blackHead = new THREE.Mesh(
       new THREE.BoxGeometry(0.68, 0.26, 0.56),
       new THREE.MeshStandardMaterial({ color: 0x16191d, metalness: 0.35, roughness: 0.45 })
     );
-    blackHead.position.set(0, 0.42, 0.05);
+    blackHead.position.set(0, 0.42, -0.25);
     machineGroup.add(blackHead);
 
     const laserDot = new THREE.Mesh(
@@ -239,18 +241,20 @@
     }
 
     const PRINT_SPOTS = [
-      { cx: 290, cy: 320,  r: 125, x3d: -0.75, z3d: -0.45 },
-      { cx: 734, cy: 320,  r: 125, x3d: 0.75,  z3d: -0.45 },
-      { cx: 290, cy: 860,  r: 125, x3d: -0.75, z3d: 0.65  },
-      { cx: 734, cy: 860,  r: 125, x3d: 0.75,  z3d: 0.65  },
-      { cx: 290, cy: 1380, r: 125, x3d: -0.75, z3d: 0.65  },
-      { cx: 734, cy: 1380, r: 125, x3d: 0.75,  z3d: 0.65  }
+      { cx: 290, cy: 320,  r: 125, x3d: -0.75, z3d: -0.25 },
+      { cx: 734, cy: 320,  r: 125, x3d: 0.75,  z3d: -0.25 },
+      { cx: 290, cy: 860,  r: 125, x3d: -0.75, z3d: -0.25 },
+      { cx: 734, cy: 860,  r: 125, x3d: 0.75,  z3d: -0.25 },
+      { cx: 290, cy: 1380, r: 125, x3d: -0.75, z3d: -0.25 },
+      { cx: 734, cy: 1380, r: 125, x3d: 0.75,  z3d: -0.25 }
     ];
 
     let printCount = 0;
     let activeJob = null;
-    let hangAngle = 0.2;
-    let targetHangAngle = 0.2;
+    let scrollZ = 0;
+    let targetScrollZ = 0;
+    let hangAngle = 0.22;
+    let targetHangAngle = 0.22;
     let hopTimer = 0;
     let autoTimer = null;
 
@@ -269,11 +273,14 @@
       const idx = printCount % PRINT_SPOTS.length;
       if (printCount > 0 && idx === 0) {
         clearCreamCanvas();
-        targetHangAngle = 0.2;
+        targetScrollZ = 0;
+        targetHangAngle = 0.22;
       }
       printCount++;
 
-      targetHangAngle = Math.min(1.42, 0.35 + (idx + 1) * 0.18);
+      // Advance paper forward and bend over the front lip into the lower view
+      targetScrollZ = Math.min(0.65, idx * 0.13);
+      targetHangAngle = Math.min(1.45, 0.38 + (idx + 1) * 0.18);
       hopTimer = 0.24;
 
       const img = await loadAvatar(avatarUrl);
@@ -358,7 +365,8 @@
       printCount = 0;
       activeJob = null;
       laserDot.visible = false;
-      targetHangAngle = 0.2;
+      targetScrollZ = 0;
+      targetHangAngle = 0.22;
       clearCreamCanvas();
     }
 
@@ -402,6 +410,9 @@
       const dt = Math.min(0.05, (now - prev) / 1000);
       prev = now;
 
+      scrollZ += (targetScrollZ - scrollZ) * Math.min(1, dt * 4.2);
+      paperScrollGroup.position.z = scrollZ;
+
       hangAngle += (targetHangAngle - hangAngle) * Math.min(1, dt * 4.5);
       hangPivot.rotation.x = hangAngle;
 
@@ -409,14 +420,13 @@
         activeJob.progress += dt * 0.95;
         const { x3d, z3d } = activeJob.spot;
         const orbit = activeJob.progress * Math.PI * 4;
-        const rad = 0.2 * Math.sin(Math.min(1, activeJob.progress) * Math.PI);
+        const rad = 0.18 * Math.sin(Math.min(1, activeJob.progress) * Math.PI);
 
         const nextX = x3d + Math.cos(orbit) * rad;
-        const nextZ = z3d + Math.sin(orbit) * rad;
+        const nextZ = z3d + Math.sin(orbit) * rad * 0.5;
 
         blackHead.position.x += (nextX - blackHead.position.x) * Math.min(1, dt * 14);
         blackHead.position.z += (nextZ - blackHead.position.z) * Math.min(1, dt * 14);
-        middleBar.position.z = blackHead.position.z;
 
         drawProgress(activeJob);
 
