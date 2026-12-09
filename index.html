@@ -56,7 +56,7 @@
       border-radius: 7px;
       padding: 5px 8px;
       font-size: 11px;
-      width: 190px;
+      width: 185px;
       outline: none;
     }
     .live-input::placeholder {
@@ -138,7 +138,43 @@
     fireLight.position.set(0, -0.45, 3.85);
     scene.add(fireLight);
 
-    // Machine Group (no wooden bench)
+    // Wood grain texture for the machine base platform
+    function createWoodTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      const g = c.getContext("2d");
+      g.fillStyle = "#5a361d";
+      g.fillRect(0, 0, 512, 512);
+
+      for (let y = 0; y < 512; y += 2) {
+        const wave = Math.sin(y * 0.045) * 10 + Math.cos(y * 0.13) * 5;
+        const shade = 78 + Math.sin((y + wave) * 0.08) * 18;
+        g.fillStyle = `rgb(${Math.round(shade * 1.18)}, ${Math.round(shade * 0.72)}, ${Math.round(shade * 0.38)})`;
+        g.fillRect(0, y, 512, 2);
+      }
+
+      g.fillStyle = "rgba(28, 14, 5, 0.45)";
+      for (let py = 128; py < 512; py += 128) {
+        g.fillRect(0, py, 512, 3);
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2, 2);
+      return tex;
+    }
+
+    const woodTex = createWoodTexture();
+    const woodMat = new THREE.MeshStandardMaterial({
+      map: woodTex,
+      roughness: 0.78,
+      metalness: 0.05
+    });
+
+    // Machine Group
     const machineGroup = new THREE.Group();
     scene.add(machineGroup);
 
@@ -146,6 +182,15 @@
     const PAPER_D = 2.85;
     const PAPER_Z0 = -0.02;
     const PAPER_FRONT_Z = PAPER_Z0 + PAPER_D * 0.5;
+
+    // Wood base only around the machine/paper bed area
+    const machineWoodBase = new THREE.Mesh(
+      new THREE.BoxGeometry(PAPER_W + 0.85, 0.24, PAPER_D + 0.55),
+      woodMat
+    );
+    machineWoodBase.position.set(0, -0.18, PAPER_Z0);
+    machineWoodBase.receiveShadow = true;
+    machineGroup.add(machineWoodBase);
 
     const backHousing = new THREE.Mesh(
       new THREE.BoxGeometry(PAPER_W + 0.3, 0.22, 0.3),
@@ -487,7 +532,8 @@
       ctx.restore();
     }
 
-    function stepOldPrintsDownOneNotch(finishedJob) {
+    // Step older prints down one notch on the hanging strip and clear the top sheet when all 4 spots finish
+    function stepOldPrintsDownOneNotch(finishedJob, resetTopSheet = false) {
       const STEP_PX = 210;
       const prevHang = document.createElement("canvas");
       prevHang.width = hangCanvas.width;
@@ -500,6 +546,10 @@
 
       drawPortraitCard(hCtx, 512, 115, 72, finishedJob.name, finishedJob.img, finishedJob.isVip, 1, true);
       hangTex.needsUpdate = true;
+
+      if (resetTopSheet) {
+        clearCreamCanvas();
+      }
 
       stepPulse = 1;
       targetHangDropSteps = Math.min(12, targetHangDropSteps + 1);
@@ -612,7 +662,6 @@
     document.getElementById("btnTestVip").addEventListener("click", () => runSample(true));
     document.getElementById("btnReset").addEventListener("click", resetAll);
 
-    // Extract username from TikTok link or @username
     function parseTikTokTarget(rawValue) {
       const clean = String(rawValue || "").trim();
       if (!clean) return "";
@@ -758,8 +807,12 @@
             laserBeam.visible = false;
             laserDot.visible = false;
 
-            spotIndex = (spotIndex + 1) % PRINT_SPOTS.length;
-            stepOldPrintsDownOneNotch(finishedJob);
+            spotIndex++;
+            const resetTopSheet = spotIndex >= PRINT_SPOTS.length;
+            if (resetTopSheet) {
+              spotIndex = 0;
+            }
+            stepOldPrintsDownOneNotch(finishedJob, resetTopSheet);
 
             processNextInQueue();
           }
