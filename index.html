@@ -186,7 +186,8 @@
       const fallbackCanvas = document.getElementById("fallback-2d");
       const fCtx = fallbackCanvas.getContext("2d");
 
-      const BASE_WS_URL = "wss://tiktok-horse-race-srwp.onrender.com";
+      // Render server အသစ် URL ကို ညှိထားပါတယ်
+      const BASE_WS_URL = "wss://tiktok-horse-race-2.onrender.com";
       const VIP_DIAMOND_THRESHOLD = 100;
       const SAMPLES = [
         { name: "Kay", avatarUrl: "", diamonds: 1 },
@@ -397,11 +398,13 @@
         return Boolean(item.isVip) || value >= VIP_DIAMOND_THRESHOLD;
       }
 
+      // ပုံကို crossOrigin + no-referrer နဲ့ load လုပ်မယ် (မရရင် fallback စာလုံးဆွဲမယ်)
       function loadAvatar(url) {
         return new Promise((resolve) => {
           if (!url) return resolve(null);
           const img = new Image();
           img.crossOrigin = "anonymous";
+          img.referrerPolicy = "no-referrer";
           img.onload = () => resolve(img);
           img.onerror = () => resolve(null);
           img.src = url;
@@ -599,7 +602,7 @@
           const unitDiamonds = Number(primary.diamondCount ?? rawData.diamondCount ?? primary.giftValue ?? rawData.giftValue ?? primary.coins ?? rawData.coins ?? primary.coinCount ?? rawData.coinCount ?? primary.diamonds ?? rawData.diamonds ?? 1);
           const totalDiamonds = unitDiamonds * ((primary.diamondCount !== undefined || rawData.diamondCount !== undefined) && (primary.repeatCount !== undefined || rawData.repeatCount !== undefined) ? 1 : repeatCount);
           const name = primary.nickname || rawData.nickname || primary.uniqueId || rawData.uniqueId || primary.username || rawData.username || primary.user || rawData.user || "TikTok User";
-          const avatarUrl = primary.profilePictureUrl || rawData.profilePictureUrl || primary.avatarUrl || rawData.avatarUrl || primary.avatar || rawData.avatar || "";
+          const avatarUrl = primary.avatarUrl || rawData.avatarUrl || primary.profilePictureUrl || rawData.profilePictureUrl || primary.rawAvatarUrl || rawData.rawAvatarUrl || primary.avatar || rawData.avatar || "";
           return { name: String(name), avatarUrl: String(avatarUrl), diamonds: totalDiamonds, isVip: Boolean(primary.isVip || rawData.isVip) };
         }
         return null;
@@ -628,6 +631,9 @@
         ws.onopen = () => {
           wsBadge.textContent = username ? `Connected (@${username})` : "Connected";
           wsBadge.classList.add("ok");
+          if (username) {
+            ws.send(JSON.stringify({ type: "connect_live", username }));
+          }
         };
         ws.onmessage = (ev) => {
           try {
