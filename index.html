@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      background: radial-gradient(circle at 50% 72%, #2b1409 0%, #160c07 48%, #0d0907 100%);
+      background: radial-gradient(circle at 50% 45%, #3a2010 0%, #211209 55%, #120905 100%);
       color: #fff;
       overflow: hidden;
       width: 100vw;
@@ -425,20 +425,21 @@
     const wrap = document.getElementById("canvas-wrap");
     const scene = new THREE.Scene();
     scene.background = null;
+    scene.fog = new THREE.FogExp2(0x1f1108, 0.045);
 
     const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
-    const lookTarget = new THREE.Vector3(0, -0.38, 1.35);
+    const lookTarget = new THREE.Vector3(0, -0.55, 1.35);
 
     function applyCameraFraming() {
       const aspect = window.innerWidth / window.innerHeight;
       if (aspect < 0.72) {
         camera.fov = 52;
-        camera.position.set(0, 6.25, 7.65);
-        lookTarget.set(0, -0.35, 1.45);
+        camera.position.set(0, 6.1, 7.85);
+        lookTarget.set(0, -0.55, 1.45);
       } else {
         camera.fov = 44;
-        camera.position.set(0, 5.25, 6.45);
-        lookTarget.set(0, -0.45, 1.35);
+        camera.position.set(0, 5.15, 6.65);
+        lookTarget.set(0, -0.6, 1.35);
       }
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
@@ -454,35 +455,39 @@
     wrap.appendChild(renderer.domElement);
     applyCameraFraming();
 
-    // Lighting
-    scene.add(new THREE.AmbientLight(0xffffff, 1.2));
-    const dirLight = new THREE.DirectionalLight(0xfff5e4, 1.5);
-    dirLight.position.set(2.5, 8.5, 4.5);
+    // Cozy Room Lighting
+    scene.add(new THREE.AmbientLight(0xffdfc2, 1.05));
+    const dirLight = new THREE.DirectionalLight(0xffe7c7, 1.45);
+    dirLight.position.set(3.2, 8.8, 4.5);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(1024, 1024);
     scene.add(dirLight);
+
+    const warmRoomLamp = new THREE.PointLight(0xffb76b, 2.6, 16);
+    warmRoomLamp.position.set(-3.2, 3.2, 2.2);
+    scene.add(warmRoomLamp);
 
     const fireLight = new THREE.PointLight(0xff6d00, 5.5, 13);
     fireLight.position.set(0, -0.45, 3.85);
     scene.add(fireLight);
 
-    // Wood grain texture for the machine base platform
-    function createWoodTexture() {
+    // Wood grain texture for the table & legs
+    function createWoodTexture(baseRgb = [90, 54, 29], grainAmp = 18) {
       const c = document.createElement("canvas");
       c.width = 512;
       c.height = 512;
       const g = c.getContext("2d");
-      g.fillStyle = "#5a361d";
+      g.fillStyle = `rgb(${baseRgb[0]}, ${baseRgb[1]}, ${baseRgb[2]})`;
       g.fillRect(0, 0, 512, 512);
 
       for (let y = 0; y < 512; y += 2) {
         const wave = Math.sin(y * 0.045) * 10 + Math.cos(y * 0.13) * 5;
-        const shade = 78 + Math.sin((y + wave) * 0.08) * 18;
-        g.fillStyle = `rgb(${Math.round(shade * 1.18)}, ${Math.round(shade * 0.72)}, ${Math.round(shade * 0.38)})`;
+        const shade = baseRgb[1] + Math.sin((y + wave) * 0.08) * grainAmp;
+        g.fillStyle = `rgb(${Math.min(255, Math.round(shade * 1.2))}, ${Math.min(255, Math.round(shade * 0.74))}, ${Math.min(255, Math.round(shade * 0.4))})`;
         g.fillRect(0, y, 512, 2);
       }
 
-      g.fillStyle = "rgba(28, 14, 5, 0.45)";
+      g.fillStyle = "rgba(25, 12, 4, 0.42)";
       for (let py = 128; py < 512; py += 128) {
         g.fillRect(0, py, 512, 3);
       }
@@ -495,14 +500,106 @@
       return tex;
     }
 
-    const woodTex = createWoodTexture();
+    // Room wall & floor plank texture
+    function createRoomPlankTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      const g = c.getContext("2d");
+      g.fillStyle = "#3a2316";
+      g.fillRect(0, 0, 512, 512);
+
+      const plankH = 64;
+      for (let row = 0; row < 512 / plankH; row++) {
+        const y0 = row * plankH;
+        const tone = 54 + ((row * 17) % 14);
+        g.fillStyle = `rgb(${Math.round(tone * 1.15)}, ${Math.round(tone * 0.7)}, ${Math.round(tone * 0.42)})`;
+        g.fillRect(0, y0, 512, plankH - 2);
+
+        g.fillStyle = "rgba(18, 9, 4, 0.55)";
+        g.fillRect(0, y0 + plankH - 2, 512, 2);
+
+        const jointX = ((row * 190 + 95) % 420) + 45;
+        g.fillRect(jointX, y0, 2, plankH - 2);
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(5, 5);
+      return tex;
+    }
+
+    const woodTex = createWoodTexture([92, 56, 30], 18);
     const woodMat = new THREE.MeshStandardMaterial({
       map: woodTex,
+      roughness: 0.72,
+      metalness: 0.06
+    });
+
+    const legWoodMat = new THREE.MeshStandardMaterial({
+      map: createWoodTexture([74, 43, 22], 14),
       roughness: 0.78,
       metalness: 0.05
     });
 
-    // Machine Group
+    // Cozy Room Interior (Back Wall + Floor)
+    const roomGroup = new THREE.Group();
+    scene.add(roomGroup);
+
+    const floorTex = createRoomPlankTexture();
+    const roomFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 24),
+      new THREE.MeshStandardMaterial({
+        map: floorTex,
+        roughness: 0.84,
+        metalness: 0.04
+      })
+    );
+    roomFloor.rotation.x = -Math.PI / 2;
+    roomFloor.position.set(0, -3.55, 1.5);
+    roomFloor.receiveShadow = true;
+    roomGroup.add(roomFloor);
+
+    const wallMat = new THREE.MeshStandardMaterial({
+      color: 0x3b2518,
+      roughness: 0.9,
+      metalness: 0.02
+    });
+    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(24, 14), wallMat);
+    backWall.position.set(0, 2.2, -5.8);
+    backWall.receiveShadow = true;
+    roomGroup.add(backWall);
+
+    const baseboard = new THREE.Mesh(
+      new THREE.BoxGeometry(24, 0.35, 0.14),
+      new THREE.MeshStandardMaterial({ color: 0x26150c, roughness: 0.75 })
+    );
+    baseboard.position.set(0, -3.37, -5.73);
+    roomGroup.add(baseboard);
+
+    // Warm framed picture / window accent on the room back wall
+    const wallFrameOuter = new THREE.Mesh(
+      new THREE.BoxGeometry(2.6, 1.8, 0.1),
+      new THREE.MeshStandardMaterial({ color: 0x2b170d, roughness: 0.65 })
+    );
+    wallFrameOuter.position.set(0, 1.95, -5.72);
+    roomGroup.add(wallFrameOuter);
+
+    const wallFrameInner = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.32, 1.52),
+      new THREE.MeshStandardMaterial({
+        color: 0x5c3c24,
+        emissive: 0x291508,
+        emissiveIntensity: 0.45,
+        roughness: 0.8
+      })
+    );
+    wallFrameInner.position.set(0, 1.95, -5.66);
+    roomGroup.add(wallFrameInner);
+
+    // Machine & Wooden Table Group
     const machineGroup = new THREE.Group();
     scene.add(machineGroup);
 
@@ -511,13 +608,65 @@
     const PAPER_Z0 = -0.02;
     const PAPER_FRONT_Z = PAPER_Z0 + PAPER_D * 0.5;
 
+    const TABLE_W = PAPER_W + 1.05;
+    const TABLE_D = PAPER_D + 0.72;
+    const TABLE_TOP_Y = -0.18;
+    const TABLE_H = 0.24;
+
     const machineWoodBase = new THREE.Mesh(
-      new THREE.BoxGeometry(PAPER_W + 0.85, 0.24, PAPER_D + 0.55),
+      new THREE.BoxGeometry(TABLE_W, TABLE_H, TABLE_D),
       woodMat
     );
-    machineWoodBase.position.set(0, -0.18, PAPER_Z0);
+    machineWoodBase.position.set(0, TABLE_TOP_Y, PAPER_Z0);
     machineWoodBase.receiveShadow = true;
+    machineWoodBase.castShadow = true;
     machineGroup.add(machineWoodBase);
+
+    // Table apron / skirt under the tabletop
+    const apronFront = new THREE.Mesh(
+      new THREE.BoxGeometry(TABLE_W - 0.36, 0.22, 0.12),
+      legWoodMat
+    );
+    apronFront.position.set(0, TABLE_TOP_Y - 0.22, PAPER_Z0 + TABLE_D * 0.5 - 0.22);
+    machineGroup.add(apronFront);
+
+    const apronBack = apronFront.clone();
+    apronBack.position.z = PAPER_Z0 - TABLE_D * 0.5 + 0.22;
+    machineGroup.add(apronBack);
+
+    const apronLeft = new THREE.Mesh(
+      new THREE.BoxGeometry(0.12, 0.22, TABLE_D - 0.36),
+      legWoodMat
+    );
+    apronLeft.position.set(-TABLE_W * 0.5 + 0.22, TABLE_TOP_Y - 0.22, PAPER_Z0);
+    machineGroup.add(apronLeft);
+
+    const apronRight = apronLeft.clone();
+    apronRight.position.x = TABLE_W * 0.5 - 0.22;
+    machineGroup.add(apronRight);
+
+    // 4 Sturdy Wooden Table Legs reaching down to the room floor
+    const legTopY = TABLE_TOP_Y - TABLE_H * 0.5;
+    const legBottomY = -3.55;
+    const legHeight = legTopY - legBottomY;
+    const legCenterY = (legTopY + legBottomY) * 0.5;
+    const legGeo = new THREE.BoxGeometry(0.22, legHeight, 0.22);
+    const legOffsetX = TABLE_W * 0.5 - 0.24;
+    const legOffsetZ = TABLE_D * 0.5 - 0.24;
+
+    const legCoords = [
+      [-legOffsetX, PAPER_Z0 - legOffsetZ],
+      [legOffsetX, PAPER_Z0 - legOffsetZ],
+      [-legOffsetX, PAPER_Z0 + legOffsetZ],
+      [legOffsetX, PAPER_Z0 + legOffsetZ]
+    ];
+    for (const [lx, lz] of legCoords) {
+      const leg = new THREE.Mesh(legGeo, legWoodMat);
+      leg.position.set(lx, legCenterY, lz);
+      leg.castShadow = true;
+      leg.receiveShadow = true;
+      machineGroup.add(leg);
+    }
 
     const backHousing = new THREE.Mesh(
       new THREE.BoxGeometry(PAPER_W + 0.3, 0.22, 0.3),
@@ -721,11 +870,12 @@
       return { x, z };
     }
 
+    // Large 2x2 circles on the top paper bed
     const PRINT_SPOTS = [
-      { cx: 285, cy: 285, r: 92 },
-      { cx: 739, cy: 285, r: 92 },
-      { cx: 285, cy: 735, r: 92 },
-      { cx: 739, cy: 735, r: 92 }
+      { cx: 266, cy: 264, r: 132 },
+      { cx: 758, cy: 264, r: 132 },
+      { cx: 266, cy: 736, r: 132 },
+      { cx: 758, cy: 736, r: 132 }
     ];
 
     let spotIndex = 0;
@@ -759,29 +909,29 @@
       ctx.save();
 
       if (isVip) {
-        const grad = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.4);
+        const grad = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.38);
         grad.addColorStop(0, "rgba(255, 215, 0, 0.35)");
         grad.addColorStop(1, "rgba(255, 160, 0, 0)");
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(cx, cy, r * 1.4, 0, Math.PI * 2);
+        ctx.arc(cx, cy, r * 1.38, 0, Math.PI * 2);
         ctx.fill();
 
         if (p > 0.2) {
           ctx.globalAlpha = Math.min(1, (p - 0.2) / 0.25);
-          const bw = compact ? 84 : 96;
-          const bh = compact ? 26 : 30;
-          const by = cy - r - bh - 6;
+          const bw = compact ? 104 : 114;
+          const bh = compact ? 30 : 34;
+          const by = cy - r - bh - 4;
           ctx.fillStyle = "#b8860b";
           ctx.beginPath();
           ctx.roundRect(cx - bw / 2, by, bw, bh, bh / 2);
           ctx.fill();
-          ctx.lineWidth = 2.5;
+          ctx.lineWidth = 3;
           ctx.strokeStyle = "#ffe066";
           ctx.stroke();
 
           ctx.fillStyle = "#fff8dc";
-          ctx.font = `bold ${compact ? 15 : 17}px sans-serif`;
+          ctx.font = `bold ${compact ? 17 : 19}px sans-serif`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText("★ VIP ★", cx, by + bh / 2 + 1);
@@ -796,10 +946,10 @@
         goldGrad.addColorStop(0.5, "#fff3a1");
         goldGrad.addColorStop(1, "#c58b00");
         ctx.strokeStyle = goldGrad;
-        ctx.lineWidth = compact ? 8 : 10;
+        ctx.lineWidth = compact ? 10 : 12;
       } else {
         ctx.strokeStyle = "#3a2b22";
-        ctx.lineWidth = compact ? 4 : 5.5;
+        ctx.lineWidth = compact ? 5.5 : 7;
       }
 
       ctx.beginPath();
@@ -810,7 +960,7 @@
         const fillFrac = Math.min(1, (p - 0.32) / 0.52);
         ctx.save();
         ctx.beginPath();
-        ctx.arc(cx, cy, r - (isVip ? 5 : 3), 0, Math.PI * 2);
+        ctx.arc(cx, cy, r - (isVip ? 6 : 4), 0, Math.PI * 2);
         ctx.clip();
 
         ctx.globalAlpha = fillFrac;
@@ -834,7 +984,7 @@
 
           ctx.filter = "none";
           ctx.fillStyle = "#ffffff";
-          ctx.font = `bold ${compact ? 42 : 52}px sans-serif`;
+          ctx.font = `bold ${compact ? 58 : 66}px sans-serif`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText((name[0] || "T").toUpperCase(), cx, cy + 2);
@@ -846,13 +996,13 @@
         ctx.globalAlpha = Math.min(1, (p - 0.78) / 0.22);
         ctx.textAlign = "center";
         if (isVip) {
-          ctx.font = `bold ${compact ? 18 : 22}px sans-serif`;
+          ctx.font = `bold ${compact ? 21 : 24}px sans-serif`;
           ctx.fillStyle = "#b8860b";
-          ctx.fillText(`👑 ${name}`, cx, cy + r + (compact ? 22 : 28));
+          ctx.fillText(`👑 ${name}`, cx, cy + r + (compact ? 24 : 30));
         } else {
-          ctx.font = `bold ${compact ? 17 : 20}px sans-serif`;
+          ctx.font = `bold ${compact ? 20 : 23}px sans-serif`;
           ctx.fillStyle = "#241b14";
-          ctx.fillText(name, cx, cy + r + (compact ? 21 : 26));
+          ctx.fillText(name, cx, cy + r + (compact ? 23 : 28));
         }
       }
 
@@ -860,7 +1010,7 @@
     }
 
     function stepOldPrintsDownOneNotch(finishedJob, resetTopSheet = false) {
-      const STEP_PX = 210;
+      const STEP_PX = 285;
       const prevHang = document.createElement("canvas");
       prevHang.width = hangCanvas.width;
       prevHang.height = hangCanvas.height;
@@ -870,7 +1020,7 @@
       hCtx.fillRect(0, 0, hangCanvas.width, hangCanvas.height);
       hCtx.drawImage(prevHang, 0, STEP_PX);
 
-      drawPortraitCard(hCtx, 512, 115, 72, finishedJob.name, finishedJob.img, finishedJob.isVip, 1, true);
+      drawPortraitCard(hCtx, 512, 150, 96, finishedJob.name, finishedJob.img, finishedJob.isVip, 1, true);
       hangTex.needsUpdate = true;
 
       if (resetTopSheet) {
