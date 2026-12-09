@@ -114,29 +114,29 @@
     ];
 
     const HORSES = [
-      { id: 1,  code: "ID", name: "INDONESIA", flag: "🇮🇩", giftIcon: "💋", giftName: "Blow a kiss",       glow: "#ff6ec7", tint: "#ffc2e6", score: 0, progress: 0, gifts: [] },
-      { id: 2,  code: "VN", name: "VIETNAM",   flag: "🇻🇳", giftIcon: "🥰", giftName: "Love you so much",  glow: "#ffd54f", tint: "#ffecb3", score: 0, progress: 0, gifts: [] },
-      { id: 3,  code: "PH", name: "FILIPINA",  flag: "🇵🇭", giftIcon: "🧋", giftName: "Drink",             glow: "#e040fb", tint: "#f3c4ff", score: 0, progress: 0, gifts: [] },
-      { id: 4,  code: "TH", name: "THAILAND",  flag: "🇹🇭", giftIcon: "🐱", giftName: "Community Gift",    glow: "#00e5ff", tint: "#b8f7ff", score: 0, progress: 0, gifts: [] },
-      { id: 5,  code: "TW", name: "TAIWAN",    flag: "🇹🇼", giftIcon: "🧰", giftName: "Treasure Box",      glow: "#ff9100", tint: "#ffdcb0", score: 0, progress: 0, gifts: [] },
-      { id: 6,  code: "GT", name: "GUATEMALA", flag: "🇬🇹", giftIcon: "🌴", giftName: "South Coast Vibes", glow: "#00e676", tint: "#b8ffd9", score: 0, progress: 0, gifts: [] },
-      { id: 7,  code: "MM", name: "MYANMAR",   flag: "🇲🇲", giftIcon: "❤️", giftName: "Heart Me",          glow: "#ffea00", tint: "#fff7b2", score: 0, progress: 0, gifts: [] },
-      { id: 8,  code: "AU", name: "AUSTRALIA", flag: "🇦🇺", giftIcon: "🍦", giftName: "Ice Cream",         glow: "#40c4ff", tint: "#c4ecff", score: 0, progress: 0, gifts: [] },
-      { id: 9,  code: "UK", name: "UK",        flag: "🇬🇧", giftIcon: "🎮", giftName: "GG",                glow: "#ff5252", tint: "#ffc4c4", score: 0, progress: 0, gifts: [] },
-      { id: 10, code: "HN", name: "HONDURAS",  flag: "🇭🇳", giftIcon: "🌞", giftName: "Good Evening",      glow: "#69f0ae", tint: "#c8ffdf", score: 0, progress: 0, gifts: [] },
-      { id: 11, code: "MX", name: "MEXICO",    flag: "🇲🇽", giftIcon: "⭐", giftName: "You're awesome",    glow: "#ffd740", tint: "#ffefb8", score: 0, progress: 0, gifts: [] },
-      { id: 12, code: "US", name: "USA",       flag: "🇺🇸", giftIcon: "🍊", giftName: "Orange Juice",      glow: "#b388ff", tint: "#decbff", score: 0, progress: 0, gifts: [] }
+      { id: 1,  code: "ID", name: "INDONESIA", flag: "🇮🇩", giftIcon: "💋", giftName: "Blow a kiss",       glow: "#ff6ec7", tint: "#ff9ed6", score: 0, progress: 0, gifts: [] },
+      { id: 2,  code: "VN", name: "VIETNAM",   flag: "🇻🇳", giftIcon: "🥰", giftName: "Love you so much",  glow: "#ffd54f", tint: "#ffe082", score: 0, progress: 0, gifts: [] },
+      { id: 3,  code: "PH", name: "FILIPINA",  flag: "🇵🇭", giftIcon: "🧋", giftName: "Drink",             glow: "#e040fb", tint: "#ea80fc", score: 0, progress: 0, gifts: [] },
+      { id: 4,  code: "TH", name: "THAILAND",  flag: "🇹🇭", giftIcon: "🐱", giftName: "Community Gift",    glow: "#00e5ff", tint: "#84ffff", score: 0, progress: 0, gifts: [] },
+      { id: 5,  code: "TW", name: "TAIWAN",    flag: "🇹🇼", giftIcon: "🧰", giftName: "Treasure Box",      glow: "#ff9100", tint: "#ffd180", score: 0, progress: 0, gifts: [] },
+      { id: 6,  code: "GT", name: "GUATEMALA", flag: "🇬🇹", giftIcon: "🌴", giftName: "South Coast Vibes", glow: "#00e676", tint: "#69f0ae", score: 0, progress: 0, gifts: [] },
+      { id: 7,  code: "MM", name: "MYANMAR",   flag: "🇲🇲", giftIcon: "❤️", giftName: "Heart Me",          glow: "#ffea00", tint: "#ffff8d", score: 0, progress: 0, gifts: [] },
+      { id: 8,  code: "AU", name: "AUSTRALIA", flag: "🇦🇺", giftIcon: "🍦", giftName: "Ice Cream",         glow: "#40c4ff", tint: "#80d8ff", score: 0, progress: 0, gifts: [] },
+      { id: 9,  code: "UK", name: "UK",        flag: "🇬🇧", giftIcon: "🎮", giftName: "GG",                glow: "#ff5252", tint: "#ff8a80", score: 0, progress: 0, gifts: [] },
+      { id: 10, code: "HN", name: "HONDURAS",  flag: "🇭🇳", giftIcon: "🌞", giftName: "Good Evening",      glow: "#69f0ae", tint: "#b9f6ca", score: 0, progress: 0, gifts: [] },
+      { id: 11, code: "MX", name: "MEXICO",    flag: "🇲🇽", giftIcon: "⭐", giftName: "You're awesome",    glow: "#ffd740", tint: "#ffe57f", score: 0, progress: 0, gifts: [] },
+      { id: 12, code: "US", name: "USA",       flag: "🇺🇸", giftIcon: "🍊", giftName: "Orange Juice",      glow: "#b388ff", tint: "#d1c4e9", score: 0, progress: 0, gifts: [] }
     ];
 
     function createHorseSVG(h, idx = 0) {
       const g = h.glow || "#ffffff";
       const t = h.tint || "#f5f8fc";
       const gradId = `hGrad-${h.id}-${idx}`;
-      return `<svg class="horse-svg" viewBox="0 0 96 56" style="filter:drop-shadow(0 0 4px rgba(255,255,255,.95)) drop-shadow(0 0 9px ${g})">
+      return `<svg class="horse-svg" viewBox="0 0 96 56" style="filter:drop-shadow(0 0 4px rgba(255,255,255,.95)) drop-shadow(0 0 10px ${g})">
         <defs>
           <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="42%" stop-color="#ffffff"/>
+            <stop offset="35%" stop-color="#ffffff"/>
             <stop offset="100%" stop-color="${t}"/>
           </linearGradient>
         </defs>
