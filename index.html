@@ -60,6 +60,7 @@
     .b-auto { background: #2e7d32; }
     .b-auto.on { background: #ef6c00; }
     .b-test { background: #1e88e5; }
+    .b-vip { background: #b8860b; color: #fff8dc; }
     .b-rst { background: #c62828; }
   </style>
   <script type="importmap">
@@ -74,7 +75,8 @@
   <div class="hud">
     <span id="wsBadge" class="badge">Disconnected</span>
     <button class="b-auto" id="btnAuto">Auto Print</button>
-    <button class="b-test" id="btnTest">Test Print</button>
+    <button class="b-test" id="btnTestLow">Small Gift</button>
+    <button class="b-vip" id="btnTestVip">Big Gift (VIP)</button>
     <button class="b-rst" id="btnReset">Reset</button>
   </div>
   <div id="canvas-wrap"></div>
@@ -83,11 +85,13 @@
     import * as THREE from "three";
 
     const WS_URL = "wss://tiktok-horse-race-srwp.onrender.com";
+    const VIP_DIAMOND_THRESHOLD = 100; // gifts >= 100 diamonds/coins get Gold Frame + VIP + rich color
+
     const SAMPLES = [
-      { name: "yu_919_", avatarUrl: "" },
-      { name: "Brayson", avatarUrl: "" },
-      { name: "Lore", avatarUrl: "" },
-      { name: "Kay", avatarUrl: "" }
+      { name: "yu_919_", avatarUrl: "", diamonds: 1 },
+      { name: "Brayson", avatarUrl: "", diamonds: 5 },
+      { name: "Lore", avatarUrl: "", diamonds: 299 },
+      { name: "Kay", avatarUrl: "", diamonds: 10 }
     ];
 
     const wrap = document.getElementById("canvas-wrap");
@@ -187,7 +191,7 @@
     backHousing.position.set(0, 0.08, -1.58);
     machineGroup.add(backHousing);
 
-    // Top Paper Bed (draws active print)
+    // Top Paper Bed
     const sheetCanvas = document.createElement("canvas");
     sheetCanvas.width = 1024;
     sheetCanvas.height = 1024;
@@ -213,7 +217,7 @@
     topPaper.receiveShadow = true;
     machineGroup.add(topPaper);
 
-    // Continuous Hanging Paper Strip (accumulates finished prints & hangs downward naturally)
+    // Continuous Hanging Paper Strip
     const hangCanvas = document.createElement("canvas");
     hangCanvas.width = 1024;
     hangCanvas.height = 1024;
@@ -308,7 +312,7 @@
     laserDot.visible = false;
     blackHead.add(laserDot);
 
-    // Lively Campfire Scene (Glowing logs, multi-layered flames, and rising embers)
+    // Lively Campfire Scene
     const campfireGroup = new THREE.Group();
     campfireGroup.position.set(0, -0.62, 3.85);
     scene.add(campfireGroup);
@@ -376,7 +380,6 @@
       return { x, z };
     }
 
-    // Center focus spot for crisp, prominent print matching IMG_8873
     const PRINT_SPOTS = [
       { cx: 512, cy: 430, r: 135 }
     ];
@@ -387,6 +390,13 @@
 
     let hangAngle = 0.65;
     let targetHangAngle = 0.65;
+
+    function isBigGiftTier(item) {
+      const value = Number(
+        item.diamonds ?? item.diamondCount ?? item.giftValue ?? item.coins ?? item.coinCount ?? 0
+      );
+      return Boolean(item.isVip) || value >= VIP_DIAMOND_THRESHOLD;
+    }
 
     function loadAvatar(url) {
       return new Promise((resolve) => {
@@ -399,8 +409,115 @@
       });
     }
 
-    function appendFinishedPrintToHangingScroll(name, img) {
-      // Scroll existing hanging prints downward smoothly without wiping/deleting the paper
+    function drawPortraitCard(ctx, cx, cy, r, name, img, isVip, p = 1) {
+      ctx.save();
+
+      if (isVip) {
+        // Rich VIP gold backdrop halo & decorative stars
+        const grad = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.45);
+        grad.addColorStop(0, "rgba(255, 215, 0, 0.35)");
+        grad.addColorStop(1, "rgba(255, 160, 0, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 1.45, 0, Math.PI * 2);
+        ctx.fill();
+
+        // VIP badge pill above circle
+        if (p > 0.2) {
+          ctx.globalAlpha = Math.min(1, (p - 0.2) / 0.25);
+          ctx.fillStyle = "#b8860b";
+          ctx.beginPath();
+          ctx.roundRect(cx - 56, cy - r - 56, 112, 34, 17);
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#ffe066";
+          ctx.stroke();
+
+          ctx.fillStyle = "#fff8dc";
+          ctx.font = "bold 20px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("★ VIP ★", cx, cy - r - 39);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // Outer border: plain standard color for small gift, gleaming gold frame for big gift
+      const circleFrac = Math.min(1, p / 0.42);
+      if (isVip) {
+        const goldGrad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+        goldGrad.addColorStop(0, "#ffd700");
+        goldGrad.addColorStop(0.5, "#fff3a1");
+        goldGrad.addColorStop(1, "#c58b00");
+        ctx.strokeStyle = goldGrad;
+        ctx.lineWidth = 12;
+      } else {
+        ctx.strokeStyle = "#3a2b22";
+        ctx.lineWidth = 6;
+      }
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * circleFrac);
+      ctx.stroke();
+
+      // Avatar image
+      if (p > 0.32) {
+        const fillFrac = Math.min(1, (p - 0.32) / 0.52);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r - (isVip ? 7 : 4), 0, Math.PI * 2);
+        ctx.clip();
+
+        ctx.globalAlpha = fillFrac;
+        if (isVip) {
+          // Vibrant colorful backdrop + enhanced saturation for big gift
+          ctx.filter = "saturate(1.35) contrast(1.08)";
+        }
+
+        if (img) {
+          ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
+        } else {
+          if (isVip) {
+            const bgGrad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+            bgGrad.addColorStop(0, "#ff512f");
+            bgGrad.addColorStop(0.5, "#dd2476");
+            bgGrad.addColorStop(1, "#f7971e");
+            ctx.fillStyle = bgGrad;
+          } else {
+            ctx.fillStyle = "#5c6bc0";
+          }
+          ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+          ctx.filter = "none";
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 68px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText((name[0] || "T").toUpperCase(), cx, cy + 2);
+        }
+        ctx.restore();
+      }
+
+      // Account name below portrait
+      if (p > 0.78 && name) {
+        ctx.globalAlpha = Math.min(1, (p - 0.78) / 0.22);
+        if (isVip) {
+          ctx.font = "bold 32px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#b8860b";
+          ctx.fillText(`👑 ${name}`, cx, cy + r + 42);
+        } else {
+          ctx.font = "bold 28px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#241b14";
+          ctx.fillText(name, cx, cy + r + 40);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function appendFinishedPrintToHangingScroll(name, img, isVip) {
       const temp = document.createElement("canvas");
       temp.width = hangCanvas.width;
       temp.height = hangCanvas.height;
@@ -410,40 +527,7 @@
       hCtx.fillRect(0, 0, hangCanvas.width, hangCanvas.height);
       hCtx.drawImage(temp, 0, 260);
 
-      const hcx = 512;
-      const hcy = 155;
-      const hr = 88;
-
-      hCtx.save();
-      hCtx.beginPath();
-      hCtx.arc(hcx, hcy, hr, 0, Math.PI * 2);
-      hCtx.lineWidth = 5;
-      hCtx.strokeStyle = "#3a2b22";
-      hCtx.stroke();
-
-      hCtx.beginPath();
-      hCtx.arc(hcx, hcy, hr - 3, 0, Math.PI * 2);
-      hCtx.clip();
-
-      if (img) {
-        hCtx.drawImage(img, hcx - hr, hcy - hr, hr * 2, hr * 2);
-      } else {
-        hCtx.fillStyle = "#2b2520";
-        hCtx.fillRect(hcx - hr, hcy - hr, hr * 2, hr * 2);
-        hCtx.fillStyle = "#f5edd6";
-        hCtx.font = "bold 46px sans-serif";
-        hCtx.textAlign = "center";
-        hCtx.textBaseline = "middle";
-        hCtx.fillText((name[0] || "T").toUpperCase(), hcx, hcy + 2);
-      }
-      hCtx.restore();
-
-      if (name) {
-        hCtx.font = "bold 24px sans-serif";
-        hCtx.textAlign = "center";
-        hCtx.fillStyle = "#241b14";
-        hCtx.fillText(name, hcx, hcy + hr + 28);
-      }
+      drawPortraitCard(hCtx, 512, 155, 84, name, img, isVip, 1);
 
       hangTex.needsUpdate = true;
       targetHangAngle = Math.min(1.42, targetHangAngle + 0.16);
@@ -470,7 +554,8 @@
         spot,
         center3D,
         name: String(item.name || "TikTok User").trim(),
-        img
+        img,
+        isVip: isBigGiftTier(item)
       };
     }
 
@@ -505,52 +590,19 @@
     function drawProgress(job) {
       const p = Math.min(1, job.progress);
       const { cx, cy, r } = job.spot;
-      const { name, img } = job;
-
-      sCtx.save();
-
-      const circleFrac = Math.min(1, p / 0.42);
-      sCtx.beginPath();
-      sCtx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * circleFrac);
-      sCtx.lineWidth = 6;
-      sCtx.strokeStyle = "#3a2b22";
-      sCtx.stroke();
-
-      if (p > 0.32) {
-        const fillFrac = Math.min(1, (p - 0.32) / 0.52);
-        sCtx.save();
-        sCtx.beginPath();
-        sCtx.arc(cx, cy, r - 4, 0, Math.PI * 2);
-        sCtx.clip();
-
-        sCtx.globalAlpha = fillFrac;
-        if (img) {
-          sCtx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
-        } else {
-          sCtx.fillStyle = "#2b2520";
-          sCtx.fillRect(cx - r, cy - r, r * 2, r * 2);
-          sCtx.fillStyle = "#f5edd6";
-          sCtx.font = "bold 66px sans-serif";
-          sCtx.textAlign = "center";
-          sCtx.textBaseline = "middle";
-          sCtx.fillText((name[0] || "T").toUpperCase(), cx, cy + 2);
-        }
-        sCtx.restore();
-      }
-
-      if (p > 0.78 && name) {
-        sCtx.globalAlpha = Math.min(1, (p - 0.78) / 0.22);
-        sCtx.font = "italic bold 34px Georgia, serif";
-        sCtx.textAlign = "center";
-        sCtx.fillStyle = "#3b2319";
-        sCtx.fillText(`Big hug and thanks, ${name}!`, cx, cy + r + 42);
-      }
-
-      sCtx.restore();
+      drawPortraitCard(sCtx, cx, cy, r, job.name, job.img, job.isVip, p);
       sheetTex.needsUpdate = true;
     }
 
-    function runSample() {
+    function runSample(forceVip = null) {
+      if (forceVip === true) {
+        enqueuePrint({ name: "VIP_King", avatarUrl: "", diamonds: 500, isVip: true });
+        return;
+      }
+      if (forceVip === false) {
+        enqueuePrint({ name: "RoseFan", avatarUrl: "", diamonds: 1, isVip: false });
+        return;
+      }
       const s = SAMPLES[Math.floor(Math.random() * SAMPLES.length)];
       enqueuePrint(s);
     }
@@ -582,7 +634,8 @@
     }
 
     document.getElementById("btnAuto").addEventListener("click", toggleAuto);
-    document.getElementById("btnTest").addEventListener("click", runSample);
+    document.getElementById("btnTestLow").addEventListener("click", () => runSample(false));
+    document.getElementById("btnTestVip").addEventListener("click", () => runSample(true));
     document.getElementById("btnReset").addEventListener("click", resetAll);
 
     const wsBadge = document.getElementById("wsBadge");
@@ -599,7 +652,9 @@
           if (d.type === "gift" || d.type === "comment") {
             enqueuePrint({
               name: d.nickname || d.uniqueId || "TikTok User",
-              avatarUrl: d.profilePictureUrl || ""
+              avatarUrl: d.profilePictureUrl || "",
+              diamonds: d.diamondCount ?? d.giftValue ?? d.coins ?? d.coinCount ?? 0,
+              isVip: Boolean(d.isVip)
             });
           }
         } catch (e) {}
@@ -639,7 +694,6 @@
             laserDot.visible = true;
           }
         } else if (activeJob.phase === "drawing") {
-          // Faster laser plotting speed
           activeJob.progress += dt * 1.45;
           const { lx, ly } = getLaserCanvasPoint(activeJob);
           const target3D = canvasTo3D(lx, ly);
@@ -655,7 +709,11 @@
             laserBeam.visible = false;
             laserDot.visible = false;
 
-            appendFinishedPrintToHangingScroll(finishedJob.name, finishedJob.img);
+            appendFinishedPrintToHangingScroll(
+              finishedJob.name,
+              finishedJob.img,
+              finishedJob.isVip
+            );
             processNextInQueue();
           }
         }
