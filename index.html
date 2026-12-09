@@ -219,7 +219,7 @@
     topPaper.receiveShadow = true;
     machineGroup.add(topPaper);
 
-    // Hanging Paper Strip draping outside the front bench lip
+    // Hanging Paper Strip fed directly from the front edge and draping downward
     const hangCanvas = document.createElement("canvas");
     hangCanvas.width = 1024;
     hangCanvas.height = 1024;
@@ -240,12 +240,11 @@
       side: THREE.DoubleSide
     });
 
-    // Positioned beyond FRONT_LIP_Z (1.68 + 0.24 = 1.92) so it hangs outside the bench lip
-    const HANG_BASE_Y = -0.58;
-    const HANG_BASE_Z = FRONT_LIP_Z + 0.24;
+    const HANG_BASE_Y = -0.16;
+    const HANG_BASE_Z = PAPER_FRONT_Z + 0.14;
     const hangRoot = new THREE.Group();
     hangRoot.position.set(0, HANG_BASE_Y, HANG_BASE_Z);
-    scene.add(hangRoot);
+    machineGroup.add(hangRoot);
 
     const segCount = 5;
     const segLen = 0.44;
@@ -255,10 +254,10 @@
     for (let i = 0; i < segCount; i++) {
       const pivot = new THREE.Group();
       if (i === 0) {
-        pivot.rotation.x = 1.32;
+        pivot.rotation.x = 1.24;
       } else {
         pivot.position.set(0, 0, segLen);
-        pivot.rotation.x = 0.04;
+        pivot.rotation.x = 0.05;
       }
       parentSeg.add(pivot);
 
@@ -408,6 +407,7 @@
       return { x, z };
     }
 
+    // 4 spots on the paper sheet (2x2 layout like video_1.mov)
     const PRINT_SPOTS = [
       { cx: 285, cy: 285, r: 92 },
       { cx: 739, cy: 285, r: 92 },
@@ -545,21 +545,34 @@
       ctx.restore();
     }
 
-    function pushFullSheetToHangingScroll() {
-      const temp = document.createElement("canvas");
-      temp.width = hangCanvas.width;
-      temp.height = hangCanvas.height;
-      temp.getContext("2d").drawImage(hangCanvas, 0, 0);
+    // Directly feed drawn prints forward onto the hanging paper strip without hiding/erasing them
+    function feedDrawnPrintsDownward() {
+      const prevHang = document.createElement("canvas");
+      prevHang.width = hangCanvas.width;
+      prevHang.height = hangCanvas.height;
+      prevHang.getContext("2d").drawImage(hangCanvas, 0, 0);
 
+      // Push earlier hanging prints further down along the hanging strip
       hCtx.fillStyle = "#f2e7cc";
       hCtx.fillRect(0, 0, hangCanvas.width, hangCanvas.height);
-      hCtx.drawImage(temp, 0, 320);
+      hCtx.drawImage(prevHang, 0, 290);
 
-      hCtx.drawImage(sheetCanvas, 0, 0, 1024, 1024, 176, 16, 672, 296);
+      // Pull the drawn sheet directly onto the top of the hanging strip so prints stay visible as they drop
+      hCtx.drawImage(sheetCanvas, 0, 0, 1024, 1024, 140, 10, 744, 280);
       hangTex.needsUpdate = true;
 
-      targetHangDrop = Math.min(1, targetHangDrop + 0.25);
-      clearCreamCanvas();
+      // Also scroll the top sheet forward slightly so fresh paper feeds in from the back while keeping drawn prints visible
+      const prevSheet = document.createElement("canvas");
+      prevSheet.width = sheetCanvas.width;
+      prevSheet.height = sheetCanvas.height;
+      prevSheet.getContext("2d").drawImage(sheetCanvas, 0, 0);
+
+      sCtx.fillStyle = "#f2e7cc";
+      sCtx.fillRect(0, 0, sheetCanvas.width, sheetCanvas.height);
+      sCtx.drawImage(prevSheet, 0, 120);
+      sheetTex.needsUpdate = true;
+
+      targetHangDrop = Math.min(1, targetHangDrop + 0.22);
     }
 
     function enqueuePrint(item) {
@@ -705,14 +718,14 @@
       const dt = Math.min(0.05, (now - prev) / 1000);
       prev = now;
 
-      // Move hanging paper strip strictly downward outside the front bench lip
-      hangDrop += (targetHangDrop - hangDrop) * Math.min(1, dt * 3.2);
-      hangRoot.position.y = HANG_BASE_Y - hangDrop * 0.36;
-      hangRoot.position.z = HANG_BASE_Z + hangDrop * 0.14;
+      // Feed & drape hanging paper strip downward smoothly
+      hangDrop += (targetHangDrop - hangDrop) * Math.min(1, dt * 3.5);
+      hangRoot.position.y = HANG_BASE_Y - hangDrop * 0.28;
+      hangRoot.position.z = HANG_BASE_Z + hangDrop * 0.1;
       if (hangSegments.length > 0) {
-        hangSegments[0].rotation.x = Math.min(1.48, 1.32 + hangDrop * 0.14);
+        hangSegments[0].rotation.x = Math.min(1.48, 1.24 + hangDrop * 0.18);
         for (let i = 1; i < hangSegments.length; i++) {
-          hangSegments[i].rotation.x = Math.min(0.1, 0.04 + hangDrop * 0.03);
+          hangSegments[i].rotation.x = Math.min(0.12, 0.05 + hangDrop * 0.04);
         }
       }
 
@@ -748,7 +761,7 @@
             spotIndex++;
             if (spotIndex >= PRINT_SPOTS.length) {
               spotIndex = 0;
-              pushFullSheetToHangingScroll();
+              feedDrawnPrintsDownward();
             }
 
             processNextInQueue();
