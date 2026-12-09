@@ -1,105 +1,128 @@
-const http = require('http');
-const { WebSocketServer } = require('ws');
-const { WebcastPushConnection } = require('tiktok-live-connector');
+import http from "http";
+import { WebSocketServer } from "ws";
+import { WebcastPushConnection } from "tiktok-live-connector";
 
-// ⚠️ အောက်က 'YOUR_TIKTOK_USERNAME' နေရာမှာ ကိုယ့် TikTok username ပြောင်းထည့်ပါ (@ မပါရပါ)
-// (သို့မဟုတ် Render Environment Variable မှာ TIKTOK_USERNAME ထည့်ထားရင် အဲဒါကို အလိုအလျောက် ယူသုံးပါမယ်)
-const RAW_USERNAME = process.env.TIKTOK_USERNAME || 'YOUR_TIKTOK_USERNAME';
-const TIKTOK_USERNAME = String(RAW_USERNAME).trim().replace(/^@/, '');
-
+const PORT = process.env.PORT || 10000;
 const server = http.createServer((req, res) => {
-  res.writeHead(200, {
-    'Content-Type': 'text/plain',
-    'Access-Control-Allow-Origin': '*'
-  });
-  res.end('TikTok Live Horse Racing Server is Running!');
+  res.writeHead(200, { "Content-Type": "text/plain" });
+  res.end("OK");
 });
 
 const wss = new WebSocketServer({ server });
 
-function broadcast(data) {
-  const msg = JSON.stringify(data);
-  wss.clients.forEach((client) => {
-    if (client.readyState === 1) {
-      client.send(msg);
+function parseUsername(raw) {
+  if (!raw) return "";
+  const str = String(raw).trim();
+  const match = str.match(/tiktok\.com\/@([A-Za-z0-9._]+)/i);
+  if (match && match[1]) return match[1];
+  return str.replace(/^@+/, "").split(/[/?#]/)[0].trim();
+}
+
+wss.on("connection", (ws, req) => {
+  const reqUrl = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
+  let username = parseUsername(
+    reqUrl.searchParams.get("user") ||
+      reqUrl.searchParams.get("username") ||
+      reqUrl.searchParams.get("link") ||
+      ""
+  );
+
+  let tiktokConn = null;
+
+  function sendJson(obj) {
+    if (ws.readyState === ws.OPEN) {
+      ws.send(JSON.stringify(obj));
+    }
+  }
+
+  async function connectTikTok(targetUser) {
+    if (tiktokConn) {
+      try {
+        tiktokConn.disconnect();
+      } catch (e) {}
+      tiktokConn = null;
+    }
+
+    if (!targetUser) {
+      sendJson({ type: "live_status", status: "no_user", message: "No username" });
+      return;
+    }
+
+    sendJson({ type: "live_status", status: "connecting", username: targetUser });
+    tiktokConn = new WebcastPushConnection(targetUser);
+
+    tiktokConn.on("connected", (state) => {
+      sendJson({
+        type: "live_status",
+        status: "live",
+        username: targetUser,
+        roomId: state?.roomId || ""
+      });
+    });
+
+    tiktokConn.on("disconnected", () => {
+      sendJson({ type: "live_status", status: "offline", username: targetUser });
+    });
+
+    tiktokConn.on("streamEnd", () => {
+      sendJson({ type: "live_status", status: "offline", username: targetUser });
+    });
+
+    tiktokConn.on("error", (err) => {
+      sendJson({
+        type: "live_status",
+        status: "offline",
+        username: targetUser,
+        error: err?.message || "Connection error"
+      });
+    });
+
+    tiktokConn.on("gift", (data) => {
+      if (data.giftType === 1 && !data.repeatEnd) return;
+      sendJson({
+        type: "gift",
+        uniqueId: data.uniqueId,
+        nickname: data.nickname,
+        profilePictureUrl: data.profilePictureUrl || "",
+        diamondCount: data.diamondCount || 1,
+        repeatCount: data.repeatCount || 1
+      });
+    });
+
+    try {
+      await tiktokConn.connect();
+    } catch (err) {
+      sendJson({
+        type: "live_status",
+        status: "offline",
+        username: targetUser,
+        error: err?.message || "Live not active"
+      });
+    }
+  }
+
+  connectTikTok(username);
+
+  ws.on("message", (raw) => {
+    try {
+      const msg = JSON.parse(String(raw));
+      if (msg && (msg.type === "connect_live" || msg.type === "set_user")) {
+        username = parseUsername(msg.username || msg.user || msg.link || "");
+        connectTikTok(username);
+      }
+    } catch (e) {}
+  });
+
+  ws.on("close", () => {
+    if (tiktokConn) {
+      try {
+        tiktokConn.disconnect();
+      } catch (e) {}
+      tiktokConn = null;
     }
   });
-}
+});
 
-let tiktokLive = null;
-
-function attachTikTokListeners(conn) {
-  conn.on('chat', (data) => {
-    const text = (data.comment || '').trim();
-    broadcast({
-      type: 'comment',
-      comment: text,
-      nickname: data.nickname,
-      uniqueId: data.uniqueId,
-      profilePictureUrl: data.profilePictureUrl || ''
-    });
-  });
-
-  conn.on('gift', (data) => {
-    if (data.giftType === 1 && !data.repeatEnd) return;
-    const repeatCount = data.repeatCount || 1;
-    const diamondPerGift = data.diamondCount || 1;
-    broadcast({
-      type: 'gift',
-      giftName: data.giftName,
-      repeatCount,
-      diamondCount: diamondPerGift * repeatCount,
-      nickname: data.nickname,
-      uniqueId: data.uniqueId,
-      profilePictureUrl: data.profilePictureUrl || ''
-    });
-  });
-
-  conn.on('streamEnd', () => {
-    console.log('Stream ended by host.');
-    broadcast({ type: 'status', message: 'Stream ended' });
-    setTimeout(connectTikTok, 10000);
-  });
-
-  conn.on('disconnected', () => {
-    console.log('Disconnected from TikTok Live. Reconnecting...');
-    setTimeout(connectTikTok, 5000);
-  });
-}
-
-function connectTikTok() {
-  if (!TIKTOK_USERNAME || TIKTOK_USERNAME === 'YOUR_TIKTOK_USERNAME') {
-    console.log('⚠️ Please set your real TikTok username in TIKTOK_USERNAME or Render env TIKTOK_USERNAME. Retrying in 10s...');
-    setTimeout(connectTikTok, 10000);
-    return;
-  }
-
-  if (tiktokLive) {
-    try {
-      tiktokLive.removeAllListeners();
-      tiktokLive.disconnect();
-    } catch (_) {}
-  }
-
-  tiktokLive = new WebcastPushConnection(TIKTOK_USERNAME);
-  attachTikTokListeners(tiktokLive);
-
-  console.log(`Connecting to TikTok Live: ${TIKTOK_USERNAME}...`);
-  tiktokLive
-    .connect()
-    .then((state) => {
-      console.log(`Successfully connected to TikTok Live! Room ID: ${state.roomId}`);
-      broadcast({ type: 'status', message: 'Connected to TikTok Live' });
-    })
-    .catch((err) => {
-      console.log(`Connection failed: ${err.message}. Retrying in 10s...`);
-      setTimeout(connectTikTok, 10000);
-    });
-}
-
-connectTikTok();
-
-const PORT = process.env.PORT || 8080;
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server is running on port ${PORT}`);
+server.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });
