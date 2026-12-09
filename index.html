@@ -117,7 +117,7 @@
     dirLight.shadow.mapSize.set(1024, 1024);
     scene.add(dirLight);
 
-    const fireLight = new THREE.PointLight(0xff6d00, 5.2, 12);
+    const fireLight = new THREE.PointLight(0xff6d00, 5.5, 13);
     fireLight.position.set(0, -0.45, 3.85);
     scene.add(fireLight);
 
@@ -219,7 +219,7 @@
     topPaper.receiveShadow = true;
     machineGroup.add(topPaper);
 
-    // Hanging Paper Strip fed directly from the front edge and draping downward
+    // Hanging Paper Scroll fed smoothly from the front edge and draping downward
     const hangCanvas = document.createElement("canvas");
     hangCanvas.width = 1024;
     hangCanvas.height = 1024;
@@ -240,21 +240,21 @@
       side: THREE.DoubleSide
     });
 
-    const HANG_BASE_Y = -0.16;
+    const HANG_BASE_Y = -0.15;
     const HANG_BASE_Z = PAPER_FRONT_Z + 0.14;
     const hangRoot = new THREE.Group();
     hangRoot.position.set(0, HANG_BASE_Y, HANG_BASE_Z);
     machineGroup.add(hangRoot);
 
-    const segCount = 5;
-    const segLen = 0.44;
+    const segCount = 6;
+    const segLen = 0.42;
     const hangSegments = [];
     let parentSeg = hangRoot;
 
     for (let i = 0; i < segCount; i++) {
       const pivot = new THREE.Group();
       if (i === 0) {
-        pivot.rotation.x = 1.24;
+        pivot.rotation.x = 1.25;
       } else {
         pivot.position.set(0, 0, segLen);
         pivot.rotation.x = 0.05;
@@ -339,28 +339,28 @@
     laserDot.visible = false;
     blackHead.add(laserDot);
 
-    // Lively Campfire Scene
+    // Campfire Scene in the Lower Area
     const campfireGroup = new THREE.Group();
     campfireGroup.position.set(0, -0.62, 3.85);
     scene.add(campfireGroup);
 
     const emberGlow = new THREE.Mesh(
-      new THREE.SphereGeometry(0.68, 16, 12),
-      new THREE.MeshBasicMaterial({ color: 0xff5722, transparent: true, opacity: 0.32 })
+      new THREE.SphereGeometry(0.72, 16, 12),
+      new THREE.MeshBasicMaterial({ color: 0xff5722, transparent: true, opacity: 0.35 })
     );
-    emberGlow.scale.set(1.25, 0.45, 1.05);
+    emberGlow.scale.set(1.28, 0.48, 1.08);
     emberGlow.position.set(0, 0.14, 0);
     campfireGroup.add(emberGlow);
 
     const logMat = new THREE.MeshStandardMaterial({
       color: 0x3b1e0e,
-      emissive: 0x5c1900,
-      emissiveIntensity: 0.45,
+      emissive: 0x6a1b00,
+      emissiveIntensity: 0.5,
       roughness: 0.88
     });
     for (let i = 0; i < 8; i++) {
       const angle = (i / 8) * Math.PI * 2;
-      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.105, 1.25, 10), logMat);
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.105, 1.28, 10), logMat);
       log.position.set(Math.cos(angle) * 0.28, 0.07, Math.sin(angle) * 0.28);
       log.rotation.z = Math.PI / 2.35;
       log.rotation.y = angle;
@@ -369,16 +369,16 @@
 
     const flames = [];
     const flameColors = [0xff2a00, 0xff6a00, 0xffab00, 0xfff176];
-    for (let i = 0; i < 11; i++) {
+    for (let i = 0; i < 12; i++) {
       const cone = new THREE.Mesh(
-        new THREE.ConeGeometry(0.16 + (i % 3) * 0.055, 0.72 + (i % 4) * 0.18, 14),
+        new THREE.ConeGeometry(0.16 + (i % 3) * 0.055, 0.74 + (i % 4) * 0.18, 14),
         new THREE.MeshBasicMaterial({
           color: flameColors[i % flameColors.length],
           transparent: true,
-          opacity: 0.9
+          opacity: 0.92
         })
       );
-      cone.position.set((i - 5) * 0.085, 0.38 + (i % 3) * 0.06, ((i % 3) - 1) * 0.11);
+      cone.position.set((i - 5.5) * 0.08, 0.38 + (i % 3) * 0.06, ((i % 3) - 1) * 0.11);
       cone.userData.phase = i * 0.75;
       cone.userData.baseX = cone.position.x;
       campfireGroup.add(cone);
@@ -387,7 +387,7 @@
 
     const sparks = [];
     const sparkGeo = new THREE.SphereGeometry(0.045, 8, 8);
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < 30; i++) {
       const sp = new THREE.Mesh(
         sparkGeo,
         new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xff6d00 : 0xffd54f })
@@ -407,7 +407,7 @@
       return { x, z };
     }
 
-    // 4 spots on the paper sheet (2x2 layout like video_1.mov)
+    // 2x2 grid spots on the paper bed
     const PRINT_SPOTS = [
       { cx: 285, cy: 285, r: 92 },
       { cx: 739, cy: 285, r: 92 },
@@ -420,6 +420,8 @@
     let queue = [];
     let autoTimer = null;
 
+    // Smooth continuous paper feed/scroll state
+    let scrollPulse = 0;
     let hangDrop = 0;
     let targetHangDrop = 0;
 
@@ -545,23 +547,19 @@
       ctx.restore();
     }
 
-    // Directly feed drawn prints forward onto the hanging paper strip without hiding/erasing them
-    function feedDrawnPrintsDownward() {
+    // Smoothly advance paper forward and onto the hanging strip like the video
+    function scrollPaperForward() {
       const prevHang = document.createElement("canvas");
       prevHang.width = hangCanvas.width;
       prevHang.height = hangCanvas.height;
       prevHang.getContext("2d").drawImage(hangCanvas, 0, 0);
 
-      // Push earlier hanging prints further down along the hanging strip
       hCtx.fillStyle = "#f2e7cc";
       hCtx.fillRect(0, 0, hangCanvas.width, hangCanvas.height);
-      hCtx.drawImage(prevHang, 0, 290);
-
-      // Pull the drawn sheet directly onto the top of the hanging strip so prints stay visible as they drop
-      hCtx.drawImage(sheetCanvas, 0, 0, 1024, 1024, 140, 10, 744, 280);
+      hCtx.drawImage(prevHang, 0, 260);
+      hCtx.drawImage(sheetCanvas, 0, 0, 1024, 1024, 140, 10, 744, 250);
       hangTex.needsUpdate = true;
 
-      // Also scroll the top sheet forward slightly so fresh paper feeds in from the back while keeping drawn prints visible
       const prevSheet = document.createElement("canvas");
       prevSheet.width = sheetCanvas.width;
       prevSheet.height = sheetCanvas.height;
@@ -569,10 +567,11 @@
 
       sCtx.fillStyle = "#f2e7cc";
       sCtx.fillRect(0, 0, sheetCanvas.width, sheetCanvas.height);
-      sCtx.drawImage(prevSheet, 0, 120);
+      sCtx.drawImage(prevSheet, 0, 180);
       sheetTex.needsUpdate = true;
 
-      targetHangDrop = Math.min(1, targetHangDrop + 0.22);
+      scrollPulse = 1;
+      targetHangDrop = Math.min(1, targetHangDrop + 0.18);
     }
 
     function enqueuePrint(item) {
@@ -667,8 +666,10 @@
       queue = [];
       spotIndex = 0;
       activeJob = null;
+      scrollPulse = 0;
       hangDrop = 0;
       targetHangDrop = 0;
+      topPaper.position.z = PAPER_Z0;
       laserBeam.visible = false;
       laserDot.visible = false;
       clearCreamCanvas();
@@ -718,12 +719,21 @@
       const dt = Math.min(0.05, (now - prev) / 1000);
       prev = now;
 
-      // Feed & drape hanging paper strip downward smoothly
+      // Smooth forward paper feed motion on the bed
+      if (scrollPulse > 0) {
+        scrollPulse = Math.max(0, scrollPulse - dt * 2.6);
+        const wave = Math.sin(scrollPulse * Math.PI);
+        topPaper.position.z = PAPER_Z0 + wave * 0.14;
+      } else {
+        topPaper.position.z = PAPER_Z0;
+      }
+
+      // Smooth downward hanging strip motion
       hangDrop += (targetHangDrop - hangDrop) * Math.min(1, dt * 3.5);
-      hangRoot.position.y = HANG_BASE_Y - hangDrop * 0.28;
-      hangRoot.position.z = HANG_BASE_Z + hangDrop * 0.1;
+      hangRoot.position.y = HANG_BASE_Y - hangDrop * 0.25;
+      hangRoot.position.z = HANG_BASE_Z + hangDrop * 0.08;
       if (hangSegments.length > 0) {
-        hangSegments[0].rotation.x = Math.min(1.48, 1.24 + hangDrop * 0.18);
+        hangSegments[0].rotation.x = Math.min(1.48, 1.25 + hangDrop * 0.16);
         for (let i = 1; i < hangSegments.length; i++) {
           hangSegments[i].rotation.x = Math.min(0.12, 0.05 + hangDrop * 0.04);
         }
@@ -761,7 +771,7 @@
             spotIndex++;
             if (spotIndex >= PRINT_SPOTS.length) {
               spotIndex = 0;
-              feedDrawnPrintsDownward();
+              scrollPaperForward();
             }
 
             processNextInQueue();
@@ -778,12 +788,12 @@
       });
 
       emberGlow.scale.set(
-        1.25 + Math.sin(now * 0.014) * 0.1,
-        0.45 + Math.cos(now * 0.018) * 0.06,
-        1.05
+        1.28 + Math.sin(now * 0.014) * 0.1,
+        0.48 + Math.cos(now * 0.018) * 0.06,
+        1.08
       );
 
-      fireLight.intensity = 4.6 + Math.sin(now * 0.015) * 1.1;
+      fireLight.intensity = 4.8 + Math.sin(now * 0.015) * 1.1;
       sparks.forEach((sp) => {
         sp.position.y += sp.userData.v;
         sp.position.x += sp.userData.drift + Math.sin(now * 0.008 + sp.position.y * 4) * 0.004;
