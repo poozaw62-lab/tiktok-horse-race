@@ -120,6 +120,20 @@
     .b-test { background: #1e88e5; }
     .b-vip { background: #b8860b; color: #fff8dc; }
     .b-rst { background: #c62828; }
+    .err-banner {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      background: rgba(183, 28, 28, 0.92);
+      color: #fff;
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      display: none;
+      max-width: 92vw;
+    }
   </style>
   <script type="importmap">
     {
@@ -148,11 +162,20 @@
     <button class="b-vip" id="btnTestVip">Big Gift (VIP)</button>
     <button class="b-rst" id="btnReset">Reset</button>
   </div>
+  <div class="err-banner" id="errBanner"></div>
   <div id="canvas-wrap"></div>
   <audio id="bgMusicPlayer" loop preload="auto"></audio>
 
   <script type="module">
     import * as THREE from "three";
+
+    const errBanner = document.getElementById("errBanner");
+    function showError(msg) {
+      errBanner.textContent = `Error: ${msg}`;
+      errBanner.style.display = "block";
+    }
+    window.addEventListener("error", (e) => showError(e.message || "Runtime error"));
+    window.addEventListener("unhandledrejection", (e) => showError(e.reason?.message || "Promise error"));
 
     const BASE_WS_URL = "wss://tiktok-horse-race-srwp.onrender.com";
     const DEFAULT_MUSIC_URL = "";
@@ -164,6 +187,17 @@
       { name: "Lore", avatarUrl: "", diamonds: 299 },
       { name: "yu_919_", avatarUrl: "", diamonds: 10 }
     ];
+
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
 
     // HUD Hide / Show Controller
     const btnHideHud = document.getElementById("btnHideHud");
@@ -471,7 +505,6 @@
     fireLight.position.set(0, -0.45, 3.85);
     scene.add(fireLight);
 
-    // Wood grain texture for the table & legs
     function createWoodTexture(baseRgb = [90, 54, 29], grainAmp = 18) {
       const c = document.createElement("canvas");
       c.width = 512;
@@ -500,7 +533,6 @@
       return tex;
     }
 
-    // Room wall & floor plank texture
     function createRoomPlankTexture() {
       const c = document.createElement("canvas");
       c.width = 512;
@@ -544,7 +576,6 @@
       metalness: 0.05
     });
 
-    // Cozy Room Interior (Back Wall + Floor)
     const roomGroup = new THREE.Group();
     scene.add(roomGroup);
 
@@ -598,7 +629,6 @@
     wallFrameInner.position.set(0, 1.95, -5.66);
     roomGroup.add(wallFrameInner);
 
-    // Machine & Wooden Table Group
     const machineGroup = new THREE.Group();
     scene.add(machineGroup);
 
@@ -672,7 +702,6 @@
     backHousing.position.set(0, 0.08, PAPER_Z0 - PAPER_D * 0.5 - 0.12);
     machineGroup.add(backHousing);
 
-    // Top Paper Bed (2x2 grid for 4 prints, clean cream surface)
     const sheetCanvas = document.createElement("canvas");
     sheetCanvas.width = 1024;
     sheetCanvas.height = 1024;
@@ -698,7 +727,6 @@
     topPaper.receiveShadow = true;
     machineGroup.add(topPaper);
 
-    // Long continuous hanging paper strip extending down below
     const hangCanvas = document.createElement("canvas");
     hangCanvas.width = 1024;
     hangCanvas.height = 2048;
@@ -733,7 +761,6 @@
     hangStrip.castShadow = true;
     hangPivot.add(hangStrip);
 
-    // Front Slot Lip & Roll Edge
     const frontLip = new THREE.Mesh(
       new THREE.BoxGeometry(PAPER_W + 0.16, 0.16, 0.24),
       new THREE.MeshStandardMaterial({ color: 0xd9c7a1, roughness: 0.65 })
@@ -749,7 +776,6 @@
     frontCurlRoll.position.set(0, -0.14, PAPER_FRONT_Z + 0.09);
     machineGroup.add(frontCurlRoll);
 
-    // Side Rails
     const railX = PAPER_W * 0.5 + 0.14;
     const railLen = PAPER_D + 0.28;
     const railMat = new THREE.MeshStandardMaterial({ color: 0xcfd8dc, metalness: 0.75, roughness: 0.25 });
@@ -762,7 +788,6 @@
     rightRail.position.x = railX;
     machineGroup.add(rightRail);
 
-    // Single Metal Crossbar (X-bar) + Attached Black Laser Printhead
     const carriageAssembly = new THREE.Group();
     carriageAssembly.position.set(0, 0.34, PAPER_Z0 - 0.65);
     machineGroup.add(carriageAssembly);
@@ -799,7 +824,6 @@
     laserDot.visible = false;
     blackHead.add(laserDot);
 
-    // Campfire Scene in the Lower Area
     const campfireGroup = new THREE.Group();
     campfireGroup.position.set(0, -0.62, 3.85);
     scene.add(campfireGroup);
@@ -919,8 +943,7 @@
           const bh = compact ? 30 : 34;
           const by = cy - r - bh - 4;
           ctx.fillStyle = "#b8860b";
-          ctx.beginPath();
-          ctx.roundRect(cx - bw / 2, by, bw, bh, bh / 2);
+          drawRoundedRectPath(ctx, cx - bw / 2, by, bw, bh, bh / 2);
           ctx.fill();
           ctx.lineWidth = 3;
           ctx.strokeStyle = "#ffe066";
