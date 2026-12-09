@@ -40,24 +40,24 @@
     .flag-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(15,23,30,.72);border:1px solid rgba(255,255,255,.45);border-radius:6px;padding:2px 6px;font-size:16px;line-height:1;font-weight:700;white-space:nowrap}
     .score-pill{font-size:11px;background:rgba(255,255,255,.18);color:#fff;padding:1px 5px;border-radius:4px;font-weight:700}
 
-    .horse-svg{width:98px;height:58px;overflow:visible;flex-shrink:0;animation:hBob .36s infinite ease-in-out}
-    .leg-f1{transform-origin:47px 27px;animation:legFront1 .36s infinite ease-in-out}
-    .leg-f2{transform-origin:45px 27px;animation:legFront2 .36s infinite ease-in-out}
+    .horse-svg{width:96px;height:56px;overflow:visible;flex-shrink:0;animation:hBob .36s infinite ease-in-out}
+    .leg-f1{transform-origin:45px 27px;animation:legFront1 .36s infinite ease-in-out}
+    .leg-f2{transform-origin:43px 27px;animation:legFront2 .36s infinite ease-in-out}
     .leg-b1{transform-origin:24px 27px;animation:legBack1 .36s infinite ease-in-out}
     .leg-b2{transform-origin:22px 27px;animation:legBack2 .36s infinite ease-in-out}
     .mane-flow,.tail-flow{animation:hFlow .36s infinite ease-in-out}
-    .mane-flow{transform-origin:47px 13px}
+    .mane-flow{transform-origin:44px 14px}
     .tail-flow{transform-origin:20px 22px}
 
     .runner.moving .horse-svg,.runner.moving .leg-f1,.runner.moving .leg-f2,.runner.moving .leg-b1,.runner.moving .leg-b2,.runner.moving .mane-flow,.runner.moving .tail-flow{animation-duration:.22s}
     .runner.boosting .horse-svg,.runner.boosting .leg-f1,.runner.boosting .leg-f2,.runner.boosting .leg-b1,.runner.boosting .leg-b2,.runner.boosting .mane-flow,.runner.boosting .tail-flow{animation-duration:.15s}
 
-    @keyframes hBob{0%,100%{transform:translateY(0px) rotate(1deg)}50%{transform:translateY(-3.5px) rotate(2.5deg)}}
-    @keyframes legFront1{0%,100%{transform:rotate(18deg)}50%{transform:rotate(-24deg)}}
-    @keyframes legFront2{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(20deg)}}
-    @keyframes legBack1{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(18deg)}}
-    @keyframes legBack2{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}
-    @keyframes hFlow{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-10deg)}}
+    @keyframes hBob{0%,100%{transform:translateY(0px) rotate(1deg)}50%{transform:translateY(-3px) rotate(2deg)}}
+    @keyframes legFront1{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-18deg)}}
+    @keyframes legFront2{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(15deg)}}
+    @keyframes legBack1{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(14deg)}}
+    @keyframes legBack2{0%,100%{transform:rotate(12deg)}50%{transform:rotate(-12deg)}}
+    @keyframes hFlow{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-8deg)}}
 
     .finish-line{position:absolute;top:0;bottom:0;right:36px;width:14px;z-index:4;background-image:linear-gradient(45deg,#fff 25%,transparent 25%),linear-gradient(-45deg,#fff 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#111 75%),linear-gradient(-45deg,transparent 75%,#111 75%);background-size:14px 14px;background-color:#111;opacity:.9}
     .photo-finish-banner{display:none;position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.58);align-items:center;justify-content:center;flex-direction:column;text-align:center;backdrop-filter:blur(2px)}
@@ -114,72 +114,69 @@
     ];
 
     const HORSES = [
-      { id: 1,  code: "ID", name: "INDONESIA", flag: "🇮🇩", giftIcon: "💋", giftName: "Blow a kiss",       glow: "#ffffff", score: 0, progress: 0, gifts: [] },
-      { id: 2,  code: "VN", name: "VIETNAM",   flag: "🇻🇳", giftIcon: "🥰", giftName: "Love you so much",  glow: "#fff8dc", score: 0, progress: 0, gifts: [] },
-      { id: 3,  code: "PH", name: "FILIPINA",  flag: "🇵🇭", giftIcon: "🧋", giftName: "Drink",             glow: "#f3e5ff", score: 0, progress: 0, gifts: [] },
-      { id: 4,  code: "TH", name: "THAILAND",  flag: "🇹🇭", giftIcon: "🐱", giftName: "Community Gift",    glow: "#e0fbff", score: 0, progress: 0, gifts: [] },
-      { id: 5,  code: "TW", name: "TAIWAN",    flag: "🇹🇼", giftIcon: "🧰", giftName: "Treasure Box",      glow: "#fff2dc", score: 0, progress: 0, gifts: [] },
-      { id: 6,  code: "GT", name: "GUATEMALA", flag: "🇬🇹", giftIcon: "🌴", giftName: "South Coast Vibes", glow: "#e8fff2", score: 0, progress: 0, gifts: [] },
-      { id: 7,  code: "MM", name: "MYANMAR",   flag: "🇲🇲", giftIcon: "❤️", giftName: "Heart Me",          glow: "#fffde0", score: 0, progress: 0, gifts: [] },
-      { id: 8,  code: "AU", name: "AUSTRALIA", flag: "🇦🇺", giftIcon: "🍦", giftName: "Ice Cream",         glow: "#e6f4ff", score: 0, progress: 0, gifts: [] },
-      { id: 9,  code: "UK", name: "UK",        flag: "🇬🇧", giftIcon: "🎮", giftName: "GG",                glow: "#ffffff", score: 0, progress: 0, gifts: [] },
-      { id: 10, code: "HN", name: "HONDURAS",  flag: "🇭🇳", giftIcon: "🌞", giftName: "Good Evening",      glow: "#ecffed", score: 0, progress: 0, gifts: [] },
-      { id: 11, code: "MX", name: "MEXICO",    flag: "🇲🇽", giftIcon: "⭐", giftName: "You're awesome",    glow: "#fff7e0", score: 0, progress: 0, gifts: [] },
-      { id: 12, code: "US", name: "USA",       flag: "🇺🇸", giftIcon: "🍊", giftName: "Orange Juice",      glow: "#f0ebff", score: 0, progress: 0, gifts: [] }
+      { id: 1,  code: "ID", name: "INDONESIA", flag: "🇮🇩", giftIcon: "💋", giftName: "Blow a kiss",       glow: "#ff6ec7", tint: "#ffe4f2", score: 0, progress: 0, gifts: [] },
+      { id: 2,  code: "VN", name: "VIETNAM",   flag: "🇻🇳", giftIcon: "🥰", giftName: "Love you so much",  glow: "#ffd54f", tint: "#fff7dc", score: 0, progress: 0, gifts: [] },
+      { id: 3,  code: "PH", name: "FILIPINA",  flag: "🇵🇭", giftIcon: "🧋", giftName: "Drink",             glow: "#e040fb", tint: "#f8e6ff", score: 0, progress: 0, gifts: [] },
+      { id: 4,  code: "TH", name: "THAILAND",  flag: "🇹🇭", giftIcon: "🐱", giftName: "Community Gift",    glow: "#00e5ff", tint: "#e0fbff", score: 0, progress: 0, gifts: [] },
+      { id: 5,  code: "TW", name: "TAIWAN",    flag: "🇹🇼", giftIcon: "🧰", giftName: "Treasure Box",      glow: "#ff9100", tint: "#fff0dc", score: 0, progress: 0, gifts: [] },
+      { id: 6,  code: "GT", name: "GUATEMALA", flag: "🇬🇹", giftIcon: "🌴", giftName: "South Coast Vibes", glow: "#00e676", tint: "#e4fff0", score: 0, progress: 0, gifts: [] },
+      { id: 7,  code: "MM", name: "MYANMAR",   flag: "🇲🇲", giftIcon: "❤️", giftName: "Heart Me",          glow: "#ffea00", tint: "#fffde0", score: 0, progress: 0, gifts: [] },
+      { id: 8,  code: "AU", name: "AUSTRALIA", flag: "🇦🇺", giftIcon: "🍦", giftName: "Ice Cream",         glow: "#40c4ff", tint: "#e6f6ff", score: 0, progress: 0, gifts: [] },
+      { id: 9,  code: "UK", name: "UK",        flag: "🇬🇧", giftIcon: "🎮", giftName: "GG",                glow: "#ff5252", tint: "#ffe6e6", score: 0, progress: 0, gifts: [] },
+      { id: 10, code: "HN", name: "HONDURAS",  flag: "🇭🇳", giftIcon: "🌞", giftName: "Good Evening",      glow: "#69f0ae", tint: "#ecffed", score: 0, progress: 0, gifts: [] },
+      { id: 11, code: "MX", name: "MEXICO",    flag: "🇲🇽", giftIcon: "⭐", giftName: "You're awesome",    glow: "#ffd740", tint: "#fff7e0", score: 0, progress: 0, gifts: [] },
+      { id: 12, code: "US", name: "USA",       flag: "🇺🇸", giftIcon: "🍊", giftName: "Orange Juice",      glow: "#b388ff", tint: "#f2ebff", score: 0, progress: 0, gifts: [] }
     ];
 
     function createHorseSVG(h, idx = 0) {
       const g = h.glow || "#ffffff";
+      const t = h.tint || "#f5f8fc";
       const gradId = `hGrad-${h.id}-${idx}`;
-      return `<svg class="horse-svg" viewBox="0 0 98 58" style="filter:drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 11px ${g})">
+      return `<svg class="horse-svg" viewBox="0 0 96 56" style="filter:drop-shadow(0 0 4px rgba(255,255,255,.95)) drop-shadow(0 0 9px ${g})">
         <defs>
-          <linearGradient id="${gradId}" x1="0%" y1="0%" x2="0%" y2="100%">
+          <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="70%" stop-color="#f6f9fc"/>
-            <stop offset="100%" stop-color="#dfe7f0"/>
+            <stop offset="55%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="${t}"/>
           </linearGradient>
         </defs>
 
-        <!-- Slender flowing tail -->
-        <path class="tail-flow" d="M20.5 22.5 C12.5 18 4.2 17.5 -2.5 26.5 C3.5 24.5 9.2 24.5 16.5 25.5 C10.8 29.8 7.5 34.8 7.8 40.2 C12.5 34.2 16.8 29.2 21.8 24.5 Z" fill="url(#${gradId})"/>
+        <!-- Flowing tail -->
+        <path class="tail-flow" d="M21 23 C13.5 18.5 6.5 19.5 1.5 29.5 C7.2 26.8 12.8 25.6 18.8 25.2 C14.5 29.8 12.5 34.2 13.8 38.2 C17.5 32.5 19.8 27.8 21.5 23.8 Z" fill="url(#${gradId})"/>
 
-        <!-- Hind leg 2 (distinct hock joint + hoof) -->
+        <!-- Hind leg 2 (joint + hoof) -->
         <g class="leg-b2">
-          <path d="M23 27 L17.5 34.5 L14.8 38.5 L11.5 44 L13.4 45.2 L16.8 39.8 L19.5 35.8 L24.8 28.2 Z" fill="#e2e9f1"/>
-          <circle cx="17.2" cy="35.2" r="1.4" fill="#eef3f8"/>
-          <circle cx="15.6" cy="39.2" r="1.2" fill="#eef3f8"/>
-          <path d="M11.3 43.8 L13.5 45.1 L12.6 46.8 L10.5 45.5 Z" fill="#ffffff"/>
+          <path d="M23.5 27.5 L18.5 34.5 L15.5 41.5 L17.4 42.4 L20.5 35.6 L25.5 28.4 Z" fill="${t}"/>
+          <circle cx="18.2" cy="35.0" r="1.3" fill="#ffffff"/>
+          <path d="M15.3 41.3 L17.5 42.3 L16.8 43.9 L14.7 42.9 Z" fill="#ffffff"/>
         </g>
 
-        <!-- Hind leg 1 (distinct hock joint + hoof) -->
+        <!-- Hind leg 1 (joint + hoof) -->
         <g class="leg-b1">
-          <path d="M25.5 27 L20.5 35.5 L18.2 39.8 L15.5 45.8 L17.5 46.6 L20.4 40.8 L22.8 36.8 L27.5 28.2 Z" fill="url(#${gradId})"/>
-          <circle cx="20.2" cy="36.2" r="1.4" fill="#ffffff"/>
-          <circle cx="19.0" cy="40.3" r="1.2" fill="#ffffff"/>
-          <path d="M15.3 45.6 L17.6 46.5 L16.9 48.2 L14.7 47.3 Z" fill="#ffffff"/>
+          <path d="M26 27.5 L21.5 35.5 L19.2 43.2 L21.2 43.9 L23.8 36.5 L28.2 28.4 Z" fill="url(#${gradId})"/>
+          <circle cx="21.2" cy="36.0" r="1.3" fill="#ffffff"/>
+          <path d="M19.0 43.0 L21.3 43.8 L20.7 45.4 L18.5 44.6 Z" fill="#ffffff"/>
         </g>
 
-        <!-- Fore leg 2 (distinct knee & fetlock joints + hoof) -->
+        <!-- Fore leg 2 (joint + hoof) -->
         <g class="leg-f2">
-          <path d="M45.5 27 L53.5 31.2 L56.8 34.2 L61.5 41.2 L63.3 39.8 L58.8 32.8 L55.2 29.5 L47.2 25.8 Z" fill="#e2e9f1"/>
-          <circle cx="54.2" cy="31.8" r="1.5" fill="#eef3f8"/>
-          <circle cx="57.8" cy="33.5" r="1.2" fill="#eef3f8"/>
-          <path d="M61.3 41.0 L63.4 39.6 L64.9 41.3 L62.8 42.7 Z" fill="#ffffff"/>
+          <path d="M45 27.5 L53 31.5 L61.5 39.5 L63.2 37.9 L55 30.0 L46.8 26.2 Z" fill="${t}"/>
+          <circle cx="53.5" cy="32.0" r="1.3" fill="#ffffff"/>
+          <path d="M61.3 39.3 L63.3 37.8 L64.8 39.4 L62.8 40.9 Z" fill="#ffffff"/>
         </g>
 
-        <!-- Fore leg 1 (distinct knee & fetlock joints + hoof) -->
+        <!-- Fore leg 1 (joint + hoof) -->
         <g class="leg-f1">
-          <path d="M47.5 27 L56.8 30.8 L60.5 34 L66.2 41.8 L68.0 40.3 L62.5 32.5 L58.5 29.2 L49.2 25.5 Z" fill="url(#${gradId})"/>
-          <circle cx="57.5" cy="31.4" r="1.5" fill="#ffffff"/>
-          <circle cx="61.5" cy="33.2" r="1.2" fill="#ffffff"/>
-          <path d="M66.0 41.6 L68.1 40.2 L69.7 41.9 L67.6 43.3 Z" fill="#ffffff"/>
+          <path d="M47 27.5 L56.5 31.2 L66.5 40.5 L68.2 38.9 L58.5 29.6 L48.8 26.0 Z" fill="url(#${gradId})"/>
+          <circle cx="57.0" cy="31.8" r="1.3" fill="#ffffff"/>
+          <path d="M66.3 40.3 L68.3 38.8 L69.8 40.4 L67.8 41.9 Z" fill="#ffffff"/>
         </g>
 
-        <!-- Curved neck + sculpted body + ears + tapered muzzle -->
-        <path d="M20.2 22.5 C22.2 17.2 29.8 16.5 39.5 17.4 C43.2 17.8 45.5 16.5 47.8 12.6 C49.6 9.6 52.2 8.6 55.2 9.4 L56.0 6.4 L57.5 9.6 L58.5 7.0 L59.4 10.2 C62.6 11.2 67.2 12.6 71.8 14.2 C73.2 14.8 73.2 16.4 71.5 17.1 C68.8 18.0 64.8 17.6 61.2 17.0 C57.2 16.4 54.0 16.8 52.4 18.8 C50.8 20.8 50.0 23.8 49.0 26.2 C47.8 29.2 44.2 31.0 37.5 31.0 C28.5 31.0 23.0 29.6 20.0 27.0 C19.0 26.0 19.3 24.2 20.2 22.5 Z" fill="url(#${gradId})"/>
+        <!-- Smooth arched neck, sculpted body, ear & tapered muzzle -->
+        <path d="M20.5 23 C22.5 17.5 30.2 16.8 39.8 17.6 C43.8 18.0 46.2 16.5 48.8 13.2 C51.2 10.2 53.8 9.4 56.5 10.2 L57.4 7.4 L58.8 10.6 C61.8 11.6 66.2 13.0 70.5 14.6 C71.8 15.1 71.8 16.7 70.2 17.3 C67.6 18.2 64.0 17.8 60.5 17.2 C56.8 16.6 54.0 17.0 52.4 19.0 C50.8 21.0 50.0 23.8 49.0 26.2 C47.8 29.0 44.0 30.8 37.5 30.8 C28.8 30.8 23.2 29.5 20.5 27.0 C19.5 26.0 19.7 24.4 20.5 23 Z" fill="url(#${gradId})"/>
 
-        <!-- Sleek mane -->
-        <path class="mane-flow" d="M47.2 13.6 C43.2 11.6 38.5 12.8 35.8 16.0 C39.8 15.0 44.0 15.4 46.8 17.0 Z" fill="#edf2f7"/>
+        <!-- Smooth mane flowing along neck -->
+        <path class="mane-flow" d="M48.2 14.0 C44.5 12.4 40.2 13.6 37.8 16.6 C41.5 15.8 45.2 16.2 47.8 17.5 Z" fill="${t}"/>
       </svg>`;
     }
 
