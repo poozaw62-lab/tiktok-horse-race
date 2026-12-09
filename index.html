@@ -87,7 +87,9 @@
       { name: "Kay", avatarUrl: "" },
       { name: "Brayan", avatarUrl: "" },
       { name: "Lany", avatarUrl: "" },
-      { name: "Leo", avatarUrl: "" }
+      { name: "Leo", avatarUrl: "" },
+      { name: "Mina", avatarUrl: "" },
+      { name: "Alex", avatarUrl: "" }
     ];
 
     const wrap = document.getElementById("canvas-wrap");
@@ -95,8 +97,8 @@
     scene.background = new THREE.Color(0x090a0d);
 
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 5.2, 5.4);
-    camera.lookAt(0, -0.15, 0.35);
+    camera.position.set(0, 5.4, 5.6);
+    camera.lookAt(0, -0.35, 0.55);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -104,45 +106,45 @@
     wrap.appendChild(renderer.domElement);
 
     // Lighting
-    scene.add(new THREE.AmbientLight(0xffffff, 1.25));
+    scene.add(new THREE.AmbientLight(0xffffff, 1.3));
     const dirLight = new THREE.DirectionalLight(0xfff5e4, 1.35);
     dirLight.position.set(2.5, 8.5, 4.5);
     scene.add(dirLight);
-    const fireLight = new THREE.PointLight(0xff7711, 3.2, 9);
-    fireLight.position.set(0, -0.6, 3.4);
+    const fireLight = new THREE.PointLight(0xff7711, 3.6, 10);
+    fireLight.position.set(0, -0.7, 3.5);
     scene.add(fireLight);
 
-    // Upper Wood Background & Lower Dark Ember Scene
+    // Upper Wood Wall & Lower Dark Ember Scene
     const woodWall = new THREE.Mesh(
-      new THREE.BoxGeometry(9.0, 0.3, 6.2),
+      new THREE.BoxGeometry(9.2, 0.3, 6.2),
       new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.85 })
     );
     woodWall.position.set(0, -0.55, -1.25);
     scene.add(woodWall);
 
     const darkFloor = new THREE.Mesh(
-      new THREE.BoxGeometry(9.5, 0.3, 6.0),
-      new THREE.MeshStandardMaterial({ color: 0x0b0c0f, roughness: 0.95 })
+      new THREE.BoxGeometry(9.6, 0.3, 6.5),
+      new THREE.MeshStandardMaterial({ color: 0x090a0d, roughness: 0.95 })
     );
-    darkFloor.position.set(0, -0.6, 3.4);
+    darkFloor.position.set(0, -0.65, 3.5);
     scene.add(darkFloor);
 
     // Machine Group
     const machineGroup = new THREE.Group();
     scene.add(machineGroup);
 
-    // Top-back dark roll housing / lip (circled at top in reference)
-    const backRollHousing = new THREE.Mesh(
+    // Top-back dark roll housing
+    const backHousing = new THREE.Mesh(
       new THREE.BoxGeometry(3.45, 0.22, 0.32),
       new THREE.MeshStandardMaterial({ color: 0x171a1f, roughness: 0.65, metalness: 0.25 })
     );
-    backRollHousing.position.set(0, 0.08, -1.58);
-    machineGroup.add(backRollHousing);
+    backHousing.position.set(0, 0.08, -1.58);
+    machineGroup.add(backHousing);
 
-    // Cream Paper Canvas (top deck + hanging front sheet)
+    // Cream Paper Canvas (top deck + long hanging sheet)
     const sheetCanvas = document.createElement("canvas");
     sheetCanvas.width = 1024;
-    sheetCanvas.height = 1536;
+    sheetCanvas.height = 2048;
     const sCtx = sheetCanvas.getContext("2d");
     const sheetTex = new THREE.CanvasTexture(sheetCanvas);
     sheetTex.colorSpace = THREE.SRGBColorSpace;
@@ -160,21 +162,21 @@
       side: THREE.DoubleSide
     });
 
-    // Top horizontal paper sheet
+    // Top horizontal paper bed
     const topPaper = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.06, 3.2), paperMat);
     topPaper.position.set(0, 0.0, 0.05);
     machineGroup.add(topPaper);
 
-    // Front hanging paper flap (bends down over front lip)
+    // Front hanging paper sheet (scrolls down over the front edge into the lower scene)
     const hangPivot = new THREE.Group();
-    hangPivot.position.set(0, -0.02, 1.65);
+    hangPivot.position.set(0, -0.03, 1.65);
     machineGroup.add(hangPivot);
 
-    const hangPaper = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.05, 1.95), paperMat);
-    hangPaper.position.set(0, 0, 0.975);
+    const hangPaper = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.05, 2.8), paperMat);
+    hangPaper.position.set(0, 0, 1.4);
     hangPivot.add(hangPaper);
 
-    // Front Slot Bar + Curved Curl Lip + Slot Opening (circled at bottom in reference)
+    // Front Slot Lip & Roll Edge
     const frontLip = new THREE.Mesh(
       new THREE.BoxGeometry(3.3, 0.16, 0.28),
       new THREE.MeshStandardMaterial({ color: 0xd9c7a1, roughness: 0.65 })
@@ -190,14 +192,7 @@
     frontCurlRoll.position.set(0, -0.15, 1.76);
     machineGroup.add(frontCurlRoll);
 
-    const frontSlotDark = new THREE.Mesh(
-      new THREE.BoxGeometry(2.85, 0.06, 0.12),
-      new THREE.MeshStandardMaterial({ color: 0x1b1714, roughness: 0.9 })
-    );
-    frontSlotDark.position.set(0, -0.11, 1.72);
-    machineGroup.add(frontSlotDark);
-
-    // Gantry Rails + Black Printhead Carriage
+    // Gantry Rails + Dual Bars + Black Printhead Carriage
     const railMat = new THREE.MeshStandardMaterial({ color: 0xcfd8dc, metalness: 0.75, roughness: 0.25 });
     const leftRail = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.5, 16), railMat);
     leftRail.rotation.x = Math.PI / 2;
@@ -233,31 +228,34 @@
     laserDot.visible = false;
     blackHead.add(laserDot);
 
-    // Bottom Embers
+    // Bottom Campfire / Embers
     const sparks = [];
-    const sparkGeo = new THREE.SphereGeometry(0.05, 8, 8);
-    for (let i = 0; i < 20; i++) {
+    const sparkGeo = new THREE.SphereGeometry(0.055, 8, 8);
+    for (let i = 0; i < 24; i++) {
       const sp = new THREE.Mesh(
         sparkGeo,
-        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xff7043 : 0xffca28 })
+        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xff6d00 : 0xffca28 })
       );
-      sp.position.set((Math.random() - 0.5) * 2.2, -0.35 + Math.random() * 0.8, 2.9 + Math.random() * 0.8);
-      sp.userData.v = 0.012 + Math.random() * 0.02;
+      sp.position.set((Math.random() - 0.5) * 2.4, -0.4 + Math.random() * 0.9, 3.1 + Math.random() * 0.9);
+      sp.userData.v = 0.014 + Math.random() * 0.022;
       scene.add(sp);
       sparks.push(sp);
     }
 
+    // Print spots across top sheet & lower hanging sheet
     const PRINT_SPOTS = [
-      { cx: 290, cy: 300, r: 120, x3d: -0.75, z3d: -0.45 },
-      { cx: 734, cy: 300, r: 120, x3d: 0.75,  z3d: -0.45 },
-      { cx: 290, cy: 760, r: 120, x3d: -0.75, z3d: 0.65  },
-      { cx: 734, cy: 760, r: 120, x3d: 0.75,  z3d: 0.65  }
+      { cx: 290, cy: 320,  r: 125, x3d: -0.75, z3d: -0.45 },
+      { cx: 734, cy: 320,  r: 125, x3d: 0.75,  z3d: -0.45 },
+      { cx: 290, cy: 860,  r: 125, x3d: -0.75, z3d: 0.65  },
+      { cx: 734, cy: 860,  r: 125, x3d: 0.75,  z3d: 0.65  },
+      { cx: 290, cy: 1380, r: 125, x3d: -0.75, z3d: 0.65  },
+      { cx: 734, cy: 1380, r: 125, x3d: 0.75,  z3d: 0.65  }
     ];
 
     let printCount = 0;
     let activeJob = null;
-    let hangAngle = 0.16;
-    let targetHangAngle = 0.16;
+    let hangAngle = 0.2;
+    let targetHangAngle = 0.2;
     let hopTimer = 0;
     let autoTimer = null;
 
@@ -273,18 +271,19 @@
     }
 
     async function startPrint({ name = "TikTok User", avatarUrl = "" }) {
-      const slotIdx = printCount % 4;
-      if (printCount > 0 && slotIdx === 0) {
+      const idx = printCount % PRINT_SPOTS.length;
+      if (printCount > 0 && idx === 0) {
         clearCreamCanvas();
-        targetHangAngle = 0.16;
+        targetHangAngle = 0.2;
       }
       printCount++;
 
-      targetHangAngle = Math.min(1.32, 0.28 + slotIdx * 0.26);
+      // Gradually bend & drop the printed paper sheet down toward the lower scene
+      targetHangAngle = Math.min(1.42, 0.35 + (idx + 1) * 0.18);
       hopTimer = 0.24;
 
       const img = await loadAvatar(avatarUrl);
-      const spot = PRINT_SPOTS[slotIdx];
+      const spot = PRINT_SPOTS[idx];
       activeJob = {
         progress: 0,
         spot,
@@ -330,10 +329,10 @@
 
       if (p > 0.55 && name) {
         sCtx.globalAlpha = Math.min(1, (p - 0.55) / 0.45);
-        sCtx.font = "bold 25px sans-serif";
+        sCtx.font = "bold 26px sans-serif";
         sCtx.textAlign = "center";
         sCtx.fillStyle = "#241b14";
-        sCtx.fillText(name, cx, cy + r + 32);
+        sCtx.fillText(name, cx, cy + r + 34);
       }
 
       sCtx.restore();
@@ -365,7 +364,7 @@
       printCount = 0;
       activeJob = null;
       laserDot.visible = false;
-      targetHangAngle = 0.16;
+      targetHangAngle = 0.2;
       clearCreamCanvas();
     }
 
@@ -436,12 +435,12 @@
         machineGroup.position.y = 0;
       }
 
-      fireLight.intensity = 2.8 + Math.sin(now * 0.012) * 0.6;
+      fireLight.intensity = 3.0 + Math.sin(now * 0.012) * 0.6;
       sparks.forEach((sp) => {
         sp.position.y += sp.userData.v;
-        if (sp.position.y > 0.6) {
-          sp.position.y = -0.35;
-          sp.position.x = (Math.random() - 0.5) * 2.2;
+        if (sp.position.y > 0.65) {
+          sp.position.y = -0.4;
+          sp.position.x = (Math.random() - 0.5) * 2.4;
         }
       });
 
