@@ -84,10 +84,10 @@
 
     const WS_URL = "wss://tiktok-horse-race-srwp.onrender.com";
     const SAMPLES = [
-      { name: "Kay", avatarUrl: "" },
+      { name: "yu_919_", avatarUrl: "" },
       { name: "Brayson", avatarUrl: "" },
       { name: "Lore", avatarUrl: "" },
-      { name: "Leo", avatarUrl: "" }
+      { name: "Kay", avatarUrl: "" }
     ];
 
     const wrap = document.getElementById("canvas-wrap");
@@ -113,8 +113,8 @@
     dirLight.shadow.mapSize.set(1024, 1024);
     scene.add(dirLight);
 
-    const fireLight = new THREE.PointLight(0xff7711, 4.5, 11);
-    fireLight.position.set(0, -0.55, 3.85);
+    const fireLight = new THREE.PointLight(0xff6d00, 5.2, 12);
+    fireLight.position.set(0, -0.45, 3.85);
     scene.add(fireLight);
 
     // Realistic Wood Grain Texture
@@ -187,7 +187,7 @@
     backHousing.position.set(0, 0.08, -1.58);
     machineGroup.add(backHousing);
 
-    // Top Paper Bed (stays in place; draws new prints)
+    // Top Paper Bed (draws active print)
     const sheetCanvas = document.createElement("canvas");
     sheetCanvas.width = 1024;
     sheetCanvas.height = 1024;
@@ -213,7 +213,7 @@
     topPaper.receiveShadow = true;
     machineGroup.add(topPaper);
 
-    // Hanging Paper Scroll Strip (shows finished prints curling & hanging downward toward the fire)
+    // Continuous Hanging Paper Strip (accumulates finished prints & hangs downward naturally)
     const hangCanvas = document.createElement("canvas");
     hangCanvas.width = 1024;
     hangCanvas.height = 1024;
@@ -236,11 +236,11 @@
 
     const hangPivot = new THREE.Group();
     hangPivot.position.set(0, -0.05, 1.66);
-    hangPivot.rotation.x = 0.28;
+    hangPivot.rotation.x = 0.65;
     machineGroup.add(hangPivot);
 
-    const hangStrip = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W, 0.04, 2.0), hangMat);
-    hangStrip.position.set(0, 0, 1.0);
+    const hangStrip = new THREE.Mesh(new THREE.BoxGeometry(PAPER_W, 0.04, 1.95), hangMat);
+    hangStrip.position.set(0, 0, 0.975);
     hangPivot.add(hangStrip);
 
     // Front Slot Lip & Roll Edge
@@ -308,47 +308,62 @@
     laserDot.visible = false;
     blackHead.add(laserDot);
 
-    // Lower Campfire Scene
+    // Lively Campfire Scene (Glowing logs, multi-layered flames, and rising embers)
     const campfireGroup = new THREE.Group();
     campfireGroup.position.set(0, -0.62, 3.85);
     scene.add(campfireGroup);
 
-    const logMat = new THREE.MeshStandardMaterial({ color: 0x3a2010, roughness: 0.9 });
-    for (let i = 0; i < 6; i++) {
-      const angle = (i / 6) * Math.PI * 2;
-      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.15, 10), logMat);
-      log.position.set(Math.cos(angle) * 0.26, 0.06, Math.sin(angle) * 0.26);
-      log.rotation.z = Math.PI / 2.4;
+    const emberGlow = new THREE.Mesh(
+      new THREE.SphereGeometry(0.68, 16, 12),
+      new THREE.MeshBasicMaterial({ color: 0xff5722, transparent: true, opacity: 0.32 })
+    );
+    emberGlow.scale.set(1.25, 0.45, 1.05);
+    emberGlow.position.set(0, 0.14, 0);
+    campfireGroup.add(emberGlow);
+
+    const logMat = new THREE.MeshStandardMaterial({
+      color: 0x3b1e0e,
+      emissive: 0x5c1900,
+      emissiveIntensity: 0.45,
+      roughness: 0.88
+    });
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * Math.PI * 2;
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.105, 1.25, 10), logMat);
+      log.position.set(Math.cos(angle) * 0.28, 0.07, Math.sin(angle) * 0.28);
+      log.rotation.z = Math.PI / 2.35;
       log.rotation.y = angle;
       campfireGroup.add(log);
     }
 
     const flames = [];
-    const flameColors = [0xff3d00, 0xff6d00, 0xffab00, 0xffe57f];
-    for (let i = 0; i < 7; i++) {
+    const flameColors = [0xff2a00, 0xff6a00, 0xffab00, 0xfff176];
+    for (let i = 0; i < 11; i++) {
       const cone = new THREE.Mesh(
-        new THREE.ConeGeometry(0.18 + (i % 3) * 0.05, 0.65 + (i % 4) * 0.16, 12),
+        new THREE.ConeGeometry(0.16 + (i % 3) * 0.055, 0.72 + (i % 4) * 0.18, 14),
         new THREE.MeshBasicMaterial({
           color: flameColors[i % flameColors.length],
           transparent: true,
-          opacity: 0.88
+          opacity: 0.9
         })
       );
-      cone.position.set((i - 3) * 0.11, 0.34, ((i % 3) - 1) * 0.1);
-      cone.userData.phase = i * 0.9;
+      cone.position.set((i - 5) * 0.085, 0.38 + (i % 3) * 0.06, ((i % 3) - 1) * 0.11);
+      cone.userData.phase = i * 0.75;
+      cone.userData.baseX = cone.position.x;
       campfireGroup.add(cone);
       flames.push(cone);
     }
 
     const sparks = [];
     const sparkGeo = new THREE.SphereGeometry(0.045, 8, 8);
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 28; i++) {
       const sp = new THREE.Mesh(
         sparkGeo,
-        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xff6d00 : 0xffca28 })
+        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xff6d00 : 0xffd54f })
       );
-      sp.position.set((Math.random() - 0.5) * 1.3, 0.2 + Math.random() * 0.9, (Math.random() - 0.5) * 0.9);
-      sp.userData.v = 0.012 + Math.random() * 0.018;
+      sp.position.set((Math.random() - 0.5) * 1.4, 0.2 + Math.random() * 1.1, (Math.random() - 0.5) * 0.95);
+      sp.userData.v = 0.015 + Math.random() * 0.022;
+      sp.userData.drift = (Math.random() - 0.5) * 0.008;
       campfireGroup.add(sp);
       sparks.push(sp);
     }
@@ -361,21 +376,17 @@
       return { x, z };
     }
 
+    // Center focus spot for crisp, prominent print matching IMG_8873
     const PRINT_SPOTS = [
-      { cx: 280, cy: 265, r: 120 },
-      { cx: 744, cy: 265, r: 120 },
-      { cx: 280, cy: 735, r: 120 },
-      { cx: 744, cy: 735, r: 120 }
+      { cx: 512, cy: 430, r: 135 }
     ];
 
-    let printCount = 0;
     let activeJob = null;
     let queue = [];
     let autoTimer = null;
 
-    // Hanging paper scroll angle & scale so finished prints visibly hang downward from the front lip
-    let hangAngle = 0.35;
-    let targetHangAngle = 0.35;
+    let hangAngle = 0.65;
+    let targetHangAngle = 0.65;
 
     function loadAvatar(url) {
       return new Promise((resolve) => {
@@ -388,24 +399,30 @@
       });
     }
 
-    function pushFinishedPrintToHangingScroll(spot, name, img) {
-      // Shift previous hanging print down/up as new finished print hangs down
+    function appendFinishedPrintToHangingScroll(name, img) {
+      // Scroll existing hanging prints downward smoothly without wiping/deleting the paper
+      const temp = document.createElement("canvas");
+      temp.width = hangCanvas.width;
+      temp.height = hangCanvas.height;
+      temp.getContext("2d").drawImage(hangCanvas, 0, 0);
+
       hCtx.fillStyle = "#f2e7cc";
       hCtx.fillRect(0, 0, hangCanvas.width, hangCanvas.height);
+      hCtx.drawImage(temp, 0, 260);
 
       const hcx = 512;
-      const hcy = 340;
-      const hr = 145;
+      const hcy = 155;
+      const hr = 88;
 
       hCtx.save();
       hCtx.beginPath();
       hCtx.arc(hcx, hcy, hr, 0, Math.PI * 2);
-      hCtx.lineWidth = 7;
+      hCtx.lineWidth = 5;
       hCtx.strokeStyle = "#3a2b22";
       hCtx.stroke();
 
       hCtx.beginPath();
-      hCtx.arc(hcx, hcy, hr - 5, 0, Math.PI * 2);
+      hCtx.arc(hcx, hcy, hr - 3, 0, Math.PI * 2);
       hCtx.clip();
 
       if (img) {
@@ -414,7 +431,7 @@
         hCtx.fillStyle = "#2b2520";
         hCtx.fillRect(hcx - hr, hcy - hr, hr * 2, hr * 2);
         hCtx.fillStyle = "#f5edd6";
-        hCtx.font = "bold 72px sans-serif";
+        hCtx.font = "bold 46px sans-serif";
         hCtx.textAlign = "center";
         hCtx.textBaseline = "middle";
         hCtx.fillText((name[0] || "T").toUpperCase(), hcx, hcy + 2);
@@ -422,14 +439,14 @@
       hCtx.restore();
 
       if (name) {
-        hCtx.font = "bold 32px sans-serif";
+        hCtx.font = "bold 24px sans-serif";
         hCtx.textAlign = "center";
         hCtx.fillStyle = "#241b14";
-        hCtx.fillText(name, hcx, hcy + hr + 42);
+        hCtx.fillText(name, hcx, hcy + hr + 28);
       }
 
       hangTex.needsUpdate = true;
-      targetHangAngle = 1.28;
+      targetHangAngle = Math.min(1.42, targetHangAngle + 0.16);
     }
 
     function enqueuePrint(item) {
@@ -440,15 +457,11 @@
     async function processNextInQueue() {
       if (activeJob || queue.length === 0) return;
 
-      const idx = printCount % PRINT_SPOTS.length;
-      if (printCount > 0 && idx === 0) {
-        clearCreamCanvas();
-      }
-      printCount++;
-
       const item = queue.shift();
+      clearCreamCanvas();
+
       const img = await loadAvatar(item.avatarUrl);
-      const spot = PRINT_SPOTS[idx];
+      const spot = PRINT_SPOTS[0];
       const center3D = canvasTo3D(spot.cx, spot.cy);
 
       activeJob = {
@@ -465,16 +478,16 @@
       const p = Math.min(1, job.progress);
       const { cx, cy, r } = job.spot;
 
-      if (p <= 0.45) {
-        const t = p / 0.45;
+      if (p <= 0.42) {
+        const t = p / 0.42;
         const angle = -Math.PI / 2 + Math.PI * 2 * t;
         return {
           lx: cx + Math.cos(angle) * r,
           ly: cy + Math.sin(angle) * r
         };
       }
-      if (p <= 0.85) {
-        const t = (p - 0.45) / 0.40;
+      if (p <= 0.82) {
+        const t = (p - 0.42) / 0.40;
         const angle = t * Math.PI * 6;
         const rad = r * 0.82 * (1 - t * 0.85);
         return {
@@ -482,10 +495,10 @@
           ly: cy + Math.sin(angle) * rad
         };
       }
-      const t = (p - 0.85) / 0.15;
+      const t = (p - 0.82) / 0.18;
       return {
-        lx: cx - r * 0.85 + r * 1.7 * t,
-        ly: cy + r + 32
+        lx: cx - r * 0.9 + r * 1.8 * t,
+        ly: cy + r + 42
       };
     }
 
@@ -496,15 +509,15 @@
 
       sCtx.save();
 
-      const circleFrac = Math.min(1, p / 0.45);
+      const circleFrac = Math.min(1, p / 0.42);
       sCtx.beginPath();
       sCtx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * circleFrac);
       sCtx.lineWidth = 6;
       sCtx.strokeStyle = "#3a2b22";
       sCtx.stroke();
 
-      if (p > 0.35) {
-        const fillFrac = Math.min(1, (p - 0.35) / 0.53);
+      if (p > 0.32) {
+        const fillFrac = Math.min(1, (p - 0.32) / 0.52);
         sCtx.save();
         sCtx.beginPath();
         sCtx.arc(cx, cy, r - 4, 0, Math.PI * 2);
@@ -517,7 +530,7 @@
           sCtx.fillStyle = "#2b2520";
           sCtx.fillRect(cx - r, cy - r, r * 2, r * 2);
           sCtx.fillStyle = "#f5edd6";
-          sCtx.font = "bold 62px sans-serif";
+          sCtx.font = "bold 66px sans-serif";
           sCtx.textAlign = "center";
           sCtx.textBaseline = "middle";
           sCtx.fillText((name[0] || "T").toUpperCase(), cx, cy + 2);
@@ -525,12 +538,12 @@
         sCtx.restore();
       }
 
-      if (p > 0.82 && name) {
-        sCtx.globalAlpha = Math.min(1, (p - 0.82) / 0.18);
-        sCtx.font = "bold 26px sans-serif";
+      if (p > 0.78 && name) {
+        sCtx.globalAlpha = Math.min(1, (p - 0.78) / 0.22);
+        sCtx.font = "italic bold 34px Georgia, serif";
         sCtx.textAlign = "center";
-        sCtx.fillStyle = "#241b14";
-        sCtx.fillText(name, cx, cy + r + 34);
+        sCtx.fillStyle = "#3b2319";
+        sCtx.fillText(`Big hug and thanks, ${name}!`, cx, cy + r + 42);
       }
 
       sCtx.restore();
@@ -554,15 +567,14 @@
       btn.textContent = "Stop Auto";
       btn.classList.add("on");
       runSample();
-      autoTimer = setInterval(runSample, 2200);
+      autoTimer = setInterval(runSample, 1750);
     }
 
     function resetAll() {
       if (autoTimer) toggleAuto();
       queue = [];
-      printCount = 0;
       activeJob = null;
-      targetHangAngle = 0.35;
+      targetHangAngle = 0.65;
       laserBeam.visible = false;
       laserDot.visible = false;
       clearCreamCanvas();
@@ -609,7 +621,7 @@
       const dt = Math.min(0.05, (now - prev) / 1000);
       prev = now;
 
-      hangAngle += (targetHangAngle - hangAngle) * Math.min(1, dt * 3.5);
+      hangAngle += (targetHangAngle - hangAngle) * Math.min(1, dt * 3.8);
       hangPivot.rotation.x = hangAngle;
 
       if (activeJob) {
@@ -618,16 +630,17 @@
           const dx = startPt.x - blackHead.position.x;
           const dz = startPt.z - carriageAssembly.position.z;
 
-          blackHead.position.x += dx * Math.min(1, dt * 10);
-          carriageAssembly.position.z += dz * Math.min(1, dt * 10);
+          blackHead.position.x += dx * Math.min(1, dt * 16);
+          carriageAssembly.position.z += dz * Math.min(1, dt * 16);
 
-          if (Math.hypot(dx, dz) < 0.035) {
+          if (Math.hypot(dx, dz) < 0.04) {
             activeJob.phase = "drawing";
             laserBeam.visible = true;
             laserDot.visible = true;
           }
         } else if (activeJob.phase === "drawing") {
-          activeJob.progress += dt * 0.72;
+          // Faster laser plotting speed
+          activeJob.progress += dt * 1.45;
           const { lx, ly } = getLaserCanvasPoint(activeJob);
           const target3D = canvasTo3D(lx, ly);
 
@@ -642,23 +655,32 @@
             laserBeam.visible = false;
             laserDot.visible = false;
 
-            pushFinishedPrintToHangingScroll(finishedJob.spot, finishedJob.name, finishedJob.img);
+            appendFinishedPrintToHangingScroll(finishedJob.name, finishedJob.img);
             processNextInQueue();
           }
         }
       }
 
-      flames.forEach((f) => {
-        const t = now * 0.008 + f.userData.phase;
-        f.scale.y = 0.85 + Math.sin(t * 1.7) * 0.25;
-        f.rotation.z = Math.sin(t) * 0.14;
+      flames.forEach((f, idx) => {
+        const t = now * 0.011 + f.userData.phase;
+        f.scale.y = 0.8 + Math.sin(t * 1.9) * 0.32;
+        f.scale.x = 0.9 + Math.cos(t * 1.4) * 0.15;
+        f.rotation.z = Math.sin(t) * 0.18;
+        f.position.x = f.userData.baseX + Math.sin(t * 1.2 + idx) * 0.03;
       });
 
-      fireLight.intensity = 4.0 + Math.sin(now * 0.012) * 0.8;
+      emberGlow.scale.set(
+        1.25 + Math.sin(now * 0.014) * 0.1,
+        0.45 + Math.cos(now * 0.018) * 0.06,
+        1.05
+      );
+
+      fireLight.intensity = 4.6 + Math.sin(now * 0.015) * 1.1;
       sparks.forEach((sp) => {
         sp.position.y += sp.userData.v;
-        if (sp.position.y > 1.35) {
-          sp.position.y = 0.2;
+        sp.position.x += sp.userData.drift + Math.sin(now * 0.008 + sp.position.y * 4) * 0.004;
+        if (sp.position.y > 1.55) {
+          sp.position.y = 0.18;
           sp.position.x = (Math.random() - 0.5) * 1.3;
         }
       });
