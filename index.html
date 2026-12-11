@@ -3,36 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Live Horse Race Track</title>
+  <title>TikTok Live Country Horse Race</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      background: radial-gradient(circle at 50% 25%, #1d4623 0%, #102814 60%, #08150b 100%);
+      background: #14181b;
       color: #fff;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       min-height: 100vh;
-      gap: 10px;
-      padding: 12px;
+      padding: 8px;
+      gap: 8px;
     }
     .hud {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      background: rgba(12, 18, 22, 0.9);
+      gap: 5px;
+      background: rgba(15, 20, 26, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.16);
-      padding: 8px 12px;
-      border-radius: 12px;
-      backdrop-filter: blur(6px);
+      padding: 6px 10px;
+      border-radius: 10px;
+      max-width: 98vw;
+      z-index: 10;
     }
     .badge {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 3px 8px;
       border-radius: 999px;
       background: rgba(255, 82, 82, 0.22);
       color: #ff8a80;
@@ -43,37 +44,40 @@
     }
     input {
       background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       color: #fff;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      width: 195px;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      width: 185px;
       outline: none;
     }
     button {
       border: none;
-      border-radius: 8px;
-      padding: 6px 11px;
-      font-size: 12px;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 11px;
       font-weight: 700;
       color: #fff;
       cursor: pointer;
     }
     .b-conn { background: #00897b; }
-    .b-th { background: #1e88e5; }
-    .b-id { background: #e53935; }
-    .b-ph { background: #3949ab; }
     .b-auto { background: #2e7d32; }
     .b-auto.on { background: #ef6c00; }
-    .b-rst { background: #6d4c41; }
+    .b-boost { background: #1e88e5; }
+    .b-rst { background: #c62828; }
+    .stage-wrap {
+      width: min(94vw, 460px);
+      aspect-ratio: 9 / 14;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      background: #22282d;
+    }
     canvas {
-      width: min(96vw, 980px);
-      aspect-ratio: 16 / 9;
-      border-radius: 16px;
-      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
-      background: #1d5c25;
-      border: 2px solid rgba(255, 255, 255, 0.14);
+      width: 100%;
+      height: 100%;
+      display: block;
     }
   </style>
 </head>
@@ -81,66 +85,56 @@
   <div class="hud">
     <span id="wsBadge" class="badge">Disconnected</span>
     <input id="wsUrlInput" type="text" value="wss://tiktok-horse-race-2.onrender.com" placeholder="wss://..." />
-    <button class="b-conn" id="btnConnect">Connect WS</button>
-    <button class="b-th" id="btnTH">🇹🇭 THAILAND</button>
-    <button class="b-id" id="btnID">🇮🇩 INDONESIA</button>
-    <button class="b-ph" id="btnPH">🇵🇭 FILIPINA</button>
+    <button class="b-conn" id="btnConnect">Connect</button>
+    <button class="b-boost" id="btnRandomGift">Test Gift</button>
     <button class="b-auto" id="btnAuto">Auto Race</button>
     <button class="b-rst" id="btnReset">Reset</button>
   </div>
 
-  <canvas id="raceCanvas" width="1280" height="720"></canvas>
+  <div class="stage-wrap">
+    <canvas id="gameCanvas" width="540" height="840"></canvas>
+  </div>
 
   <script>
     (function () {
-      const canvas = document.getElementById("raceCanvas");
+      const canvas = document.getElementById("gameCanvas");
       const ctx = canvas.getContext("2d");
       const wsBadge = document.getElementById("wsBadge");
       const wsUrlInput = document.getElementById("wsUrlInput");
 
-      const horses = [
-        { id: "THAILAND", name: "THAILAND", flag: "🇹🇭", coat: "#6d3b1e", mane: "#231208", badgeColor: "#1e88e5", progress: 0, displayProgress: 0, stride: 0 },
-        { id: "INDONESIA", name: "INDONESIA", flag: "🇮🇩", coat: "#8b4513", mane: "#1a0e07", badgeColor: "#e53935", progress: 0, displayProgress: 0, stride: 0 },
-        { id: "FILIPINA", name: "FILIPINA", flag: "🇵🇭", coat: "#5a3219", mane: "#190c05", badgeColor: "#3949ab", progress: 0, displayProgress: 0, stride: 0 }
+      const lanes = [
+        { id: "JP", label: "JAPAN", flag: "🇯🇵", gift: "🌹", score: 0, progress: 0, disp: 0 },
+        { id: "KR", label: "KOREA", flag: "🇰🇷", gift: "💎", score: 0, progress: 0, disp: 0 },
+        { id: "ID", label: "INDONESIA", flag: "🇮🇩", gift: "❤️", score: 0, progress: 0, disp: 0 },
+        { id: "US", label: "USA", flag: "🇺🇸", gift: "🎁", score: 0, progress: 0, disp: 0 },
+        { id: "MY", label: "MALAYSIA", flag: "🇲🇾", gift: "🧸", score: 0, progress: 0, disp: 0 },
+        { id: "PH", label: "PHILIPPINES", flag: "🇵🇭", gift: "🎀", score: 0, progress: 0, disp: 0 },
+        { id: "CA", label: "CANADA", flag: "🇨🇦", gift: "🪩", score: 0, progress: 0, disp: 0 },
+        { id: "SG", label: "SINGAPORE", flag: "🇸🇬", gift: "🥟", score: 0, progress: 0, disp: 0 }
       ];
 
-      let winner = null;
       let autoTimer = null;
       let socket = null;
-      let dustParticles = [];
+      let winner = null;
 
-      function spawnDust(x, y) {
-        for (let i = 0; i < 4; i++) {
-          dustParticles.push({
-            x: x - 24 - Math.random() * 14,
-            y: y + 26 + (Math.random() - 0.5) * 10,
-            vx: -1.5 - Math.random() * 2,
-            vy: -0.6 - Math.random() * 1.4,
-            r: 4 + Math.random() * 5,
-            alpha: 0.65
-          });
-        }
-      }
-
-      function boostHorse(id, amount = 0.08) {
+      function addPoints(laneId, pts = 10) {
         if (winner) return;
-        const h = horses.find((item) => item.id === id) || horses[0];
-        h.progress = Math.min(1, h.progress + amount);
-        h.stride += 1.4;
-        if (h.progress >= 1 && !winner) {
-          winner = h;
+        const lane = lanes.find((l) => l.id === laneId) || lanes[0];
+        lane.score += pts;
+        lane.progress = Math.min(1, lane.progress + Math.max(0.03, pts / 180));
+        if (lane.progress >= 1 && !winner) {
+          winner = lane;
           if (autoTimer) toggleAuto();
         }
       }
 
-      function resetRace() {
+      function resetAll() {
         if (autoTimer) toggleAuto();
         winner = null;
-        dustParticles = [];
-        horses.forEach((h) => {
-          h.progress = 0;
-          h.displayProgress = 0;
-          h.stride = 0;
+        lanes.forEach((l) => {
+          l.score = 0;
+          l.progress = 0;
+          l.disp = 0;
         });
       }
 
@@ -156,212 +150,200 @@
         btn.textContent = "Stop Auto";
         btn.classList.add("on");
         autoTimer = setInterval(() => {
-          const pick = horses[Math.floor(Math.random() * horses.length)];
-          boostHorse(pick.id, 0.05 + Math.random() * 0.06);
+          const pick = lanes[Math.floor(Math.random() * lanes.length)];
+          addPoints(pick.id, [5, 10, 15, 25][Math.floor(Math.random() * 4)]);
         }, 420);
       }
 
-      function drawFence(y) {
+      function drawTopRankBar() {
         ctx.save();
-        ctx.fillStyle = "#f5f5f5";
-        ctx.fillRect(20, y - 6, canvas.width - 40, 5);
-        ctx.fillStyle = "#e0e0e0";
-        for (let x = 36; x < canvas.width - 30; x += 68) {
-          ctx.fillRect(x, y - 16, 8, 18);
-        }
+        ctx.fillStyle = "#2b3036";
+        ctx.fillRect(0, 0, canvas.width, 64);
+
+        const sorted = [...lanes].sort((a, b) => b.score - a.score).slice(0, 3);
+        const medals = ["🥇", "🥈", "🥉"];
+
+        sorted.forEach((item, i) => {
+          const x = 22 + i * 168;
+          const y = 14;
+          ctx.fillStyle = "rgba(255,255,255,0.08)";
+          ctx.beginPath();
+          ctx.roundRect(x, y, 156, 36, 18);
+          ctx.fill();
+
+          ctx.font = "16px sans-serif";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(medals[i], x + 8, y + 19);
+
+          ctx.font = "18px sans-serif";
+          ctx.fillText(item.flag, x + 34, y + 19);
+
+          ctx.fillStyle = "#ffe082";
+          ctx.font = "bold 15px sans-serif";
+          ctx.fillText(`${item.score}`, x + 64, y + 19);
+
+          ctx.fillStyle = "#ffca28";
+          ctx.font = "14px sans-serif";
+          ctx.fillText("👑", x + 122, y + 18);
+        });
+
         ctx.restore();
       }
 
-      function drawHorse(h, x, y, timeSec) {
-        const moving = Math.abs(h.progress - h.displayProgress) > 0.002 || (!winner && h.progress > 0 && h.progress < 1);
-        const phase = moving ? timeSec * 16 + h.stride : 0;
-        const bob = moving ? Math.sin(phase * 2) * 4 : 0;
-        const legSwing = moving ? Math.sin(phase) * 14 : 0;
+      function drawMountains() {
+        const top = 64;
+        const h = 84;
+        ctx.save();
+        const sky = ctx.createLinearGradient(0, top, 0, top + h);
+        sky.addColorStop(0, "#cfe9ff");
+        sky.addColorStop(1, "#eaf6ff");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, top, canvas.width, h);
+
+        // တောင်တန်းနောက်ခံ
+        ctx.fillStyle = "#7c8fa6";
+        ctx.beginPath();
+        ctx.moveTo(0, top + h);
+        ctx.lineTo(95, top + 24);
+        ctx.lineTo(195, top + h);
+        ctx.lineTo(315, top + 16);
+        ctx.lineTo(445, top + h);
+        ctx.lineTo(540, top + 34);
+        ctx.lineTo(540, top + h);
+        ctx.closePath();
+        ctx.fill();
+
+        // နှင်းဖုံးထိပ်ပိုင်း
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(95, top + 24);
+        ctx.lineTo(74, top + 45);
+        ctx.lineTo(116, top + 45);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(315, top + 16);
+        ctx.lineTo(286, top + 44);
+        ctx.lineTo(344, top + 44);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawMiniHorse(x, y, phase, flag) {
+        const bob = Math.sin(phase) * 2.2;
+        const leg = Math.sin(phase * 1.4) * 5;
 
         ctx.save();
         ctx.translate(x, y + bob);
 
-        // အရိပ်
-        ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+        // အလံ badge သေးသေး
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
         ctx.beginPath();
-        ctx.ellipse(0, 34, 34, 8, 0, 0, Math.PI * 2);
+        ctx.roundRect(-34, -12, 22, 16, 4);
         ctx.fill();
-
-        // ခြေထောက် ၄ ချောင်း
-        ctx.strokeStyle = h.coat;
-        ctx.lineWidth = 7;
-        ctx.lineCap = "round";
-
-        // နောက်ခြေ
-        ctx.beginPath();
-        ctx.moveTo(-18, 10);
-        ctx.lineTo(-26 - legSwing * 0.6, 30);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(-10, 10);
-        ctx.lineTo(-14 + legSwing * 0.6, 30);
-        ctx.stroke();
-
-        // ရှေ့ခြေ
-        ctx.beginPath();
-        ctx.moveTo(14, 10);
-        ctx.lineTo(22 + legSwing * 0.7, 30);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(20, 10);
-        ctx.lineTo(16 - legSwing * 0.7, 30);
-        ctx.stroke();
-
-        // အမြီး
-        ctx.strokeStyle = h.mane;
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.moveTo(-26, -2);
-        ctx.quadraticCurveTo(-40, -6 + Math.sin(phase) * 5, -36, 14);
-        ctx.stroke();
-
-        // ကိုယ်ထည်
-        ctx.fillStyle = h.coat;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 28, 15, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // လည်ပင်းနဲ့ ဦးခေါင်း
-        ctx.beginPath();
-        ctx.moveTo(16, -8);
-        ctx.lineTo(31, -24);
-        ctx.lineTo(42, -16);
-        ctx.lineTo(28, 2);
-        ctx.closePath();
-        ctx.fill();
-
-        // လည်ဆံမွှေး
-        ctx.strokeStyle = h.mane;
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(16, -10);
-        ctx.lineTo(28, -24);
-        ctx.stroke();
-
-        // မျက်လုံး
-        ctx.fillStyle = "#fff";
-        ctx.beginPath();
-        ctx.arc(31, -18, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        // နိုင်ငံ badge / နာမည် အပေါ်မှာ
-        ctx.fillStyle = h.badgeColor;
-        ctx.beginPath();
-        ctx.roundRect(-42, -48, 84, 22, 10);
-        ctx.fill();
-
-        ctx.fillStyle = "#fff";
-        ctx.font = "bold 12px sans-serif";
+        ctx.font = "12px sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(`${h.flag} ${h.name}`, 0, -37);
+        ctx.fillText(flag, -23, -4);
+
+        // မြင်းခြေထောက်
+        ctx.strokeStyle = "#f5f5f5";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-6, 6);
+        ctx.lineTo(-10 - leg * 0.4, 15);
+        ctx.moveTo(6, 6);
+        ctx.lineTo(10 + leg * 0.4, 15);
+        ctx.stroke();
+
+        // မြင်းကိုယ်ထည် & ဦးခေါင်း
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 13, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(8, -2);
+        ctx.lineTo(16, -12);
+        ctx.lineTo(21, -8);
+        ctx.lineTo(13, 3);
+        ctx.closePath();
+        ctx.fill();
 
         ctx.restore();
       }
 
-      function drawScene(nowMs) {
+      function drawTrackLanes(nowMs) {
         const t = nowMs / 1000;
-        const W = canvas.width;
-        const H = canvas.height;
-        ctx.clearRect(0, 0, W, H);
+        const trackTop = 148;
+        const trackH = canvas.height - trackTop;
+        const laneH = trackH / lanes.length;
+        const startX = 66;
+        const finishX = canvas.width - 36;
 
-        // ကောင်းကင် / ပရိသတ်တန်း အပေါ်ပိုင်း
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, 120);
-        skyGrad.addColorStop(0, "#142918");
-        skyGrad.addColorStop(1, "#224a28");
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, W, 115);
+        lanes.forEach((lane, i) => {
+          const y = trackTop + i * laneH;
 
-        ctx.fillStyle = "#ffd54f";
-        ctx.font = "bold 30px sans-serif";
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        ctx.fillText("🏇 GRAND HORSE RACE ARENA", 28, 42);
+          // မြက်ခင်းစိမ်းလမ်းကြောင်း အလှည့်ကျအရောင်
+          ctx.fillStyle = i % 2 === 0 ? "#4e8a45" : "#457d3d";
+          ctx.fillRect(0, y, canvas.width, laneH);
+
+          // လမ်းကြောင်းခွဲမျဉ်း
+          ctx.strokeStyle = "rgba(255,255,255,0.14)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(canvas.width, y);
+          ctx.stroke();
+
+          // နိုင်ငံအမည် watermark
+          ctx.fillStyle = "rgba(20, 45, 18, 0.28)";
+          ctx.font = "bold 17px sans-serif";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(lane.label, 68 + ((i * 55) % 190), y + laneH * 0.56);
+
+          // ဘယ်ဘက် gift icon
+          ctx.font = "20px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(lane.gift, 24, y + laneH * 0.52);
+
+          // ချောမွေ့စွာ ရှေ့တိုးမယ်
+          lane.disp += (lane.progress - lane.disp) * 0.14;
+          const hx = startX + (finishX - startX) * lane.disp;
+          const hy = y + laneH * 0.52;
+
+          drawMiniHorse(hx, hy, t * 14 + i, lane.flag);
+        });
+
+        // ညာဘက် စစ်တုရင်ကွက် finish line
+        const sq = 8;
+        for (let fy = trackTop; fy < canvas.height; fy += sq) {
+          const row = Math.floor((fy - trackTop) / sq);
+          ctx.fillStyle = row % 2 === 0 ? "#ffffff" : "#141414";
+          ctx.fillRect(finishX + 6, fy, sq, sq);
+          ctx.fillStyle = row % 2 === 0 ? "#141414" : "#ffffff";
+          ctx.fillRect(finishX + 6 + sq, fy, sq, sq);
+        }
 
         if (winner) {
-          ctx.fillStyle = "#69f0ae";
-          ctx.font = "bold 26px sans-serif";
-          ctx.textAlign = "right";
-          ctx.fillText(`🏆 WINNER: ${winner.flag} ${winner.name}`, W - 28, 42);
-        } else {
-          ctx.fillStyle = "rgba(255,255,255,0.75)";
-          ctx.font = "600 18px sans-serif";
-          ctx.textAlign = "right";
-          ctx.fillText("Send Gifts or Click Country to Boost!", W - 28, 42);
-        }
-
-        const startX = 135;
-        const finishX = W - 125;
-        const topY = 120;
-        const laneH = 185;
-
-        drawFence(topY);
-
-        horses.forEach((h, idx) => {
-          const y = topY + idx * laneH;
-
-          // လမ်းကြောင်းမြက်ခင်း
-          ctx.fillStyle = idx % 2 === 0 ? "#2b7a34" : "#246b2c";
-          ctx.fillRect(0, y, W, laneH);
-
-          // မြက်ခင်းအစင်းကြောင်းများ
-          ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
-          for (let gx = 40; gx < W; gx += 90) {
-            ctx.fillRect(gx, y + 12, 36, laneH - 24);
-          }
-
-          // လမ်းကြောင်းဘယ်ဘက် panel
-          ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
-          ctx.fillRect(14, y + 18, 96, laneH - 36);
-          ctx.fillStyle = "#fff";
-          ctx.font = "bold 26px sans-serif";
+          ctx.save();
+          ctx.fillStyle = "rgba(0, 0, 0, 0.68)";
+          ctx.fillRect(40, canvas.height * 0.42, canvas.width - 80, 92);
+          ctx.fillStyle = "#ffd54f";
+          ctx.font = "bold 24px sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText(h.flag, 62, y + laneH * 0.42);
-          ctx.font = "bold 12px sans-serif";
-          ctx.fillText(h.name, 62, y + laneH * 0.68);
-
-          // ချောမွေ့စွာ ရှေ့တိုးစေမယ်
-          h.displayProgress += (h.progress - h.displayProgress) * 0.16;
-          if (Math.abs(h.progress - h.displayProgress) > 0.004 && Math.random() < 0.35) {
-            const hxTemp = startX + (finishX - startX) * h.displayProgress;
-            spawnDust(hxTemp, y + laneH * 0.54);
-          }
-
-          const hx = startX + (finishX - startX) * h.displayProgress;
-          const hy = y + laneH * 0.54;
-          drawHorse(h, hx, hy, t);
-
-          drawFence(y + laneH);
-        });
-
-        // Finish Line (စစ်တုရင်ကွက်မျဉ်း)
-        const sq = 14;
-        for (let fy = topY - 12; fy < topY + horses.length * laneH + 12; fy += sq) {
-          const row = Math.floor((fy - topY) / sq);
-          ctx.fillStyle = row % 2 === 0 ? "#ffffff" : "#111111";
-          ctx.fillRect(finishX, fy, sq, sq);
-          ctx.fillStyle = row % 2 === 0 ? "#111111" : "#ffffff";
-          ctx.fillRect(finishX + sq, fy, sq, sq);
+          ctx.textBaseline = "middle";
+          ctx.fillText(`🏆 WINNER: ${winner.flag} ${winner.label}`, canvas.width / 2, canvas.height * 0.42 + 34);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "600 15px sans-serif";
+          ctx.fillText(`Score: ${winner.score} • Click Reset for Next Race`, canvas.width / 2, canvas.height * 0.42 + 66);
+          ctx.restore();
         }
-
-        // ဖုန်မှုန့် particle များ
-        dustParticles = dustParticles.filter((p) => p.alpha > 0.03);
-        dustParticles.forEach((p) => {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.alpha *= 0.93;
-          ctx.fillStyle = `rgba(222, 184, 135, ${p.alpha})`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
       }
 
       function connectWS() {
@@ -380,20 +362,15 @@
           };
           socket.onmessage = (ev) => {
             try {
-              const data = JSON.parse(ev.data);
-              if (data.type === "reset") {
-                resetRace();
+              const d = JSON.parse(ev.data);
+              if (d.type === "reset") {
+                resetAll();
                 return;
               }
-              if (data.type === "tiktok_gift" || data.giftName) {
-                const text = `${data.giftName || ""} ${data.nickname || data.username || ""}`.toUpperCase();
-                if (text.includes("THAI")) boostHorse("THAILAND", 0.08);
-                else if (text.includes("INDO")) boostHorse("INDONESIA", 0.08);
-                else if (text.includes("FIL") || text.includes("PH")) boostHorse("FILIPINA", 0.08);
-                else {
-                  const pick = horses[Math.floor(Math.random() * horses.length)];
-                  boostHorse(pick.id, 0.07);
-                }
+              if (d.type === "tiktok_gift" || d.giftName) {
+                const pts = Math.max(5, Number(d.diamondCount || 1) * Math.max(1, Number(d.repeatCount || 1)));
+                const pick = lanes[Math.floor(Math.random() * lanes.length)];
+                addPoints(pick.id, pts);
               }
             } catch (e) {}
           };
@@ -411,14 +388,17 @@
       }
 
       document.getElementById("btnConnect").addEventListener("click", connectWS);
-      document.getElementById("btnTH").addEventListener("click", () => boostHorse("THAILAND", 0.08));
-      document.getElementById("btnID").addEventListener("click", () => boostHorse("INDONESIA", 0.08));
-      document.getElementById("btnPH").addEventListener("click", () => boostHorse("FILIPINA", 0.08));
+      document.getElementById("btnRandomGift").addEventListener("click", () => {
+        const pick = lanes[Math.floor(Math.random() * lanes.length)];
+        addPoints(pick.id, 15);
+      });
       document.getElementById("btnAuto").addEventListener("click", toggleAuto);
-      document.getElementById("btnReset").addEventListener("click", resetRace);
+      document.getElementById("btnReset").addEventListener("click", resetAll);
 
       function loop(nowMs) {
-        drawScene(nowMs);
+        drawTopRankBar();
+        drawMountains();
+        drawTrackLanes(nowMs);
         requestAnimationFrame(loop);
       }
       requestAnimationFrame(loop);
