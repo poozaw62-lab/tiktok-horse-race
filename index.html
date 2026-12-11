@@ -3,253 +3,162 @@
 <html lang="my">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Golden Field Horse Race</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>StreamHub Mya - Horse Race</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#102416;color:white;font-family:Arial,sans-serif;text-align:center}
-.hud{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:8px;background:#17291c}
-button,input{padding:8px;border:0;border-radius:7px}
-button{font-weight:bold;color:white;background:#00897b}
-#reset{background:#c62828}
-input{width:190px;background:#eee}
-.stage{width:min(96vw,500px);aspect-ratio:9/16;margin:auto;overflow:hidden;border-radius:12px}
-canvas{width:100%;height:100%;display:block}
-#hint{font-size:12px;padding:8px;color:#caffc7}
+body{margin:0;background:#071b10;color:white;font-family:Arial,sans-serif;overflow:hidden}
+header{height:55px;background:#102b19;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:bold}
+#screen{width:100vw;height:calc(100dvh - 55px);max-width:560px;margin:auto;display:flex;flex-direction:column;background:#17652c}
+#status{height:34px;background:#102b19;text-align:center;font-size:12px;padding:9px}
+#track{position:relative;flex:1;overflow:hidden;background:repeating-linear-gradient(0deg,#278b39 0px,#278b39 28px,#237f34 29px,#237f34 55px)}
+#track:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0px,transparent 25px,#ffffff12 26px,#ffffff12 27px);animation:grass 1.5s linear infinite}
+@keyframes grass{from{background-position:0 0}to{background-position:0 55px}}
+.lane{height:7.69%;min-height:42px;border-bottom:1px dashed #ffffff70;position:relative;overflow:hidden}
+.country{position:absolute;left:5px;top:50%;transform:translateY(-50%);z-index:3;font-size:12px;font-weight:bold;text-shadow:1px 2px 3px black;background:#0008;padding:3px 5px;border-radius:5px}
+.flag{position:absolute;left:100px;top:50%;transform:translateY(-50%);font-size:26px;z-index:1;filter:drop-shadow(1px 2px 2px #111)}
+.horse{position:absolute;left:140px;top:50%;transform:translateY(-50%);width:90px;height:55px;object-fit:contain;z-index:2;transition:left .25s linear}
+.finish{position:absolute;right:7px;top:0;height:100%;width:5px;background:repeating-linear-gradient(0deg,#fff 0 7px,#111 7px 14px);z-index:4}
+#controls{background:#102b19;padding:9px;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+button,input{border:0;border-radius:8px;padding:11px;font-size:14px}
+button{background:#e9b93d;color:#201600;font-weight:bold}
+input{width:100%;min-width:0}
+#log{height:55px;overflow:auto;background:#09190e;font-size:11px;padding:6px}
+#video{display:none}
 </style>
 </head>
 <body>
-<div class="hud">
-<span id="status">Disconnected</span>
-<input id="ws" value="wss://tiktok-horse-race-2.onrender.com">
-<button onclick="connect()">Connect</button>
-<button onclick="testGift()">Test Gift</button>
-<button id="reset" onclick="resetRace()">Reset</button>
+<header>🐎 STREAMHUB MYA · HORSE RACE</header>
+<div id="screen">
+<div id="status">🔴 TikTok LIVE မချိတ်ဆက်ရသေးပါ</div>
+<div id="track"><div class="finish"></div></div>
+<div id="controls">
+<input id="username" placeholder="TikTok LIVE Username">
+<button onclick="connectLive()">🔗 LIVE ချိတ်ရန်</button>
+<button onclick="testComment()">💬 စမ်းသပ် Comment</button>
+<button onclick="testGift()">🎁 စမ်းသပ် Gift</button>
+<button onclick="resetRace()">🔄 ပြန်စမည်</button>
 </div>
-<div id="hint">နိုင်ငံအမည်ကို Comment ရေးပြီး လက်ဆောင်ပေးပါ။</div>
-<div class="stage">
-<canvas id="game" width="540" height="960"></canvas>
+<div id="log">နိုင်ငံနာမည် Comment ရေးပြီး Gift ပေးပါ။</div>
 </div>
-<video id="horseVideo" src="video_1.mp4" muted loop playsinline autoplay style="display:none"></video>
+<video id="video" src="video_1.mp4" muted loop playsinline></video>
 <script>
-const c=document.getElementById("game"),x=c.getContext("2d");
-const video=document.getElementById("horseVideo");
-const key=document.createElement("canvas");
-key.width=480;key.height=330;
-const k=key.getContext("2d",{willReadFrequently:true});
-
 const countries=[
-["TH","THAILAND","🇹🇭","ထိုင်း"],
-["MM","MYANMAR","🇲🇲","မြန်မာ"],
-["LA","LAOS","🇱🇦","လာအို"],
-["KH","CAMBODIA","🇰🇭","ကမ္ဘောဒီးယား"],
-["VN","VIETNAM","🇻🇳","ဗီယက်နမ်"],
-["MY","MALAYSIA","🇲🇾","မလေးရှား"],
-["SG","SINGAPORE","🇸🇬","စင်ကာပူ"],
-["ID","INDONESIA","🇮🇩","အင်ဒိုနီးရှား"],
-["PH","PHILIPPINES","🇵🇭","ဖိလစ်ပိုင်"],
-["BN","BRUNEI","🇧🇳","ဘရူနိုင်း"],
-["TL","TIMOR-LESTE","🇹🇱","အရှေ့တီမော"],
-["US","USA","🇺🇸","အမေရိက"],
-["JP","JAPAN","🇯🇵","ဂျပန်"]
+{name:"Thailand",flag:"🇹🇭",words:["thailand","ထိုင်း","ไทย"]},
+{name:"Myanmar",flag:"🇲🇲",words:["myanmar","မြန်မာ","burma"]},
+{name:"Laos",flag:"🇱🇦",words:["laos","လာအို"]},
+{name:"Cambodia",flag:"🇰🇭",words:["cambodia","ကမ္ဘောဒီးယား"]},
+{name:"Vietnam",flag:"🇻🇳",words:["vietnam","ဗီယက်နမ်"]},
+{name:"Malaysia",flag:"🇲🇾",words:["malaysia","မလေးရှား"]},
+{name:"Singapore",flag:"🇸🇬",words:["singapore","စင်ကာပူ"]},
+{name:"Indonesia",flag:"🇮🇩",words:["indonesia","အင်ဒိုနီးရှား"]},
+{name:"Philippines",flag:"🇵🇭",words:["philippines","ဖိလစ်ပိုင်"]},
+{name:"Brunei",flag:"🇧🇳",words:["brunei","ဘရူနိုင်း"]},
+{name:"Timor-Leste",flag:"🇹🇱",words:["timor","timor-leste","အရှေ့တီမော"]},
+{name:"USA",flag:"🇺🇸",words:["usa","america","အမေရိက"]},
+{name:"Japan",flag:"🇯🇵",words:["japan","ဂျပန်"]}
 ];
-const lanes=countries.map(a=>({
-id:a[0],name:a[1],flag:a[2],local:a[3],
-score:0,progress:0,display:0
-}));
+const track=document.getElementById("track");
+const video=document.getElementById("video");
+const positions=Array(13).fill(140);
+const selected={};
+let socket=null;
+let testUser="TestViewer";
+let testCountry=1;
 
-let socket=null,winner=null,selected={},grass=0,videoReady=false;
-video.onloadeddata=()=>{videoReady=true;video.play().catch(()=>{})};
-document.addEventListener("pointerdown",()=>video.play().catch(()=>{}),{once:true});
-
-function findCountry(text){
- text=String(text||"").toLowerCase();
- return lanes.find(l=>
- text.includes(l.id.toLowerCase())||
- text.includes(l.name.toLowerCase())||
- text.includes(l.local)||
- text.includes(l.flag)
- );
+countries.forEach((c,i)=>{
+ const lane=document.createElement("div");
+ lane.className="lane";
+ lane.innerHTML=`<span class="country">${c.name}</span><span class="flag">${c.flag}</span><img class="horse" id="horse${i}" alt="horse">`;
+ track.appendChild(lane);
+});
+function log(t){
+ const el=document.getElementById("log");
+ el.innerHTML=t+"<br>"+el.innerHTML;
 }
-
-function addGift(id,points){
- if(winner)return;
- const l=lanes.find(a=>a.id===id);
- if(!l)return;
- l.score+=points;
- l.progress=Math.min(1,l.progress+points/300);
- if(l.progress>=1)winner=l;
+function selectCountry(user,comment){
+ const text=String(comment||"").toLowerCase().trim();
+ const index=countries.findIndex(c=>c.words.some(w=>text.includes(w)));
+ if(index<0)return;
+ selected[user]=index;
+ log("💬 "+user+" ရွေးချယ်သည် — "+countries[index].flag+" "+countries[index].name);
 }
-
-function resetRace(){
- winner=null;selected={};
- lanes.forEach(l=>{l.score=0;l.progress=0;l.display=0});
- document.getElementById("hint").textContent="ပြိုင်ပွဲအသစ် စပါပြီ။ နိုင်ငံအမည် Comment ရေးပါ။";
+function moveHorse(user,giftValue){
+ const index=selected[user];
+ if(index===undefined){
+  log("⚠️ "+user+" — Gift မပေးခင် နိုင်ငံနာမည် Comment ရေးပါ");
+  return;
+ }
+ const amount=Math.max(1,Number(giftValue)||1);
+ positions[index]=Math.min(positions[index]+amount*3,track.clientWidth-115);
+ document.getElementById("horse"+index).style.left=positions[index]+"px";
+ log("🎁 "+user+" Gift ပေးသည် — "+countries[index].name+" မြင်း ရွေ့သွားပြီ!");
 }
-
-function connect(){
+function connectLive(){
+ const name=document.getElementById("username").value.trim().replace("@","");
+ if(!name){alert("TikTok Username ထည့်ပါ");return}
  if(socket)socket.close();
- socket=new WebSocket(document.getElementById("ws").value.trim());
- socket.onopen=()=>document.getElementById("status").textContent="Connected";
- socket.onclose=()=>document.getElementById("status").textContent="Disconnected";
- socket.onerror=()=>document.getElementById("status").textContent="Connection Error";
- socket.onmessage=e=>{
-  try{
-   const d=JSON.parse(e.data);
-   if(d.type==="reset"){resetRace();return}
-   const user=String(d.uniqueId||d.username||d.userName||"guest");
-   const type=String(d.type||d.event||"").toLowerCase();
-   const comment=d.comment||d.commentText||d.text||d.message||d.content;
-   if(comment||type.includes("comment")){
-    const l=findCountry(comment);
-    if(l){
-     selected[user]=l.id;
-     document.getElementById("hint").textContent=
-      user+" ရွေးချယ်ထားသောနိုင်ငံ: "+l.flag+" "+l.name;
-    }
-    return;
-   }
-   if(type.includes("gift")||d.giftName||d.diamondCount!==undefined){
-    const id=selected[user];
-    if(id){
-     const pts=Math.max(5,Number(d.diamondCount||1)*Number(d.repeatCount||1));
-     addGift(id,pts);
-    }else{
-     document.getElementById("hint").textContent=
-      "အရင်ဆုံး နိုင်ငံအမည်ကို Comment ရေးပါ။";
-    }
-   }
-  }catch(err){}
- };
-}
-
-function testGift(){
- const l=lanes.find(a=>a.id===window.testCountry);
- if(l)addGift(l.id,20);
- else document.getElementById("hint").textContent=
- "စမ်းသပ်ရန် အောက်ကနိုင်ငံအမည်ကို နှိပ်ပါ။";
-}
-
-function keyedFrame(){
- if(!videoReady||video.readyState<2)return false;
+ document.getElementById("status").textContent="⏳ LIVE ချိတ်ဆက်နေသည်...";
  try{
-  k.drawImage(video,0,0,480,330);
-  const f=k.getImageData(0,0,480,330),d=f.data;
-  for(let i=0;i<d.length;i+=4){
-   const green=d[i+1]-Math.max(d[i],d[i+2]);
-   if(d[i+1]>120&&green>28)d[i+3]=0;
-  }
-  k.putImageData(f,0,0);
-  return true;
- }catch(e){return false}
-}
-
-function drawHorse(l,px,py,t,ready){
- x.save();
- x.translate(px,py);
- // အလံကို မြင်းနောက်ဘက်တွင် ပြသခြင်း
- x.fillStyle="white";
- x.beginPath();x.roundRect(-55,-28,35,24,5);x.fill();
- x.font="21px Arial";x.textAlign="center";x.textBaseline="middle";
- x.fillText(l.flag,-38,-16);
- // မြင်းအရိပ်
- x.fillStyle="#103b19";
- x.beginPath();x.ellipse(0,25,36,6,0,0,Math.PI*2);x.fill();
- if(ready){
-  x.drawImage(key,-50,-40,100,70);
- }else{
-  const leg=Math.sin(t)*8;
-  x.fillStyle="#603919";
-  x.beginPath();x.ellipse(0,0,29,14,0,0,Math.PI*2);x.fill();
-  x.beginPath();x.moveTo(17,-7);x.lineTo(33,-27);
-  x.lineTo(43,-17);x.lineTo(24,8);x.fill();
-  x.strokeStyle="#3c2514";x.lineWidth=5;
-  x.beginPath();
-  x.moveTo(-15,10);x.lineTo(-20-leg,26);
-  x.moveTo(14,10);x.lineTo(20+leg,26);
-  x.stroke();
+  socket=new WebSocket("wss://tiktok-horse-race-2.onrender.com");
+  socket.onopen=()=>{
+   document.getElementById("status").textContent="🟢 Bridge ချိတ်ဆက်ပြီး";
+   socket.send(JSON.stringify({type:"connect",username:name}));
+   log("LIVE Bridge ချိတ်ဆက်ပြီး");
+  };
+  socket.onmessage=e=>{
+   let data;
+   try{data=JSON.parse(e.data)}catch{return}
+   handleEvent(data);
+  };
+  socket.onerror=()=>document.getElementById("status").textContent="⚠️ Connection Error";
+  socket.onclose=()=>document.getElementById("status").textContent="🔴 Connection ပိတ်သွားသည်";
+ }catch(e){
+  document.getElementById("status").textContent="⚠️ ချိတ်ဆက်မှု မအောင်မြင်ပါ";
  }
- x.restore();
 }
-
-function draw(){
- const t=performance.now()/1000;
- x.clearRect(0,0,540,960);
- // အဆင့်မြင့် scoreboard
- x.fillStyle="#14271a";x.fillRect(0,0,540,78);
- const top=[...lanes].sort((a,b)=>b.score-a.score).slice(0,3);
- top.forEach((l,i)=>{
-  x.fillStyle="#304d31";x.beginPath();
-  x.roundRect(8+i*178,15,168,46,10);x.fill();
-  x.font="bold 17px Arial";x.fillStyle="#fff";
-  x.fillText(["🥇","🥈","🥉"][i]+" "+l.flag+" "+l.score,17+i*178,44);
+function handleEvent(d){
+ const type=String(d.type||d.event||d.eventType||"").toLowerCase();
+ const user=d.uniqueId||d.username||d.userName||d.nickname||d.user?.uniqueId||"Viewer";
+ const comment=d.comment||d.commentText||d.text||d.message||d.content||d.data?.comment||"";
+ if(type.includes("comment")||comment){
+  selectCountry(user,comment);
+ }
+ if(type.includes("gift")||d.giftName||d.gift){
+  const gift=d.gift||{};
+  const value=Number(d.diamondCount||d.diamond_count||d.coins||gift.diamondCount||gift.coins||1);
+  const repeat=Number(d.repeatCount||d.repeat_count||1);
+  moveHorse(user,value*repeat);
+ }
+}
+function testComment(){
+ const c=countries[testCountry];
+ selectCountry(testUser,c.words[0]);
+ testCountry=(testCountry+1)%countries.length;
+}
+function testGift(){moveHorse(testUser,5)}
+function resetRace(){
+ positions.fill(140);
+ countries.forEach((c,i)=>{
+  document.getElementById("horse"+i).style.left="140px";
  });
- // ကောင်းကင်နဲ့တောင်တန်း
- const sky=x.createLinearGradient(0,78,0,145);
- sky.addColorStop(0,"#a7dcf6");sky.addColorStop(1,"#e5f1c4");
- x.fillStyle=sky;x.fillRect(0,78,540,72);
- x.fillStyle="#577d4b";x.beginPath();
- x.moveTo(0,150);x.lineTo(100,108);x.lineTo(190,150);
- x.lineTo(320,100);x.lineTo(450,150);x.lineTo(540,110);
- x.lineTo(540,150);x.fill();
-
- const topY=150,laneH=810/13;
- const ready=keyedFrame();
- grass=(grass+1.3)%24;
-
- lanes.forEach((l,i)=>{
-  const y=topY+i*laneH;
-  const g=x.createLinearGradient(0,y,0,y+laneH);
-  g.addColorStop(0,i%2?"#26833a":"#319747");
-  g.addColorStop(1,"#145d29");
-  x.fillStyle=g;x.fillRect(0,y,540,laneH);
-  // ရွေ့လျားနေသော မြက်ပင်
-  x.save();x.beginPath();x.rect(0,y,540,laneH);x.clip();
-  for(let gx=-20;gx<560;gx+=18){
-   const xx=((gx-grass+580)%580)-20;
-   const gy=y+laneH*.82;
-   x.strokeStyle="rgba(190,245,145,.65)";
-   x.beginPath();x.moveTo(xx,gy);
-   x.lineTo(xx+Math.sin(t*3+gx)*3,gy-6);x.stroke();
-  }
-  x.restore();
-  x.strokeStyle="#a6d99a66";x.beginPath();
-  x.moveTo(0,y);x.lineTo(540,y);x.stroke();
-
-  // မြက်ခင်းပေါ် နိုင်ငံအမည်
-  x.fillStyle="#10431dcc";x.beginPath();
-  x.roundRect(5,y+3,117,laneH-6,5);x.fill();
-  x.fillStyle="white";x.font="bold 10px Arial";
-  x.textAlign="left";x.textBaseline="middle";
-  x.fillText(l.flag+" "+l.name,10,y+laneH/2);
-
-  const diff=l.progress-l.display;
-  l.display+=diff*.13;
-  const px=160+310*l.display;
-  const py=y+laneH*.53;
-  drawHorse(l,px,py,t*12+i,ready);
-  // နိုင်ငံရွေးရန် ခလုတ်
-  x.fillStyle="#fff";x.font="14px Arial";x.textAlign="center";
-  x.fillText("🎁",137,y+laneH*.52);
- });
- // Finish line
- for(let y=150;y<960;y+=9){
-  x.fillStyle=(Math.floor((y-150)/9)%2)?"#111":"#fff";
-  x.fillRect(510,y,9,9);
- }
- if(winner){
-  x.fillStyle="#092414eF";x.beginPath();
-  x.roundRect(35,425,470,100,12);x.fill();
-  x.textAlign="center";x.textBaseline="middle";
-  x.fillStyle="#ffe082";x.font="bold 24px Arial";
-  x.fillText("🏆 WINNER "+winner.flag+" "+winner.name,270,460);
-  x.fillStyle="white";x.font="16px Arial";
-  x.fillText("Score: "+winner.score,270,495);
- }
- requestAnimationFrame(draw);
+ Object.keys(selected).forEach(k=>delete selected[k]);
+ log("🔄 ပြိုင်ပွဲ ပြန်စပါပြီ");
 }
-requestAnimationFrame(draw);
-})();
+video.play().catch(()=>{});
+function drawVideo(){
+ if(video.readyState>=2){
+  document.querySelectorAll(".horse").forEach(img=>{
+   if(!img.dataset.ready){
+    img.src="video_1.mp4";
+    img.dataset.ready="1";
+   }
+  });
+ }
+ requestAnimationFrame(drawVideo);
+}
+drawVideo();
 </script>
 </body>
 </html>
+
