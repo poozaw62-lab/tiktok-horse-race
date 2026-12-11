@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TikTok Live Country Horse Race</title>
+  <title>Golden Field Horse Race</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      background: #14181b;
+      background: #1a150c;
       color: #fff;
       display: flex;
       flex-direction: column;
@@ -23,8 +23,8 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      background: rgba(15, 20, 26, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(20, 17, 12, 0.92);
+      border: 1px solid rgba(255, 224, 130, 0.22);
       padding: 6px 10px;
       border-radius: 10px;
       max-width: 98vw;
@@ -44,7 +44,7 @@
     }
     input {
       background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 224, 130, 0.25);
       color: #fff;
       border-radius: 6px;
       padding: 4px 8px;
@@ -62,17 +62,17 @@
       cursor: pointer;
     }
     .b-conn { background: #00897b; }
+    .b-boost { background: #d98218; }
     .b-auto { background: #2e7d32; }
     .b-auto.on { background: #ef6c00; }
-    .b-boost { background: #1e88e5; }
     .b-rst { background: #c62828; }
     .stage-wrap {
       width: min(94vw, 460px);
       aspect-ratio: 9 / 14;
       border-radius: 14px;
       overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
-      background: #22282d;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      background: #caa032;
     }
     canvas {
       width: 100%;
@@ -103,19 +103,33 @@
       const wsUrlInput = document.getElementById("wsUrlInput");
 
       const lanes = [
-        { id: "JP", label: "JAPAN", flag: "🇯🇵", gift: "🌹", score: 0, progress: 0, disp: 0 },
-        { id: "KR", label: "KOREA", flag: "🇰🇷", gift: "💎", score: 0, progress: 0, disp: 0 },
-        { id: "ID", label: "INDONESIA", flag: "🇮🇩", gift: "❤️", score: 0, progress: 0, disp: 0 },
-        { id: "US", label: "USA", flag: "🇺🇸", gift: "🎁", score: 0, progress: 0, disp: 0 },
-        { id: "MY", label: "MALAYSIA", flag: "🇲🇾", gift: "🧸", score: 0, progress: 0, disp: 0 },
-        { id: "PH", label: "PHILIPPINES", flag: "🇵🇭", gift: "🎀", score: 0, progress: 0, disp: 0 },
-        { id: "CA", label: "CANADA", flag: "🇨🇦", gift: "🪩", score: 0, progress: 0, disp: 0 },
-        { id: "SG", label: "SINGAPORE", flag: "🇸🇬", gift: "🥟", score: 0, progress: 0, disp: 0 }
+        { id: "JP", label: "JAPAN", flag: "🇯🇵", gift: "🌹", coat: "#5a2d12", mane: "#1c0d05", score: 0, progress: 0, disp: 0 },
+        { id: "KR", label: "KOREA", flag: "🇰🇷", gift: "💎", coat: "#f4f1ea", mane: "#8d8478", score: 0, progress: 0, disp: 0 },
+        { id: "ID", label: "INDONESIA", flag: "🇮🇩", gift: "❤️", coat: "#7c3f18", mane: "#221006", score: 0, progress: 0, disp: 0 },
+        { id: "US", label: "USA", flag: "🇺🇸", gift: "🎁", coat: "#2c221e", mane: "#110c0a", score: 0, progress: 0, disp: 0 },
+        { id: "MY", label: "MALAYSIA", flag: "🇲🇾", gift: "🧸", coat: "#9a5624", mane: "#2b1507", score: 0, progress: 0, disp: 0 },
+        { id: "PH", label: "PHILIPPINES", flag: "🇵🇭", gift: "🎀", coat: "#47240f", mane: "#170a03", score: 0, progress: 0, disp: 0 },
+        { id: "CA", label: "CANADA", flag: "🇨🇦", gift: "🪩", coat: "#b56c32", mane: "#361b09", score: 0, progress: 0, disp: 0 },
+        { id: "SG", label: "SINGAPORE", flag: "🇸🇬", gift: "🥟", coat: "#3b2316", mane: "#140b06", score: 0, progress: 0, disp: 0 }
       ];
 
       let autoTimer = null;
       let socket = null;
       let winner = null;
+      let dust = [];
+
+      function emitDust(x, y) {
+        for (let i = 0; i < 3; i++) {
+          dust.push({
+            x: x - 18 - Math.random() * 10,
+            y: y + 14 + (Math.random() - 0.5) * 6,
+            vx: -1.4 - Math.random() * 1.5,
+            vy: -0.4 - Math.random() * 0.9,
+            r: 2.5 + Math.random() * 3,
+            alpha: 0.55
+          });
+        }
+      }
 
       function addPoints(laneId, pts = 10) {
         if (winner) return;
@@ -131,6 +145,7 @@
       function resetAll() {
         if (autoTimer) toggleAuto();
         winner = null;
+        dust = [];
         lanes.forEach((l) => {
           l.score = 0;
           l.progress = 0;
@@ -152,12 +167,12 @@
         autoTimer = setInterval(() => {
           const pick = lanes[Math.floor(Math.random() * lanes.length)];
           addPoints(pick.id, [5, 10, 15, 25][Math.floor(Math.random() * 4)]);
-        }, 420);
+        }, 400);
       }
 
       function drawTopRankBar() {
         ctx.save();
-        ctx.fillStyle = "#2b3036";
+        ctx.fillStyle = "#2b2419";
         ctx.fillRect(0, 0, canvas.width, 64);
 
         const sorted = [...lanes].sort((a, b) => b.score - a.score).slice(0, 3);
@@ -166,7 +181,7 @@
         sorted.forEach((item, i) => {
           const x = 22 + i * 168;
           const y = 14;
-          ctx.fillStyle = "rgba(255,255,255,0.08)";
+          ctx.fillStyle = "rgba(255, 236, 179, 0.1)";
           ctx.beginPath();
           ctx.roundRect(x, y, 156, 36, 18);
           ctx.fill();
@@ -196,12 +211,11 @@
         const h = 84;
         ctx.save();
         const sky = ctx.createLinearGradient(0, top, 0, top + h);
-        sky.addColorStop(0, "#cfe9ff");
-        sky.addColorStop(1, "#eaf6ff");
+        sky.addColorStop(0, "#d9ecff");
+        sky.addColorStop(1, "#f6ebd2");
         ctx.fillStyle = sky;
         ctx.fillRect(0, top, canvas.width, h);
 
-        // တောင်တန်းနောက်ခံ
         ctx.fillStyle = "#7c8fa6";
         ctx.beginPath();
         ctx.moveTo(0, top + h);
@@ -214,7 +228,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // နှင်းဖုံးထိပ်ပိုင်း
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
         ctx.moveTo(95, top + 24);
@@ -233,45 +246,115 @@
         ctx.restore();
       }
 
-      function drawMiniHorse(x, y, phase, flag) {
-        const bob = Math.sin(phase) * 2.2;
-        const leg = Math.sin(phase * 1.4) * 5;
+      // တကယ်မြင်းပုံစံနဲ့ ပြေးဟန် ပိုပီပြင်အောင် ဆွဲတဲ့ function
+      function drawRealisticHorse(lane, x, y, phase, isRunning) {
+        const gallopBob = isRunning ? Math.sin(phase * 2) * 3.5 : 0;
+        const f1 = isRunning ? Math.sin(phase) * 10 : 0;
+        const f2 = isRunning ? Math.sin(phase + 1.4) * 10 : -3;
+        const b1 = isRunning ? Math.sin(phase + Math.PI) * 10 : 2;
+        const b2 = isRunning ? Math.sin(phase + Math.PI + 1.4) * 10 : -2;
+        const tailWave = isRunning ? Math.sin(phase * 1.5) * 6 : 1;
 
         ctx.save();
-        ctx.translate(x, y + bob);
+        ctx.translate(x, y + gallopBob);
 
-        // အလံ badge သေးသေး
-        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        // အလံ badge
+        ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
         ctx.beginPath();
-        ctx.roundRect(-34, -12, 22, 16, 4);
+        ctx.roundRect(-36, -24, 22, 15, 4);
         ctx.fill();
-        ctx.font = "12px sans-serif";
+        ctx.font = "11px sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(flag, -23, -4);
+        ctx.fillText(lane.flag, -25, -16.5);
 
-        // မြင်းခြေထောက်
-        ctx.strokeStyle = "#f5f5f5";
-        ctx.lineWidth = 3;
+        // မြေပေါ်က အရိပ်
+        ctx.fillStyle = "rgba(70, 45, 10, 0.28)";
         ctx.beginPath();
-        ctx.moveTo(-6, 6);
-        ctx.lineTo(-10 - leg * 0.4, 15);
-        ctx.moveTo(6, 6);
-        ctx.lineTo(10 + leg * 0.4, 15);
-        ctx.stroke();
-
-        // မြင်းကိုယ်ထည် & ဦးခေါင်း
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.ellipse(0, 2, 13, 7, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 17, 22, 5, 0, 0, Math.PI * 2);
         ctx.fill();
 
+        // နောက်ခြေ ၂ ချောင်း
+        ctx.strokeStyle = lane.coat;
+        ctx.lineWidth = 3.8;
+        ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.moveTo(8, -2);
-        ctx.lineTo(16, -12);
-        ctx.lineTo(21, -8);
+        ctx.moveTo(-11, 5);
+        ctx.lineTo(-16 - b1 * 0.6, 15);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#2b180c";
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(-8, 5);
+        ctx.lineTo(-11 - b2 * 0.5, 15);
+        ctx.stroke();
+
+        // အမြီး (လှုပ်ခတ်နေဟန်)
+        ctx.strokeStyle = lane.mane;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-17, -2);
+        ctx.quadraticCurveTo(-27, -6 + tailWave, -25, 10 + tailWave * 0.5);
+        ctx.stroke();
+
+        // ကိုယ်ထည် (ကြွက်သား/ရင်အုပ်/တင်ပါး ပုံစံ)
+        ctx.fillStyle = lane.coat;
+        ctx.beginPath();
+        ctx.moveTo(-17, -2);
+        ctx.quadraticCurveTo(-8, -9, 10, -7);
+        ctx.quadraticCurveTo(16, -2, 12, 6);
+        ctx.quadraticCurveTo(0, 9, -15, 5);
+        ctx.closePath();
+        ctx.fill();
+
+        // ရှေ့ခြေ ၂ ချောင်း
+        ctx.strokeStyle = lane.coat;
+        ctx.lineWidth = 3.8;
+        ctx.beginPath();
+        ctx.moveTo(9, 5);
+        ctx.lineTo(15 + f1 * 0.7, 15);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#2b180c";
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(12, 5);
+        ctx.lineTo(18 + f2 * 0.6, 14);
+        ctx.stroke();
+
+        // လည်ပင်းနှင့် ဦးခေါင်း
+        ctx.fillStyle = lane.coat;
+        ctx.beginPath();
+        ctx.moveTo(8, -6);
+        ctx.lineTo(16, -18);
+        ctx.lineTo(25, -13);
+        ctx.lineTo(22, -8);
+        ctx.lineTo(15, -7);
         ctx.lineTo(13, 3);
         ctx.closePath();
+        ctx.fill();
+
+        // နားရွက်
+        ctx.beginPath();
+        ctx.moveTo(16, -18);
+        ctx.lineTo(15, -23);
+        ctx.lineTo(19, -18);
+        ctx.closePath();
+        ctx.fill();
+
+        // လည်ဆံမွှေး
+        ctx.strokeStyle = lane.mane;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(9, -7);
+        ctx.lineTo(15, -17);
+        ctx.stroke();
+
+        // မျက်လုံး
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(19, -14, 1.5, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.restore();
@@ -282,45 +365,72 @@
         const trackTop = 148;
         const trackH = canvas.height - trackTop;
         const laneH = trackH / lanes.length;
-        const startX = 66;
-        const finishX = canvas.width - 36;
+        const startX = 68;
+        const finishX = canvas.width - 38;
 
         lanes.forEach((lane, i) => {
           const y = trackTop + i * laneH;
 
-          // မြက်ခင်းစိမ်းလမ်းကြောင်း အလှည့်ကျအရောင်
-          ctx.fillStyle = i % 2 === 0 ? "#4e8a45" : "#457d3d";
+          // အဝါရောင် မြင်းခင်းပြင် လမ်းကြောင်းများ
+          const grad = ctx.createLinearGradient(0, y, 0, y + laneH);
+          if (i % 2 === 0) {
+            grad.addColorStop(0, "#e2b83b");
+            grad.addColorStop(1, "#cfa128");
+          } else {
+            grad.addColorStop(0, "#d8ad32");
+            grad.addColorStop(1, "#c49622");
+          }
+          ctx.fillStyle = grad;
           ctx.fillRect(0, y, canvas.width, laneH);
 
+          // အဝါရောင် မြက်ပင်/မြင်းခင်းအမွှေးအမျှင် သေးသေးလေးများ
+          ctx.strokeStyle = "rgba(255, 248, 190, 0.35)";
+          ctx.lineWidth = 1.5;
+          for (let gx = 18; gx < canvas.width; gx += 26) {
+            const sway = Math.sin(t * 3 + gx * 0.1 + i) * 2.5;
+            const gy = y + laneH * 0.75;
+            ctx.beginPath();
+            ctx.moveTo(gx, gy);
+            ctx.lineTo(gx + sway, gy - 7);
+            ctx.stroke();
+          }
+
           // လမ်းကြောင်းခွဲမျဉ်း
-          ctx.strokeStyle = "rgba(255,255,255,0.14)";
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = "rgba(110, 75, 12, 0.35)";
+          ctx.lineWidth = 1.5;
           ctx.beginPath();
           ctx.moveTo(0, y);
           ctx.lineTo(canvas.width, y);
           ctx.stroke();
 
           // နိုင်ငံအမည် watermark
-          ctx.fillStyle = "rgba(20, 45, 18, 0.28)";
+          ctx.fillStyle = "rgba(92, 60, 8, 0.25)";
           ctx.font = "bold 17px sans-serif";
           ctx.textAlign = "left";
           ctx.textBaseline = "middle";
-          ctx.fillText(lane.label, 68 + ((i * 55) % 190), y + laneH * 0.56);
+          ctx.fillText(lane.label, 72 + ((i * 55) % 185), y + laneH * 0.55);
 
           // ဘယ်ဘက် gift icon
           ctx.font = "20px sans-serif";
           ctx.textAlign = "center";
           ctx.fillText(lane.gift, 24, y + laneH * 0.52);
 
-          // ချောမွေ့စွာ ရှေ့တိုးမယ်
-          lane.disp += (lane.progress - lane.disp) * 0.14;
-          const hx = startX + (finishX - startX) * lane.disp;
-          const hy = y + laneH * 0.52;
+          // မြင်းရှေ့တိုးရွေ့လျားမှု
+          const diff = lane.progress - lane.disp;
+          lane.disp += diff * 0.15;
+          const isRunning = Math.abs(diff) > 0.002 || (!winner && lane.progress > 0 && lane.progress < 1);
 
-          drawMiniHorse(hx, hy, t * 14 + i, lane.flag);
+          const hx = startX + (finishX - startX) * lane.disp;
+          const hy = y + laneH * 0.54;
+
+          if (isRunning && Math.random() < 0.3) {
+            emitDust(hx, hy);
+          }
+
+          drawRealisticHorse(lane, hx, hy, t * 15 + i * 1.7, isRunning);
         });
 
-        // ညာဘက် စစ်တုရင်ကွက် finish line
+        // Finish line
         const sq = 8;
         for (let fy = trackTop; fy < canvas.height; fy += sq) {
           const row = Math.floor((fy - trackTop) / sq);
@@ -330,9 +440,21 @@
           ctx.fillRect(finishX + 6 + sq, fy, sq, sq);
         }
 
+        // ဖုန်မှုန့် particle များ
+        dust = dust.filter((p) => p.alpha > 0.03);
+        dust.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha *= 0.92;
+          ctx.fillStyle = `rgba(255, 244, 194, ${p.alpha})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
         if (winner) {
           ctx.save();
-          ctx.fillStyle = "rgba(0, 0, 0, 0.68)";
+          ctx.fillStyle = "rgba(25, 18, 8, 0.76)";
           ctx.fillRect(40, canvas.height * 0.42, canvas.width - 80, 92);
           ctx.fillStyle = "#ffd54f";
           ctx.font = "bold 24px sans-serif";
