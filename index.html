@@ -4,493 +4,279 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#17652c">
 <title>StreamHub Mya Horse Race</title>
-
 <style>
 *{box-sizing:border-box}
-html,body{
- margin:0;width:100%;height:100%;overflow:hidden;
-}
-body{
- background:#071b10;color:white;
- font-family:Arial,sans-serif;
-}
-header{
- height:42px;background:#102b19;
- display:flex;align-items:center;justify-content:center;
- font-size:16px;font-weight:bold;
-}
-#screen{
- width:100%;max-width:560px;
- height:calc(100dvh - 42px);
- margin:auto;display:flex;flex-direction:column;
- background:#17652c;
-}
-#status{
- height:28px;flex-shrink:0;
- background:#102b19;text-align:center;
- font-size:11px;padding:7px;
-}
-#track{
- position:relative;flex:1;min-height:0;
- overflow:hidden;
- background:linear-gradient(90deg,#17652c,#329744,#17652c);
-}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17652c;color:white;font-family:Arial,sans-serif}
+#app{height:100dvh;max-width:600px;margin:auto;display:flex;flex-direction:column;background:#17652c}
+header{height:34px;flex:none;display:flex;align-items:center;justify-content:center;background:#17652c;font-weight:800}
+#status{height:23px;flex:none;text-align:center;background:#17652c;color:#eaffdf;font-size:10px;padding:5px}
+#track{position:relative;isolation:isolate;flex:1;min-height:0;overflow:hidden;background:#278b39}
 #track:before{
- content:"";position:absolute;
- inset:-100px 0;pointer-events:none;
- z-index:0;
- background:
- repeating-linear-gradient(
-  0deg,transparent 0 13px,
-  #b8ef8b22 14px 16px,
-  transparent 17px 27px
- ),
- repeating-linear-gradient(
-  90deg,transparent 0 28px,
-  #ffffff12 29px 30px
- );
- animation:grass 0.65s linear infinite;
+ content:"";position:absolute;inset:0;z-index:-1;
+ background-image:
+ repeating-linear-gradient(105deg,transparent 0 13px,#b8ef8b38 14px 16px,transparent 17px 25px),
+ repeating-linear-gradient(0deg,#ffffff0a 0 1px,transparent 1px 12px);
+ transform:translateX(var(--grass-shift,0px));
 }
-@keyframes grass{
- from{transform:translateY(0)}
- to{transform:translateY(54px)}
-}
-.lane{
- height:7.6923%;
- min-height:0;
- position:relative;
- border-bottom:1px dashed #ffffff80;
- overflow:hidden;
- z-index:1;
-}
-.gift-start{
- position:absolute;
- left:5px;top:50%;
- transform:translateY(-50%);
- width:35px;height:31px;
- display:flex;align-items:center;
- justify-content:center;
- font-size:23px;
- background:#071b10bb;
- border:1px solid #ffd76a;
- border-radius:8px;
- z-index:4;
-}
-.flag{
- position:absolute;
- left:85px;top:50%;
- transform:translateY(-50%);
- font-size:25px;
- z-index:2;
- filter:drop-shadow(1px 2px 2px #111);
- transition:left .45s ease;
- pointer-events:none;
-}
-.horse{
- position:absolute;
- left:125px;top:50%;
- transform:translateY(-50%);
- width:105px;height:54px;
- object-fit:contain;
- z-index:3;
- transition:left .45s ease;
- pointer-events:none;
-}
-.country{
- position:absolute;
- left:235px;top:50%;
- transform:translateY(-50%);
- z-index:5;
- font-size:10px;
- font-weight:bold;
- background:#071b10dd;
- color:white;
- padding:3px 5px;
- border:1px solid #ffffff88;
- border-radius:5px;
- white-space:nowrap;
- transition:left .45s ease;
-}
-.finish{
- position:absolute;
- right:5px;top:0;
- height:100%;width:6px;
- z-index:6;
- background:repeating-linear-gradient(
-  0deg,#fff 0 6px,#111 6px 12px
- );
-}
-#controls{
- flex-shrink:0;
- background:#102b19;
- padding:6px;
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:5px;
-}
-button,input{
- border:0;border-radius:7px;
- padding:9px;font-size:12px;
- min-width:0;
-}
-button{
- background:#e9b93d;
- color:#201600;
- font-weight:bold;
-}
-button:active{transform:scale(.97)}
-input{width:100%}
-#log{
- flex-shrink:0;height:48px;
- overflow:auto;
- background:#09190e;
- font-size:10px;padding:5px;
-}
-#videoHelp{
- font-size:9px;
- text-align:center;
- padding:3px;
- background:#102b19;
- color:#ddd;
-}
+.lane{height:7.692307%;position:relative;overflow:hidden;border-bottom:1px solid #c5f2a65c;background:#278b39}
+.gift-icon{position:absolute;left:4px;top:50%;transform:translateY(-50%);font-size:18px;width:25px;text-align:center;z-index:4}
+.flag{position:absolute;left:76px;top:50%;transform:translateY(-50%);font-size:23px;z-index:2;transition:left .35s ease}
+.horse{position:absolute;left:108px;top:50%;transform:translateY(-50%);width:clamp(68px,20vw,108px);height:52px;object-fit:contain;z-index:3;transition:left .35s ease;filter:drop-shadow(1px 2px 2px #123)}
+.country{position:absolute;left:220px;top:50%;transform:translateY(-50%);z-index:4;padding:3px 6px;border-radius:5px;background:#17652c;color:white;border:1px solid #c4f1a4;font-size:10px;font-weight:800;white-space:nowrap;transition:left .35s ease}
+.finish{position:absolute;right:5px;top:0;bottom:0;width:7px;z-index:6;background:repeating-linear-gradient(0deg,#fff 0 6px,#15251a 6px 12px)}
+#bottom{flex:none;background:#17652c;padding:6px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid #ffffff40}
+#musicTitle{font-size:11px;text-align:center;margin-bottom:5px}
+#musicControls{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap}
+button{border:1px solid #d4f0c4;border-radius:7px;background:#e8bd42;color:#1c2b13;font-weight:800;padding:7px 10px;font-size:11px}
+input[type=file]{width:100%;font-size:10px;color:white;margin-bottom:5px}
+input[type=range]{width:105px;accent-color:#e8bd42}
+#settings{display:none;padding-top:7px}
+#settings.open{display:block}
+#settings input[type=text]{width:62%;padding:8px;border:0;border-radius:6px;font-size:12px}
+#settingsToggle{background:#245f30;color:white;border-color:#a8d99a}
+#hint{font-size:9px;text-align:center;color:#e3f6d9;margin-top:4px}
 </style>
 </head>
-
 <body>
+<div id="app">
 <header>🐎 STREAMHUB MYA · HORSE RACE</header>
+<div id="status">🔴 TikTok LIVE မချိတ်ဆက်ရသေးပါ</div>
+<div id="track"><div class="finish"></div></div>
 
-<div id="screen">
-
- <div id="status">
-  🔴 TikTok LIVE မချိတ်ဆက်ရသေးပါ
+<div id="bottom">
+ <div id="musicTitle">🎵 MP4 ထဲက အသံဖွင့်ရန်</div>
+ <input id="musicFile" type="file" accept="video/mp4,video/*">
+ <div id="musicControls">
+  <button id="playBtn">▶ ဖွင့်</button>
+  <button id="pauseBtn">Ⅱ ရပ်</button>
+  <button id="restartBtn">↻ အစပြန်</button>
+  <label style="font-size:10px">🔊 <input id="volume" type="range" min="0" max="1" step=".05" value=".7"></label>
+  <button id="settingsToggle">⚙ LIVE ချိတ်ရန်</button>
  </div>
-
- <div id="track">
-  <div class="finish"></div>
+ <div id="settings">
+  <input id="username" type="text" placeholder="TikTok LIVE Username">
+  <button id="connectBtn">🔗 ချိတ်ဆက်</button>
  </div>
+ <div id="hint">နိုင်ငံအမည် Comment ရေးပြီး ထိုနိုင်ငံ၏ Gift ပေးမှ မြင်းရွေ့ပါမည်။</div>
+</div>
 
- <div id="controls">
-  <input id="username" placeholder="TikTok LIVE Username">
-  <button onclick="connectLive()">🔗 LIVE ချိတ်ရန်</button>
-  <button onclick="testComment()">💬 စမ်းသပ် Comment</button>
-  <button onclick="testGift()">🎁 စမ်းသပ် Gift</button>
-  <button onclick="resetRace()">🔄 ပြန်စမည်</button>
-  <button onclick="showTestCountry()">🌏 ရွေးထားသောနိုင်ငံ</button>
- </div>
-
- <div id="log">
-  နိုင်ငံနာမည် Comment ရေးပြီး Gift ပေးပါ။
- </div>
-
- <div id="videoHelp">
-  video_1.mp4 ကို index.html နှင့်အတူ GitHub ထဲတွင်ထားပါ။
- </div>
-
+<video id="musicPlayer" playsinline preload="metadata" style="display:none"></video>
 </div>
 
 <script>
 const countries=[
- {name:"Thailand",flag:"🇹🇭",gift:"🌹",words:["thailand","ထိုင်း","ไทย"]},
- {name:"Myanmar",flag:"🇲🇲",gift:"💎",words:["myanmar","မြန်မာ","burma"]},
- {name:"Laos",flag:"🇱🇦",gift:"💝",words:["laos","လာအို"]},
- {name:"Cambodia",flag:"🇰🇭",gift:"🧸",words:["cambodia","ကမ္ဘောဒီးယား"]},
- {name:"Vietnam",flag:"🇻🇳",gift:"🎂",words:["vietnam","ဗီယက်နမ်"]},
- {name:"Malaysia",flag:"🇲🇾",gift:"👑",words:["malaysia","မလေးရှား"]},
- {name:"Singapore",flag:"🇸🇬",gift:"🚀",words:["singapore","စင်ကာပူ"]},
- {name:"Indonesia",flag:"🇮🇩",gift:"🦁",words:["indonesia","အင်ဒိုနီးရှား"]},
- {name:"Philippines",flag:"🇵🇭",gift:"🎁",words:["philippines","ဖိလစ်ပိုင်"]},
- {name:"Brunei",flag:"🇧🇳",gift:"💐",words:["brunei","ဘရူနိုင်း"]},
- {name:"Timor-Leste",flag:"🇹🇱",gift:"🏆",words:["timor-leste","timor","အရှေ့တီမော"]},
- {name:"USA",flag:"🇺🇸",gift:"⚡",words:["usa","america","အမေရိက"]},
- {name:"Japan",flag:"🇯🇵",gift:"🐉",words:["japan","ဂျပန်"]}
+{name:"Thailand",flag:"🇹🇭",gift:"🌹",words:["thailand","ထိုင်း","ไทย"]},
+{name:"Myanmar",flag:"🇲🇲",gift:"💎",words:["myanmar","မြန်မာ","burma"]},
+{name:"Laos",flag:"🇱🇦",gift:"💝",words:["laos","လာအို"]},
+{name:"Cambodia",flag:"🇰🇭",gift:"🧸",words:["cambodia","ကမ္ဘောဒီးယား"]},
+{name:"Vietnam",flag:"🇻🇳",gift:"🎂",words:["vietnam","ဗီယက်နမ်"]},
+{name:"Malaysia",flag:"🇲🇾",gift:"👑",words:["malaysia","မလေးရှား"]},
+{name:"Singapore",flag:"🇸🇬",gift:"🚀",words:["singapore","စင်ကာပူ"]},
+{name:"Indonesia",flag:"🇮🇩",gift:"🦁",words:["indonesia","အင်ဒိုနီးရှား"]},
+{name:"Philippines",flag:"🇵🇭",gift:"🎁",words:["philippines","ဖိလစ်ပိုင်"]},
+{name:"Brunei",flag:"🇧🇳",gift:"💐",words:["brunei","ဘရူနိုင်း"]},
+{name:"Timor-Leste",flag:"🇹🇱",gift:"🏆",words:["timor-leste","timor","အရှေ့တီမော"]},
+{name:"USA",flag:"🇺🇸",gift:"⚡",words:["usa","america","အမေရိက"]},
+{name:"Japan",flag:"🇯🇵",gift:"🐉",words:["japan","ဂျပန်"]}
 ];
 
 const track=document.getElementById("track");
-const START=125;
-const positions=Array(countries.length).fill(START);
+const horseEls=[];
 const selected=Object.create(null);
-const horseElements=[];
-
+const progress=Array(countries.length).fill(0);
+const START=108;
 let socket=null;
-let testCountry=0;
-const testUser="TestViewer";
+let grassShift=0;
 
-function log(message){
- const el=document.getElementById("log");
- el.innerHTML=message+"<br>"+el.innerHTML;
-}
+const music=document.getElementById("musicPlayer");
+let musicURL=null;
 
-function createLanes(){
- countries.forEach((country,index)=>{
-
+function makeLanes(){
+ countries.forEach((c,i)=>{
   const lane=document.createElement("div");
   lane.className="lane";
 
   const gift=document.createElement("span");
-  gift.className="gift-start";
-  gift.textContent=country.gift;
+  gift.className="gift-icon";
+  gift.textContent=c.gift;
 
   const flag=document.createElement("span");
   flag.className="flag";
-  flag.textContent=country.flag;
+  flag.textContent=c.flag;
 
   const horse=document.createElement("video");
   horse.className="horse";
-  horse.id="horse"+index;
   horse.src="video_1.mp4";
   horse.muted=true;
   horse.loop=true;
   horse.autoplay=true;
   horse.playsInline=true;
   horse.preload="auto";
-
-  horse.addEventListener("canplay",()=>{
-   horse.play().catch(()=>{});
-  });
+  horse.addEventListener("canplay",()=>horse.play().catch(()=>{}));
 
   const name=document.createElement("span");
   name.className="country";
-  name.textContent=country.name;
+  name.textContent=c.name;
 
   lane.append(gift,flag,horse,name);
   track.appendChild(lane);
-
-  horseElements.push({
-   horse:horse,
-   flag:flag,
-   name:name
-  });
+  horseEls.push({flag,horse,name});
  });
+ updateAll();
 }
 
-function findCountry(comment){
- const value=String(comment||"").toLowerCase().trim();
-
- return countries.findIndex(country=>
-  country.words.some(word=>value.includes(word))
- );
+function finishX(){
+ return Math.max(START,track.clientWidth-150);
 }
 
-function selectCountry(user,comment){
- const index=findCountry(comment);
-
- if(index<0){
-  log("ℹ️ "+user+" — နိုင်ငံအမည် မတွေ့ပါ");
-  return;
- }
-
- selected[user]=index;
- testCountry=index;
-
- log(
-  "💬 "+user+" ရွေးထားသည် — "+
-  countries[index].flag+" "+countries[index].name
- );
-}
-
-function updateLane(index){
- const item=horseElements[index];
- const x=positions[index];
-
- // မြင်း၏နေရာ
- item.horse.style.left=x+"px";
-
- // အလံက မြင်းနောက်မှာ လိုက်ရွေ့မည်
- item.flag.style.left=Math.max(40,x-40)+"px";
-
- // နိုင်ငံအမည်က မြင်းရှေ့မှာ လိုက်ရွေ့မည်
- item.name.style.left=Math.min(
-  x+108,
-  Math.max(190,track.clientWidth-88)
+function paintLane(i){
+ const e=horseEls[i];
+ const x=START+progress[i];
+ e.horse.style.left=x+"px";
+ e.flag.style.left=Math.max(38,x-32)+"px";
+ e.name.style.left=Math.min(
+  x+e.horse.getBoundingClientRect().width-4,
+  Math.max(185,track.clientWidth-90)
  )+"px";
 }
 
-function moveHorse(user,giftValue){
- const index=selected[user];
+function updateAll(){
+ horseEls.forEach((_,i)=>paintLane(i));
+}
 
- if(index===undefined){
-  log("⚠️ "+user+" — အရင်ဆုံး နိုင်ငံအမည် Comment ရေးပါ");
-  return;
- }
-
- const amount=Math.max(1,Number(giftValue)||1);
- const maxPosition=Math.max(START,track.clientWidth-155);
-
- // Gift များလေ မြင်းပိုဝေးဝေးရွေ့မည်
- const movement=Math.min(amount*3,90);
-
- positions[index]=Math.min(
-  positions[index]+movement,
-  maxPosition
- );
-
- updateLane(index);
-
- log(
-  "🎁 "+user+" Gift ပေးသည် — "+
-  countries[index].flag+" "+
-  countries[index].name+
-  " မြင်း ရွေ့သွားပြီ!"
+function findCountry(text){
+ const s=String(text||"").toLowerCase().trim();
+ return countries.findIndex(c=>
+  c.words.some(w=>s.includes(w))||s.includes(c.flag)
  );
 }
 
-function testComment(){
- const country=countries[testCountry];
- selectCountry(testUser,country.words[0]);
+function onComment(user,comment){
+ const i=findCountry(comment);
+ if(i<0)return;
+ selected[user]=i;
 }
 
-function testGift(){
- if(selected[testUser]===undefined){
-  testComment();
+function onGift(user,amount){
+ const i=selected[user];
+ if(i===undefined)return;
+
+ const value=Math.max(1,Number(amount)||1);
+ const maxProgress=Math.max(0,finishX()-START-25);
+ const step=Math.min(12+Math.sqrt(value)*4,Math.max(0,maxProgress-progress[i]));
+
+ if(step<=0)return;
+
+ progress[i]+=step;
+ grassShift-=step;
+ track.style.setProperty("--grass-shift",grassShift+"px");
+ paintLane(i);
+
+ if(progress[i]>=maxProgress){
+  setTimeout(()=>{
+   progress[i]=0;
+   paintLane(i);
+   grassShift=0;
+   track.style.setProperty("--grass-shift","0px");
+  },900);
  }
- moveHorse(testUser,5);
 }
 
-function showTestCountry(){
- const index=selected[testUser];
+function handleEvent(d){
+ const type=String(d.type||d.event||d.eventType||"").toLowerCase();
+ const user=d.uniqueId||d.username||d.userName||d.nickname||d.user?.uniqueId||"Viewer";
+ const comment=d.comment||d.commentText||d.text||d.message||d.content||d.data?.comment||"";
 
- if(index===undefined){
-  log("နိုင်ငံ မရွေးရသေးပါ");
-  return;
+ if(type.includes("comment")||comment)onComment(user,comment);
+
+ if(type.includes("gift")||d.giftName||d.gift){
+  const g=d.gift||{};
+  const diamonds=Number(d.diamondCount||d.diamond_count||d.coins||g.diamondCount||g.coins||1);
+  const repeat=Number(d.repeatCount||d.repeat_count||1);
+  onGift(user,diamonds*repeat);
  }
-
- log(
-  "ရွေးထားသောနိုင်ငံ — "+
-  countries[index].flag+" "+countries[index].name
- );
-}
-
-function resetRace(){
- positions.fill(START);
-
- horseElements.forEach((item,index)=>{
-  updateLane(index);
- });
-
- Object.keys(selected).forEach(user=>{
-  delete selected[user];
- });
-
- testCountry=0;
- log("🔄 ပြိုင်ပွဲ ပြန်စပါပြီ");
 }
 
 function connectLive(){
- const username=document.getElementById("username")
-  .value.trim().replace(/^@/,"");
-
+ const username=document.getElementById("username").value.trim().replace(/^@/,"");
  if(!username){
   alert("TikTok Username ထည့်ပါ");
   return;
  }
-
  if(socket)socket.close();
 
- document.getElementById("status").textContent=
-  "⏳ LIVE ချိတ်ဆက်နေသည်...";
+ document.getElementById("status").textContent="⏳ LIVE ချိတ်ဆက်နေသည်...";
 
  try{
-  socket=new WebSocket(
-   "wss://tiktok-horse-race-2.onrender.com"
-  );
+  socket=new WebSocket("wss://tiktok-horse-race-2.onrender.com");
 
   socket.onopen=()=>{
-   document.getElementById("status").textContent=
-    "🟢 Bridge ချိတ်ဆက်ပြီး";
-
-   socket.send(JSON.stringify({
-    type:"connect",
-    username:username
-   }));
-
-   log("LIVE Bridge ချိတ်ဆက်ပြီး");
+   document.getElementById("status").textContent="🟢 Bridge ချိတ်ဆက်ပြီး";
+   socket.send(JSON.stringify({type:"connect",username}));
   };
 
-  socket.onmessage=event=>{
-   try{
-    handleEvent(JSON.parse(event.data));
-   }catch(error){}
+  socket.onmessage=e=>{
+   try{handleEvent(JSON.parse(e.data))}catch(err){}
   };
 
   socket.onerror=()=>{
-   document.getElementById("status").textContent=
-    "⚠️ Connection Error";
+   document.getElementById("status").textContent="⚠️ Connection Error";
   };
 
   socket.onclose=()=>{
-   document.getElementById("status").textContent=
-    "🔴 Connection ပိတ်သွားသည်";
+   document.getElementById("status").textContent="🔴 Connection ပိတ်သွားသည်";
   };
-
- }catch(error){
-  document.getElementById("status").textContent=
-   "⚠️ ချိတ်ဆက်မှု မအောင်မြင်ပါ";
+ }catch(e){
+  document.getElementById("status").textContent="⚠️ ချိတ်ဆက်မှု မအောင်မြင်ပါ";
  }
 }
 
-function handleEvent(data){
- const type=String(
-  data.type||data.event||data.eventType||""
- ).toLowerCase();
+document.getElementById("settingsToggle").addEventListener("click",()=>{
+ document.getElementById("settings").classList.toggle("open");
+});
+document.getElementById("connectBtn").addEventListener("click",connectLive);
 
- const user=
-  data.uniqueId||
-  data.username||
-  data.userName||
-  data.nickname||
-  data.user?.uniqueId||
-  "Viewer";
+document.getElementById("musicFile").addEventListener("change",function(){
+ const file=this.files&&this.files[0];
+ if(!file)return;
 
- const comment=
-  data.comment||
-  data.commentText||
-  data.text||
-  data.message||
-  data.content||
-  data.data?.comment||
-  "";
+ if(musicURL)URL.revokeObjectURL(musicURL);
+ musicURL=URL.createObjectURL(file);
+ music.src=musicURL;
+ music.load();
+ document.getElementById("musicTitle").textContent="🎵 "+file.name;
 
- if(type.includes("comment")||comment){
-  selectCountry(user,comment);
- }
-
- if(type.includes("gift")||data.giftName||data.gift){
-  const gift=data.gift||{};
-
-  const diamonds=Number(
-   data.diamondCount||
-   data.diamond_count||
-   data.coins||
-   gift.diamondCount||
-   gift.coins||
-   1
-  );
-
-  const repeat=Number(
-   data.repeatCount||
-   data.repeat_count||
-   1
-  );
-
-  moveHorse(user,diamonds*repeat);
- }
-}
-
-createLanes();
-
-window.addEventListener("load",()=>{
- horseElements.forEach(item=>{
-  item.horse.play().catch(()=>{});
+ music.play().catch(()=>{
+  document.getElementById("musicTitle").textContent="▶ ဖွင့်ရန် ခလုတ်နှိပ်ပါ";
  });
 });
 
-window.addEventListener("resize",()=>{
- horseElements.forEach((_,index)=>{
-  updateLane(index);
- });
+document.getElementById("playBtn").addEventListener("click",()=>{
+ if(!music.src){
+  alert("MP4 ဖိုင်ကို အရင်ရွေးပါ");
+  return;
+ }
+ music.play();
 });
+
+document.getElementById("pauseBtn").addEventListener("click",()=>music.pause());
+
+document.getElementById("restartBtn").addEventListener("click",()=>{
+ if(music.src){
+  music.currentTime=0;
+  music.play();
+ }
+});
+
+document.getElementById("volume").addEventListener("input",e=>{
+ music.volume=Number(e.target.value);
+});
+
+music.volume=.7;
+window.addEventListener("resize",updateAll);
+makeLanes();
 </script>
-
 </body>
 </html>
