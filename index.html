@@ -1,525 +1,353 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Golden Field Horse Race (Video Horse)</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body {
-      background: #1a150c;
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      min-height: 100vh;
-      padding: 8px;
-      gap: 8px;
-    }
-    .hud {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      background: rgba(20, 17, 12, 0.92);
-      border: 1px solid rgba(255, 224, 130, 0.22);
-      padding: 6px 10px;
-      border-radius: 10px;
-      max-width: 98vw;
-      z-index: 10;
-    }
-    .badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(255, 82, 82, 0.22);
-      color: #ff8a80;
-    }
-    .badge.ok {
-      background: rgba(105, 240, 174, 0.22);
-      color: #69f0ae;
-    }
-    input {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 224, 130, 0.25);
-      color: #fff;
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 11px;
-      width: 185px;
-      outline: none;
-    }
-    button {
-      border: none;
-      border-radius: 6px;
-      padding: 5px 9px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #fff;
-      cursor: pointer;
-    }
-    .b-conn { background: #00897b; }
-    .b-boost { background: #d98218; }
-    .b-auto { background: #2e7d32; }
-    .b-auto.on { background: #ef6c00; }
-    .b-rst { background: #c62828; }
-    .stage-wrap {
-      width: min(94vw, 460px);
-      aspect-ratio: 9 / 14;
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
-      background: #caa032;
-    }
-    canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Golden Field Horse Race</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{background:#1a150c;color:white;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:8px;gap:8px}
+.hud{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;background:#201a12;padding:7px;border-radius:10px;max-width:98vw;z-index:10}
+.badge{font-size:11px;font-weight:bold;padding:4px 8px;border-radius:20px;background:#633;color:#ffaaa0}
+.badge.ok{background:#164c37;color:#69f0ae}
+input{background:#29231a;border:1px solid #806b38;color:white;border-radius:6px;padding:5px;width:185px;font-size:11px}
+button{border:0;border-radius:6px;padding:6px 9px;font-size:11px;font-weight:bold;color:white}
+.b-conn{background:#00897b}.b-boost{background:#d98218}.b-auto{background:#2e7d32}.b-auto.on{background:#ef6c00}.b-rst{background:#c62828}
+.stage-wrap{width:min(96vw,500px);aspect-ratio:9/14;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px #000b;background:#caa032}
+canvas{width:100%;height:100%;display:block}
+</style>
 </head>
 <body>
-  <div class="hud">
-    <span id="wsBadge" class="badge">Disconnected</span>
-    <input id="wsUrlInput" type="text" value="wss://tiktok-horse-race-2.onrender.com" placeholder="wss://..." />
-    <button class="b-conn" id="btnConnect">Connect</button>
-    <button class="b-boost" id="btnRandomGift">Test Gift</button>
-    <button class="b-auto" id="btnAuto">Auto Race</button>
-    <button class="b-rst" id="btnReset">Reset</button>
-  </div>
+<div class="hud">
+<span id="wsBadge" class="badge">Disconnected</span>
+<input id="wsUrlInput" value="wss://tiktok-horse-race-2.onrender.com">
+<button class="b-conn" id="btnConnect">Connect</button>
+<button class="b-boost" id="btnRandomGift">Test Gift</button>
+<button class="b-auto" id="btnAuto">Auto Race</button>
+<button class="b-rst" id="btnReset">Reset</button>
+</div>
 
-  <div class="stage-wrap">
-    <canvas id="gameCanvas" width="540" height="840"></canvas>
-  </div>
+<div class="stage-wrap">
+<canvas id="gameCanvas" width="540" height="840"></canvas>
+</div>
 
-  <!-- Repo ထဲက ဗီဒီယိုဖိုင်နာမည်နဲ့ ကိုက်အောင် ထည့်ပါ (ဥပမာ: video_1.mp4) -->
-  <video id="horseSourceVideo" src="video_1.mp4" loop muted playsinline autoplay crossorigin="anonymous" style="display:none;"></video>
+<video id="horseSourceVideo" src="video_1.mp4" loop muted playsinline autoplay crossorigin="anonymous" style="display:none"></video>
 
-  <script>
-    (function () {
-      const canvas = document.getElementById("gameCanvas");
-      const ctx = canvas.getContext("2d");
-      const wsBadge = document.getElementById("wsBadge");
-      const wsUrlInput = document.getElementById("wsUrlInput");
-      const videoEl = document.getElementById("horseSourceVideo");
+<script>
+(function(){
+const canvas=document.getElementById("gameCanvas");
+const ctx=canvas.getContext("2d");
+const wsBadge=document.getElementById("wsBadge");
+const wsUrlInput=document.getElementById("wsUrlInput");
+const videoEl=document.getElementById("horseSourceVideo");
 
-      // Green screen ဖျောက်ထားတဲ့ frame ကို ထုတ်ပေးမယ့် offscreen canvas
-      const keyCanvas = document.createElement("canvas");
-      keyCanvas.width = 160;
-      keyCanvas.height = 110;
-      const keyCtx = keyCanvas.getContext("2d", { willReadFrequently: true });
+const keyCanvas=document.createElement("canvas");
+keyCanvas.width=240;
+keyCanvas.height=165;
+const keyCtx=keyCanvas.getContext("2d",{willReadFrequently:true});
 
-      let videoReady = false;
-      videoEl.addEventListener("loadeddata", () => {
-        videoReady = true;
-        videoEl.play().catch(() => {});
-      });
-      videoEl.addEventListener("canplay", () => {
-        videoReady = true;
-        videoEl.play().catch(() => {});
-      });
-      // Mobile / browser autoplay block ဖြစ်ရင် ပထမ click မှာ play လုပ်မယ်
-      document.addEventListener("pointerdown", () => {
-        if (videoEl.paused) videoEl.play().catch(() => {});
-      }, { once: true });
+let videoReady=false;
+videoEl.addEventListener("loadeddata",()=>{
+ videoReady=true;
+ videoEl.play().catch(()=>{});
+});
+videoEl.addEventListener("canplay",()=>{
+ videoReady=true;
+ videoEl.play().catch(()=>{});
+});
+document.addEventListener("pointerdown",()=>{
+ if(videoEl.paused)videoEl.play().catch(()=>{});
+},{once:true});
 
-      const lanes = [
-        { id: "JP", label: "JAPAN", flag: "🇯🇵", gift: "🌹", filter: "none", score: 0, progress: 0, disp: 0 },
-        { id: "KR", label: "KOREA", flag: "🇰🇷", gift: "💎", filter: "brightness(1.35) saturate(0.45)", score: 0, progress: 0, disp: 0 },
-        { id: "ID", label: "INDONESIA", flag: "🇮🇩", gift: "❤️", filter: "hue-rotate(12deg) saturate(1.15)", score: 0, progress: 0, disp: 0 },
-        { id: "US", label: "USA", flag: "🇺🇸", gift: "🎁", filter: "brightness(0.75) contrast(1.15)", score: 0, progress: 0, disp: 0 },
-        { id: "MY", label: "MALAYSIA", flag: "🇲🇾", gift: "🧸", filter: "brightness(1.12) saturate(1.25)", score: 0, progress: 0, disp: 0 },
-        { id: "PH", label: "PHILIPPINES", flag: "🇵🇭", gift: "🎀", filter: "brightness(0.88) hue-rotate(-8deg)", score: 0, progress: 0, disp: 0 },
-        { id: "CA", label: "CANADA", flag: "🇨🇦", gift: "🪩", filter: "brightness(1.18) hue-rotate(18deg)", score: 0, progress: 0, disp: 0 },
-        { id: "SG", label: "SINGAPORE", flag: "🇸🇬", gift: "🥟", filter: "brightness(0.82) saturate(1.1)", score: 0, progress: 0, disp: 0 }
-      ];
+const lanes=[
+{id:"JP",label:"JAPAN",flag:"🇯🇵",gift:"🌹",filter:"none",score:0,progress:0,disp:0},
+{id:"KR",label:"KOREA",flag:"🇰🇷",gift:"💎",filter:"brightness(1.2)",score:0,progress:0,disp:0},
+{id:"ID",label:"INDONESIA",flag:"🇮🇩",gift:"❤️",filter:"none",score:0,progress:0,disp:0},
+{id:"US",label:"USA",flag:"🇺🇸",gift:"🎁",filter:"none",score:0,progress:0,disp:0},
+{id:"MY",label:"MALAYSIA",flag:"🇲🇾",gift:"🧸",filter:"none",score:0,progress:0,disp:0},
+{id:"PH",label:"PHILIPPINES",flag:"🇵🇭",gift:"🎀",filter:"none",score:0,progress:0,disp:0},
+{id:"CA",label:"CANADA",flag:"🇨🇦",gift:"🪩",filter:"none",score:0,progress:0,disp:0},
+{id:"SG",label:"SINGAPORE",flag:"🇸🇬",gift:"🥟",filter:"none",score:0,progress:0,disp:0}
+];
 
-      let autoTimer = null;
-      let socket = null;
-      let winner = null;
-      let dust = [];
+let autoTimer=null;
+let socket=null;
+let winner=null;
+let dust=[];
 
-      function refreshKeyedHorseFrame() {
-        if (!videoReady || videoEl.readyState < 2) return false;
-        try {
-          keyCtx.clearRect(0, 0, keyCanvas.width, keyCanvas.height);
-          keyCtx.drawImage(videoEl, 0, 0, keyCanvas.width, keyCanvas.height);
-          const frame = keyCtx.getImageData(0, 0, keyCanvas.width, keyCanvas.height);
-          const data = frame.data;
+function refreshKeyedHorseFrame(){
+ if(!videoReady||videoEl.readyState<2)return false;
+ try{
+  keyCtx.clearRect(0,0,keyCanvas.width,keyCanvas.height);
+  keyCtx.drawImage(videoEl,0,0,keyCanvas.width,keyCanvas.height);
+  const frame=keyCtx.getImageData(0,0,keyCanvas.width,keyCanvas.height);
+  const data=frame.data;
+  for(let i=0;i<data.length;i+=4){
+   const r=data[i],g=data[i+1],b=data[i+2];
+   if(g>135&&g-r>42&&g-b>42){
+    data[i+3]=0;
+   }else if(g>110&&g-r>25&&g-b>25){
+    data[i+3]=Math.max(0,Math.min(255,Math.round(255-(g-Math.max(r,b))*2.5)));
+   }
+  }
+  keyCtx.putImageData(frame,0,0);
+  return true;
+ }catch(e){return false}
+}
 
-          for (let i = 0; i < data.length; i += 4) {
-            const r = data[i];
-            const g = data[i + 1];
-            const b = data[i + 2];
+function emitDust(x,y){
+ for(let i=0;i<3;i++){
+  dust.push({x:x-30-Math.random()*12,y:y+22,vx:-1.5-Math.random()*1.5,vy:-Math.random(),r:3+Math.random()*3,alpha:.55});
+ }
+}
 
-            // Chroma green နောက်ခံကို ဖယ်ရှားမယ်
-            if (g > 135 && g - r > 42 && g - b > 42) {
-              data[i + 3] = 0;
-            } else if (g > 110 && g - r > 25 && g - b > 25) {
-              // Edge spill ကို နည်းနည်းညှိပေးမယ်
-              data[i + 3] = Math.max(0, Math.min(255, Math.round(255 - (g - Math.max(r, b)) * 2.5)));
-            }
-          }
+function addPoints(laneId,pts=10){
+ if(winner)return;
+ const lane=lanes.find(l=>l.id===laneId)||lanes[0];
+ lane.score+=pts;
+ lane.progress=Math.min(1,lane.progress+Math.max(.03,pts/180));
+ if(lane.progress>=1&&!winner){
+  winner=lane;
+  if(autoTimer)toggleAuto();
+ }
+}
 
-          keyCtx.putImageData(frame, 0, 0);
-          return true;
-        } catch (e) {
-          return false;
-        }
-      }
+function resetAll(){
+ if(autoTimer)toggleAuto();
+ winner=null;
+ dust=[];
+ lanes.forEach(l=>{l.score=0;l.progress=0;l.disp=0});
+}
 
-      function emitDust(x, y) {
-        for (let i = 0; i < 3; i++) {
-          dust.push({
-            x: x - 18 - Math.random() * 10,
-            y: y + 14 + (Math.random() - 0.5) * 6,
-            vx: -1.4 - Math.random() * 1.5,
-            vy: -0.4 - Math.random() * 0.9,
-            r: 2.5 + Math.random() * 3,
-            alpha: 0.55
-          });
-        }
-      }
+function toggleAuto(){
+ const btn=document.getElementById("btnAuto");
+ if(autoTimer){
+  clearInterval(autoTimer);
+  autoTimer=null;
+  btn.textContent="Auto Race";
+  btn.classList.remove("on");
+  return;
+ }
+ btn.textContent="Stop Auto";
+ btn.classList.add("on");
+ autoTimer=setInterval(()=>{
+  const pick=lanes[Math.floor(Math.random()*lanes.length)];
+  addPoints(pick.id,[5,10,15,25][Math.floor(Math.random()*4)]);
+ },400);
+}
 
-      function addPoints(laneId, pts = 10) {
-        if (winner) return;
-        const lane = lanes.find((l) => l.id === laneId) || lanes[0];
-        lane.score += pts;
-        lane.progress = Math.min(1, lane.progress + Math.max(0.03, pts / 180));
-        if (lane.progress >= 1 && !winner) {
-          winner = lane;
-          if (autoTimer) toggleAuto();
-        }
-      }
+function drawTopRankBar(){
+ ctx.save();
+ ctx.fillStyle="#2b2419";
+ ctx.fillRect(0,0,540,64);
+ const sorted=[...lanes].sort((a,b)=>b.score-a.score).slice(0,3);
+ const medals=["🥇","🥈","🥉"];
+ sorted.forEach((item,i)=>{
+  const x=22+i*168,y=14;
+  ctx.fillStyle="rgba(255,236,179,.1)";
+  ctx.beginPath();ctx.roundRect(x,y,156,36,18);ctx.fill();
+  ctx.font="16px sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";
+  ctx.fillText(medals[i],x+8,y+19);
+  ctx.font="18px sans-serif";ctx.fillText(item.flag,x+34,y+19);
+  ctx.fillStyle="#ffe082";ctx.font="bold 15px sans-serif";
+  ctx.fillText(`${item.score}`,x+64,y+19);
+  ctx.fillStyle="#ffca28";ctx.font="14px sans-serif";
+  ctx.fillText("👑",x+122,y+18);
+ });
+ ctx.restore();
+}
 
-      function resetAll() {
-        if (autoTimer) toggleAuto();
-        winner = null;
-        dust = [];
-        lanes.forEach((l) => {
-          l.score = 0;
-          l.progress = 0;
-          l.disp = 0;
-        });
-      }
+function drawMountains(){
+ const top=64,h=84;
+ ctx.save();
+ const sky=ctx.createLinearGradient(0,top,0,top+h);
+ sky.addColorStop(0,"#d9ecff");sky.addColorStop(1,"#f6ebd2");
+ ctx.fillStyle=sky;ctx.fillRect(0,top,540,h);
+ ctx.fillStyle="#7c8fa6";
+ ctx.beginPath();
+ ctx.moveTo(0,top+h);ctx.lineTo(95,top+24);ctx.lineTo(195,top+h);
+ ctx.lineTo(315,top+16);ctx.lineTo(445,top+h);ctx.lineTo(540,top+34);
+ ctx.lineTo(540,top+h);ctx.closePath();ctx.fill();
+ ctx.fillStyle="white";
+ ctx.beginPath();ctx.moveTo(95,top+24);ctx.lineTo(74,top+45);ctx.lineTo(116,top+45);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.moveTo(315,top+16);ctx.lineTo(286,top+44);ctx.lineTo(344,top+44);ctx.closePath();ctx.fill();
+ ctx.restore();
+}
 
-      function toggleAuto() {
-        const btn = document.getElementById("btnAuto");
-        if (autoTimer) {
-          clearInterval(autoTimer);
-          autoTimer = null;
-          btn.textContent = "Auto Race";
-          btn.classList.remove("on");
-          return;
-        }
-        btn.textContent = "Stop Auto";
-        btn.classList.add("on");
-        autoTimer = setInterval(() => {
-          const pick = lanes[Math.floor(Math.random() * lanes.length)];
-          addPoints(pick.id, [5, 10, 15, 25][Math.floor(Math.random() * 4)]);
-        }, 400);
-      }
+/* မြင်းအရွယ်အစားကြီးပြီး အလံကို မြင်းနောက်ဘက်ထားထားသည် */
+function drawVideoHorse(lane,x,y,phase,isRunning,hasKeyedFrame){
+ const bob=isRunning?Math.sin(phase*2)*3:0;
+ ctx.save();
+ ctx.translate(x,y+bob);
 
-      function drawTopRankBar() {
-        ctx.save();
-        ctx.fillStyle = "#2b2419";
-        ctx.fillRect(0, 0, canvas.width, 64);
+ // မြင်းနောက်ဘက်ရှိ နိုင်ငံအလံ
+ ctx.fillStyle="rgba(255,255,255,.96)";
+ ctx.beginPath();
+ ctx.roundRect(-66,-32,34,25,5);
+ ctx.fill();
+ ctx.font="21px sans-serif";
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
+ ctx.fillText(lane.flag,-49,-19);
 
-        const sorted = [...lanes].sort((a, b) => b.score - a.score).slice(0, 3);
-        const medals = ["🥇", "🥈", "🥉"];
+ // မြင်းအရိပ်
+ ctx.fillStyle="rgba(70,45,10,.32)";
+ ctx.beginPath();
+ ctx.ellipse(0,28,39,7,0,0,Math.PI*2);
+ ctx.fill();
 
-        sorted.forEach((item, i) => {
-          const x = 22 + i * 168;
-          const y = 14;
-          ctx.fillStyle = "rgba(255, 236, 179, 0.1)";
-          ctx.beginPath();
-          ctx.roundRect(x, y, 156, 36, 18);
-          ctx.fill();
+ if(hasKeyedFrame){
+  ctx.save();
+  ctx.filter=lane.filter;
+  ctx.drawImage(keyCanvas,-50,-38,100,70);
+  ctx.restore();
+ }else{
+  const leg=isRunning?Math.sin(phase)*10:0;
+  ctx.strokeStyle="#4b240d";
+  ctx.lineWidth=5;
+  ctx.beginPath();
+  ctx.moveTo(-18,12);ctx.lineTo(-22-leg*.6,29);
+  ctx.moveTo(18,12);ctx.lineTo(23+leg*.6,29);
+  ctx.stroke();
 
-          ctx.font = "16px sans-serif";
-          ctx.textAlign = "left";
-          ctx.textBaseline = "middle";
-          ctx.fillText(medals[i], x + 8, y + 19);
+  ctx.fillStyle="#4b240d";
+  ctx.beginPath();
+  ctx.ellipse(0,0,34,15,0,0,Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(18,-8);ctx.lineTo(34,-28);ctx.lineTo(47,-19);
+  ctx.lineTo(25,7);ctx.closePath();ctx.fill();
+ }
+ ctx.restore();
+}
 
-          ctx.font = "18px sans-serif";
-          ctx.fillText(item.flag, x + 34, y + 19);
+function drawTrackLanes(nowMs){
+ const t=nowMs/1000;
+ const trackTop=148;
+ const trackH=840-trackTop;
+ const laneH=trackH/lanes.length;
+ const startX=92;
+ const finishX=500;
+ const hasKeyedFrame=refreshKeyedHorseFrame();
 
-          ctx.fillStyle = "#ffe082";
-          ctx.font = "bold 15px sans-serif";
-          ctx.fillText(`${item.score}`, x + 64, y + 19);
+ lanes.forEach((lane,i)=>{
+  const y=trackTop+i*laneH;
+  const grad=ctx.createLinearGradient(0,y,0,y+laneH);
+  grad.addColorStop(0,i%2===0?"#e2b83b":"#d8ad32");
+  grad.addColorStop(1,i%2===0?"#cfa128":"#c49622");
+  ctx.fillStyle=grad;ctx.fillRect(0,y,540,laneH);
 
-          ctx.fillStyle = "#ffca28";
-          ctx.font = "14px sans-serif";
-          ctx.fillText("👑", x + 122, y + 18);
-        });
+  ctx.strokeStyle="rgba(255,248,190,.35)";
+  ctx.lineWidth=1.5;
+  for(let gx=18;gx<540;gx+=26){
+   const sway=Math.sin(t*3+gx*.1+i)*2.5;
+   const gy=y+laneH*.78;
+   ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx+sway,gy-7);ctx.stroke();
+  }
 
-        ctx.restore();
-      }
+  ctx.strokeStyle="rgba(110,75,12,.35)";
+  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(540,y);ctx.stroke();
 
-      function drawMountains() {
-        const top = 64;
-        const h = 84;
-        ctx.save();
-        const sky = ctx.createLinearGradient(0, top, 0, top + h);
-        sky.addColorStop(0, "#d9ecff");
-        sky.addColorStop(1, "#f6ebd2");
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, top, canvas.width, h);
+  ctx.fillStyle="rgba(92,60,8,.24)";
+  ctx.font="bold 17px sans-serif";
+  ctx.textAlign="left";ctx.textBaseline="middle";
+  ctx.fillText(lane.label,76+((i*55)%180),y+laneH*.55);
 
-        ctx.fillStyle = "#7c8fa6";
-        ctx.beginPath();
-        ctx.moveTo(0, top + h);
-        ctx.lineTo(95, top + 24);
-        ctx.lineTo(195, top + h);
-        ctx.lineTo(315, top + 16);
-        ctx.lineTo(445, top + h);
-        ctx.lineTo(540, top + 34);
-        ctx.lineTo(540, top + h);
-        ctx.closePath();
-        ctx.fill();
+  ctx.font="20px sans-serif";
+  ctx.textAlign="center";
+  ctx.fillText(lane.gift,24,y+laneH*.52);
 
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.moveTo(95, top + 24);
-        ctx.lineTo(74, top + 45);
-        ctx.lineTo(116, top + 45);
-        ctx.closePath();
-        ctx.fill();
+  const diff=lane.progress-lane.disp;
+  lane.disp+=diff*.15;
+  const isRunning=Math.abs(diff)>.002||(!winner&&lane.progress>0&&lane.progress<1);
+  const hx=startX+(finishX-startX)*lane.disp;
+  const hy=y+laneH*.54;
 
-        ctx.beginPath();
-        ctx.moveTo(315, top + 16);
-        ctx.lineTo(286, top + 44);
-        ctx.lineTo(344, top + 44);
-        ctx.closePath();
-        ctx.fill();
+  if(isRunning&&Math.random()<.3)emitDust(hx,hy);
+  drawVideoHorse(lane,hx,hy,t*14+i*1.4,isRunning,hasKeyedFrame);
+ });
 
-        ctx.restore();
-      }
+ const sq=8;
+ for(let fy=trackTop;fy<840;fy+=sq){
+  const row=Math.floor((fy-trackTop)/sq);
+  ctx.fillStyle=row%2===0?"white":"#141414";
+  ctx.fillRect(finishX+6,fy,sq,sq);
+  ctx.fillStyle=row%2===0?"#141414":"white";
+  ctx.fillRect(finishX+6+sq,fy,sq,sq);
+ }
 
-      function drawVideoHorse(lane, x, y, phase, isRunning, hasKeyedFrame) {
-        const bob = isRunning ? Math.sin(phase * 2) * 3 : 0;
+ dust=dust.filter(p=>p.alpha>.03);
+ dust.forEach(p=>{
+  p.x+=p.vx;p.y+=p.vy;p.alpha*=.92;
+  ctx.fillStyle=`rgba(255,244,194,${p.alpha})`;
+  ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+ });
 
-        ctx.save();
-        ctx.translate(x, y + bob);
+ if(winner){
+  ctx.save();
+  ctx.fillStyle="rgba(25,18,8,.76)";
+  ctx.fillRect(40,840*.42,460,92);
+  ctx.fillStyle="#ffd54f";
+  ctx.font="bold 24px sans-serif";
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(`🏆 WINNER: ${winner.flag} ${winner.label}`,270,840*.42+34);
+  ctx.fillStyle="white";ctx.font="600 15px sans-serif";
+  ctx.fillText(`Score: ${winner.score} • Click Reset for Next Race`,270,840*.42+66);
+  ctx.restore();
+ }
+}
 
-        // အလံ badge
-        ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
-        ctx.beginPath();
-        ctx.roundRect(-38, -26, 22, 15, 4);
-        ctx.fill();
-        ctx.font = "11px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(lane.flag, -27, -18.5);
+function connectWS(){
+ const url=wsUrlInput.value.trim();
+ if(!url)return;
+ if(socket){try{socket.close()}catch(e){}}
+ wsBadge.textContent="Connecting...";
+ wsBadge.classList.remove("ok");
+ try{
+  socket=new WebSocket(url);
+  socket.onopen=()=>{
+   wsBadge.textContent="Connected";
+   wsBadge.classList.add("ok");
+  };
+  socket.onmessage=ev=>{
+   try{
+    const d=JSON.parse(ev.data);
+    if(d.type==="reset"){resetAll();return}
+    if(d.type==="tiktok_gift"||d.giftName){
+     const pts=Math.max(5,Number(d.diamondCount||1)*Math.max(1,Number(d.repeatCount||1)));
+     const pick=lanes[Math.floor(Math.random()*lanes.length)];
+     addPoints(pick.id,pts);
+    }
+   }catch(e){}
+  };
+  socket.onclose=()=>{
+   wsBadge.textContent="Disconnected";
+   wsBadge.classList.remove("ok");
+  };
+  socket.onerror=()=>{
+   wsBadge.textContent="Error";
+   wsBadge.classList.remove("ok");
+  };
+ }catch(e){wsBadge.textContent="Invalid URL"}
+}
 
-        // မြေပေါ်က အရိပ်
-        ctx.fillStyle = "rgba(70, 45, 10, 0.28)";
-        ctx.beginPath();
-        ctx.ellipse(0, 18, 24, 5, 0, 0, Math.PI * 2);
-        ctx.fill();
+document.getElementById("btnConnect").addEventListener("click",connectWS);
+document.getElementById("btnRandomGift").addEventListener("click",()=>{
+ const pick=lanes[Math.floor(Math.random()*lanes.length)];
+ addPoints(pick.id,15);
+});
+document.getElementById("btnAuto").addEventListener("click",toggleAuto);
+document.getElementById("btnReset").addEventListener("click",resetAll);
 
-        if (hasKeyedFrame) {
-          ctx.filter = lane.filter;
-          ctx.drawImage(keyCanvas, -34, -24, 68, 46);
-          ctx.filter = "none";
-        } else {
-          // ဗီဒီယို load မဖြစ်သေးရင် fallback မြင်းပုံ
-          const leg = isRunning ? Math.sin(phase) * 9 : 0;
-          ctx.strokeStyle = "#4b240d";
-          ctx.lineWidth = 3.5;
-          ctx.beginPath();
-          ctx.moveTo(-10, 6);
-          ctx.lineTo(-14 - leg * 0.6, 16);
-          ctx.moveTo(10, 6);
-          ctx.lineTo(15 + leg * 0.6, 16);
-          ctx.stroke();
-
-          ctx.fillStyle = "#4b240d";
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 18, 8, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.moveTo(10, -5);
-          ctx.lineTo(18, -16);
-          ctx.lineTo(25, -11);
-          ctx.lineTo(14, 2);
-          ctx.closePath();
-          ctx.fill();
-        }
-
-        ctx.restore();
-      }
-
-      function drawTrackLanes(nowMs) {
-        const t = nowMs / 1000;
-        const trackTop = 148;
-        const trackH = canvas.height - trackTop;
-        const laneH = trackH / lanes.length;
-        const startX = 72;
-        const finishX = canvas.width - 40;
-        const hasKeyedFrame = refreshKeyedHorseFrame();
-
-        lanes.forEach((lane, i) => {
-          const y = trackTop + i * laneH;
-
-          // အဝါရောင် မြင်းခင်းပြင် လမ်းကြောင်းများ
-          const grad = ctx.createLinearGradient(0, y, 0, y + laneH);
-          if (i % 2 === 0) {
-            grad.addColorStop(0, "#e2b83b");
-            grad.addColorStop(1, "#cfa128");
-          } else {
-            grad.addColorStop(0, "#d8ad32");
-            grad.addColorStop(1, "#c49622");
-          }
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, y, canvas.width, laneH);
-
-          // မြက်ပင်လေးများ
-          ctx.strokeStyle = "rgba(255, 248, 190, 0.35)";
-          ctx.lineWidth = 1.5;
-          for (let gx = 18; gx < canvas.width; gx += 26) {
-            const sway = Math.sin(t * 3 + gx * 0.1 + i) * 2.5;
-            const gy = y + laneH * 0.78;
-            ctx.beginPath();
-            ctx.moveTo(gx, gy);
-            ctx.lineTo(gx + sway, gy - 7);
-            ctx.stroke();
-          }
-
-          // လမ်းကြောင်းခွဲမျဉ်း
-          ctx.strokeStyle = "rgba(110, 75, 12, 0.35)";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(canvas.width, y);
-          ctx.stroke();
-
-          // နိုင်ငံအမည် watermark
-          ctx.fillStyle = "rgba(92, 60, 8, 0.24)";
-          ctx.font = "bold 17px sans-serif";
-          ctx.textAlign = "left";
-          ctx.textBaseline = "middle";
-          ctx.fillText(lane.label, 76 + ((i * 55) % 180), y + laneH * 0.55);
-
-          // ဘယ်ဘက် gift icon
-          ctx.font = "20px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(lane.gift, 24, y + laneH * 0.52);
-
-          // ရှေ့တိုးရွေ့လျားမှု
-          const diff = lane.progress - lane.disp;
-          lane.disp += diff * 0.15;
-          const isRunning = Math.abs(diff) > 0.002 || (!winner && lane.progress > 0 && lane.progress < 1);
-
-          const hx = startX + (finishX - startX) * lane.disp;
-          const hy = y + laneH * 0.54;
-
-          if (isRunning && Math.random() < 0.3) {
-            emitDust(hx, hy);
-          }
-
-          drawVideoHorse(lane, hx, hy, t * 14 + i * 1.4, isRunning, hasKeyedFrame);
-        });
-
-        // Finish line
-        const sq = 8;
-        for (let fy = trackTop; fy < canvas.height; fy += sq) {
-          const row = Math.floor((fy - trackTop) / sq);
-          ctx.fillStyle = row % 2 === 0 ? "#ffffff" : "#141414";
-          ctx.fillRect(finishX + 6, fy, sq, sq);
-          ctx.fillStyle = row % 2 === 0 ? "#141414" : "#ffffff";
-          ctx.fillRect(finishX + 6 + sq, fy, sq, sq);
-        }
-
-        // ဖုန်မှုန့် particle များ
-        dust = dust.filter((p) => p.alpha > 0.03);
-        dust.forEach((p) => {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.alpha *= 0.92;
-          ctx.fillStyle = `rgba(255, 244, 194, ${p.alpha})`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        if (winner) {
-          ctx.save();
-          ctx.fillStyle = "rgba(25, 18, 8, 0.76)";
-          ctx.fillRect(40, canvas.height * 0.42, canvas.width - 80, 92);
-          ctx.fillStyle = "#ffd54f";
-          ctx.font = "bold 24px sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(`🏆 WINNER: ${winner.flag} ${winner.label}`, canvas.width / 2, canvas.height * 0.42 + 34);
-          ctx.fillStyle = "#ffffff";
-          ctx.font = "600 15px sans-serif";
-          ctx.fillText(`Score: ${winner.score} • Click Reset for Next Race`, canvas.width / 2, canvas.height * 0.42 + 66);
-          ctx.restore();
-        }
-      }
-
-      function connectWS() {
-        const url = wsUrlInput.value.trim();
-        if (!url) return;
-        if (socket) {
-          try { socket.close(); } catch (e) {}
-        }
-        wsBadge.textContent = "Connecting...";
-        wsBadge.classList.remove("ok");
-        try {
-          socket = new WebSocket(url);
-          socket.onopen = () => {
-            wsBadge.textContent = "Connected";
-            wsBadge.classList.add("ok");
-          };
-          socket.onmessage = (ev) => {
-            try {
-              const d = JSON.parse(ev.data);
-              if (d.type === "reset") {
-                resetAll();
-                return;
-              }
-              if (d.type === "tiktok_gift" || d.giftName) {
-                const pts = Math.max(5, Number(d.diamondCount || 1) * Math.max(1, Number(d.repeatCount || 1)));
-                const pick = lanes[Math.floor(Math.random() * lanes.length)];
-                addPoints(pick.id, pts);
-              }
-            } catch (e) {}
-          };
-          socket.onclose = () => {
-            wsBadge.textContent = "Disconnected";
-            wsBadge.classList.remove("ok");
-          };
-          socket.onerror = () => {
-            wsBadge.textContent = "Error";
-            wsBadge.classList.remove("ok");
-          };
-        } catch (e) {
-          wsBadge.textContent = "Invalid URL";
-        }
-      }
-
-      document.getElementById("btnConnect").addEventListener("click", connectWS);
-      document.getElementById("btnRandomGift").addEventListener("click", () => {
-        const pick = lanes[Math.floor(Math.random() * lanes.length)];
-        addPoints(pick.id, 15);
-      });
-      document.getElementById("btnAuto").addEventListener("click", toggleAuto);
-      document.getElementById("btnReset").addEventListener("click", resetAll);
-
-      function loop(nowMs) {
-        drawTopRankBar();
-        drawMountains();
-        drawTrackLanes(nowMs);
-        requestAnimationFrame(loop);
-      }
-      requestAnimationFrame(loop);
-    })();
-  </script>
+function loop(nowMs){
+ drawTopRankBar();
+ drawMountains();
+ drawTrackLanes(nowMs);
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+})();
+</script>
 </body>
 </html>
