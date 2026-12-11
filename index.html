@@ -5,101 +5,166 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>StreamHub Mya Horse Race</title>
+
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden}
-body{background:#071b10;color:white;font-family:Arial,sans-serif}
+html,body{
+ margin:0;width:100%;height:100%;overflow:hidden;
+}
+body{
+ background:#071b10;color:white;
+ font-family:Arial,sans-serif;
+}
 header{
- height:48px;background:#102b19;display:flex;
- align-items:center;justify-content:center;
- font-size:18px;font-weight:bold
+ height:42px;background:#102b19;
+ display:flex;align-items:center;justify-content:center;
+ font-size:16px;font-weight:bold;
 }
 #screen{
- width:100%;max-width:560px;height:calc(100dvh - 48px);
+ width:100%;max-width:560px;
+ height:calc(100dvh - 42px);
  margin:auto;display:flex;flex-direction:column;
- background:#17652c
+ background:#17652c;
 }
 #status{
- height:32px;flex-shrink:0;background:#102b19;
- text-align:center;font-size:12px;padding:8px
+ height:28px;flex-shrink:0;
+ background:#102b19;text-align:center;
+ font-size:11px;padding:7px;
 }
 #track{
- position:relative;flex:1;min-height:0;overflow:hidden;
- background:repeating-linear-gradient(
-  0deg,#278b39 0px,#278b39 24px,
-  #237f34 25px,#237f34 49px
- )
+ position:relative;flex:1;min-height:0;
+ overflow:hidden;
+ background:linear-gradient(90deg,#17652c,#329744,#17652c);
 }
 #track:before{
- content:"";position:absolute;inset:0;pointer-events:none;
- background:repeating-linear-gradient(
-  90deg,transparent 0px,transparent 25px,
-  #ffffff12 26px,#ffffff12 27px
+ content:"";position:absolute;
+ inset:-100px 0;pointer-events:none;
+ z-index:0;
+ background:
+ repeating-linear-gradient(
+  0deg,transparent 0 13px,
+  #b8ef8b22 14px 16px,
+  transparent 17px 27px
+ ),
+ repeating-linear-gradient(
+  90deg,transparent 0 28px,
+  #ffffff12 29px 30px
  );
- animation:grass 1s linear infinite
+ animation:grass 0.65s linear infinite;
 }
 @keyframes grass{
- from{background-position:0 0}
- to{background-position:0 50px}
+ from{transform:translateY(0)}
+ to{transform:translateY(54px)}
 }
 .lane{
- height:7.6923%;min-height:0;position:relative;
- border-bottom:1px dashed #ffffff80;overflow:hidden
+ height:7.6923%;
+ min-height:0;
+ position:relative;
+ border-bottom:1px dashed #ffffff80;
+ overflow:hidden;
+ z-index:1;
 }
-.country{
- position:absolute;left:3px;top:50%;
- transform:translateY(-50%);z-index:4;
- font-size:10px;font-weight:bold;
- background:#000a;padding:3px 4px;border-radius:4px;
- white-space:nowrap
+.gift-start{
+ position:absolute;
+ left:5px;top:50%;
+ transform:translateY(-50%);
+ width:35px;height:31px;
+ display:flex;align-items:center;
+ justify-content:center;
+ font-size:23px;
+ background:#071b10bb;
+ border:1px solid #ffd76a;
+ border-radius:8px;
+ z-index:4;
 }
 .flag{
- position:absolute;left:78px;top:50%;
- transform:translateY(-50%);font-size:25px;
- z-index:1;filter:drop-shadow(1px 2px 2px #111)
+ position:absolute;
+ left:85px;top:50%;
+ transform:translateY(-50%);
+ font-size:25px;
+ z-index:2;
+ filter:drop-shadow(1px 2px 2px #111);
+ transition:left .45s ease;
+ pointer-events:none;
 }
 .horse{
- position:absolute;left:125px;top:50%;
+ position:absolute;
+ left:125px;top:50%;
  transform:translateY(-50%);
- width:105px;height:58px;object-fit:contain;
- z-index:2;transition:left .45s ease;
- pointer-events:none
+ width:105px;height:54px;
+ object-fit:contain;
+ z-index:3;
+ transition:left .45s ease;
+ pointer-events:none;
+}
+.country{
+ position:absolute;
+ left:235px;top:50%;
+ transform:translateY(-50%);
+ z-index:5;
+ font-size:10px;
+ font-weight:bold;
+ background:#071b10dd;
+ color:white;
+ padding:3px 5px;
+ border:1px solid #ffffff88;
+ border-radius:5px;
+ white-space:nowrap;
+ transition:left .45s ease;
 }
 .finish{
- position:absolute;right:5px;top:0;height:100%;
- width:6px;z-index:5;
+ position:absolute;
+ right:5px;top:0;
+ height:100%;width:6px;
+ z-index:6;
  background:repeating-linear-gradient(
   0deg,#fff 0 6px,#111 6px 12px
- )
+ );
 }
 #controls{
- flex-shrink:0;background:#102b19;padding:7px;
- display:grid;grid-template-columns:1fr 1fr;gap:6px
+ flex-shrink:0;
+ background:#102b19;
+ padding:6px;
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:5px;
 }
 button,input{
- border:0;border-radius:7px;padding:10px;
- font-size:13px;min-width:0
+ border:0;border-radius:7px;
+ padding:9px;font-size:12px;
+ min-width:0;
 }
 button{
- background:#e9b93d;color:#201600;font-weight:bold
+ background:#e9b93d;
+ color:#201600;
+ font-weight:bold;
 }
 button:active{transform:scale(.97)}
 input{width:100%}
 #log{
- flex-shrink:0;height:58px;overflow:auto;
- background:#09190e;font-size:11px;padding:6px
+ flex-shrink:0;height:48px;
+ overflow:auto;
+ background:#09190e;
+ font-size:10px;padding:5px;
 }
 #videoHelp{
- font-size:10px;text-align:center;padding:3px;
- background:#102b19;color:#ddd
+ font-size:9px;
+ text-align:center;
+ padding:3px;
+ background:#102b19;
+ color:#ddd;
 }
 </style>
 </head>
+
 <body>
 <header>🐎 STREAMHUB MYA · HORSE RACE</header>
 
 <div id="screen">
- <div id="status">🔴 TikTok LIVE မချိတ်ဆက်ရသေးပါ</div>
+
+ <div id="status">
+  🔴 TikTok LIVE မချိတ်ဆက်ရသေးပါ
+ </div>
 
  <div id="track">
   <div class="finish"></div>
@@ -114,31 +179,39 @@ input{width:100%}
   <button onclick="showTestCountry()">🌏 ရွေးထားသောနိုင်ငံ</button>
  </div>
 
- <div id="log">နိုင်ငံနာမည် Comment ရေးပြီး Gift ပေးပါ။</div>
- <div id="videoHelp">မြင်းဗီဒီယိုအတွက် video_1.mp4 ဖိုင်ကို GitHub ထဲတွင် ထားပါ။</div>
+ <div id="log">
+  နိုင်ငံနာမည် Comment ရေးပြီး Gift ပေးပါ။
+ </div>
+
+ <div id="videoHelp">
+  video_1.mp4 ကို index.html နှင့်အတူ GitHub ထဲတွင်ထားပါ။
+ </div>
+
 </div>
 
 <script>
 const countries=[
- {name:"Thailand",flag:"🇹🇭",words:["thailand","ထိုင်း","ไทย"]},
- {name:"Myanmar",flag:"🇲🇲",words:["myanmar","မြန်မာ","burma"]},
- {name:"Laos",flag:"🇱🇦",words:["laos","လာအို"]},
- {name:"Cambodia",flag:"🇰🇭",words:["cambodia","ကမ္ဘောဒီးယား"]},
- {name:"Vietnam",flag:"🇻🇳",words:["vietnam","ဗီယက်နမ်"]},
- {name:"Malaysia",flag:"🇲🇾",words:["malaysia","မလေးရှား"]},
- {name:"Singapore",flag:"🇸🇬",words:["singapore","စင်ကာပူ"]},
- {name:"Indonesia",flag:"🇮🇩",words:["indonesia","အင်ဒိုနီးရှား"]},
- {name:"Philippines",flag:"🇵🇭",words:["philippines","ဖိလစ်ပိုင်"]},
- {name:"Brunei",flag:"🇧🇳",words:["brunei","ဘရူနိုင်း"]},
- {name:"Timor-Leste",flag:"🇹🇱",words:["timor-leste","timor","အရှေ့တီမော"]},
- {name:"USA",flag:"🇺🇸",words:["usa","america","အမေရိက"]},
- {name:"Japan",flag:"🇯🇵",words:["japan","ဂျပန်"]}
+ {name:"Thailand",flag:"🇹🇭",gift:"🌹",words:["thailand","ထိုင်း","ไทย"]},
+ {name:"Myanmar",flag:"🇲🇲",gift:"💎",words:["myanmar","မြန်မာ","burma"]},
+ {name:"Laos",flag:"🇱🇦",gift:"💝",words:["laos","လာအို"]},
+ {name:"Cambodia",flag:"🇰🇭",gift:"🧸",words:["cambodia","ကမ္ဘောဒီးယား"]},
+ {name:"Vietnam",flag:"🇻🇳",gift:"🎂",words:["vietnam","ဗီယက်နမ်"]},
+ {name:"Malaysia",flag:"🇲🇾",gift:"👑",words:["malaysia","မလေးရှား"]},
+ {name:"Singapore",flag:"🇸🇬",gift:"🚀",words:["singapore","စင်ကာပူ"]},
+ {name:"Indonesia",flag:"🇮🇩",gift:"🦁",words:["indonesia","အင်ဒိုနီးရှား"]},
+ {name:"Philippines",flag:"🇵🇭",gift:"🎁",words:["philippines","ဖိလစ်ပိုင်"]},
+ {name:"Brunei",flag:"🇧🇳",gift:"💐",words:["brunei","ဘရူနိုင်း"]},
+ {name:"Timor-Leste",flag:"🇹🇱",gift:"🏆",words:["timor-leste","timor","အရှေ့တီမော"]},
+ {name:"USA",flag:"🇺🇸",gift:"⚡",words:["usa","america","အမေရိက"]},
+ {name:"Japan",flag:"🇯🇵",gift:"🐉",words:["japan","ဂျပန်"]}
 ];
 
 const track=document.getElementById("track");
-const positions=Array(countries.length).fill(125);
-const selected={};
+const START=125;
+const positions=Array(countries.length).fill(START);
+const selected=Object.create(null);
 const horseElements=[];
+
 let socket=null;
 let testCountry=0;
 const testUser="TestViewer";
@@ -150,12 +223,13 @@ function log(message){
 
 function createLanes(){
  countries.forEach((country,index)=>{
+
   const lane=document.createElement("div");
   lane.className="lane";
 
-  const name=document.createElement("span");
-  name.className="country";
-  name.textContent=country.name;
+  const gift=document.createElement("span");
+  gift.className="gift-start";
+  gift.textContent=country.gift;
 
   const flag=document.createElement("span");
   flag.className="flag";
@@ -169,24 +243,32 @@ function createLanes(){
   horse.loop=true;
   horse.autoplay=true;
   horse.playsInline=true;
-  horse.preload="metadata";
+  horse.preload="auto";
 
   horse.addEventListener("canplay",()=>{
    horse.play().catch(()=>{});
   });
 
-  lane.appendChild(name);
-  lane.appendChild(flag);
-  lane.appendChild(horse);
+  const name=document.createElement("span");
+  name.className="country";
+  name.textContent=country.name;
+
+  lane.append(gift,flag,horse,name);
   track.appendChild(lane);
-  horseElements.push(horse);
+
+  horseElements.push({
+   horse:horse,
+   flag:flag,
+   name:name
+  });
  });
 }
 
 function findCountry(comment){
- const text=String(comment||"").toLowerCase().trim();
+ const value=String(comment||"").toLowerCase().trim();
+
  return countries.findIndex(country=>
-  country.words.some(word=>text.includes(word))
+  country.words.some(word=>value.includes(word))
  );
 }
 
@@ -194,39 +276,61 @@ function selectCountry(user,comment){
  const index=findCountry(comment);
 
  if(index<0){
-  log("ℹ️ "+user+" — နိုင်ငံနာမည် မတွေ့ပါ");
+  log("ℹ️ "+user+" — နိုင်ငံအမည် မတွေ့ပါ");
   return;
  }
 
  selected[user]=index;
  testCountry=index;
 
- log("💬 "+user+" ရွေးထားသည် — "+
+ log(
+  "💬 "+user+" ရွေးထားသည် — "+
   countries[index].flag+" "+countries[index].name
  );
+}
+
+function updateLane(index){
+ const item=horseElements[index];
+ const x=positions[index];
+
+ // မြင်း၏နေရာ
+ item.horse.style.left=x+"px";
+
+ // အလံက မြင်းနောက်မှာ လိုက်ရွေ့မည်
+ item.flag.style.left=Math.max(40,x-40)+"px";
+
+ // နိုင်ငံအမည်က မြင်းရှေ့မှာ လိုက်ရွေ့မည်
+ item.name.style.left=Math.min(
+  x+108,
+  Math.max(190,track.clientWidth-88)
+ )+"px";
 }
 
 function moveHorse(user,giftValue){
  const index=selected[user];
 
  if(index===undefined){
-  log("⚠️ "+user+" — အရင်ဆုံး နိုင်ငံနာမည် Comment ရေးပါ");
+  log("⚠️ "+user+" — အရင်ဆုံး နိုင်ငံအမည် Comment ရေးပါ");
   return;
  }
 
  const amount=Math.max(1,Number(giftValue)||1);
- const maxPosition=Math.max(125,track.clientWidth-120);
- const movement=Math.min(amount*12,180);
+ const maxPosition=Math.max(START,track.clientWidth-155);
+
+ // Gift များလေ မြင်းပိုဝေးဝေးရွေ့မည်
+ const movement=Math.min(amount*3,90);
 
  positions[index]=Math.min(
   positions[index]+movement,
   maxPosition
  );
 
- horseElements[index].style.left=positions[index]+"px";
+ updateLane(index);
 
- log("🎁 "+user+" Gift ပေးသည် — "+
-  countries[index].flag+" "+countries[index].name+
+ log(
+  "🎁 "+user+" Gift ပေးသည် — "+
+  countries[index].flag+" "+
+  countries[index].name+
   " မြင်း ရွေ့သွားပြီ!"
  );
 }
@@ -234,7 +338,6 @@ function moveHorse(user,giftValue){
 function testComment(){
  const country=countries[testCountry];
  selectCountry(testUser,country.words[0]);
- log("စမ်းသပ်သူအတွက် "+country.name+" ရွေးပြီးပါပြီ");
 }
 
 function testGift(){
@@ -246,20 +349,23 @@ function testGift(){
 
 function showTestCountry(){
  const index=selected[testUser];
+
  if(index===undefined){
   log("နိုင်ငံ မရွေးရသေးပါ");
   return;
  }
- log("ရွေးထားသောနိုင်ငံ — "+
+
+ log(
+  "ရွေးထားသောနိုင်ငံ — "+
   countries[index].flag+" "+countries[index].name
  );
 }
 
 function resetRace(){
- positions.fill(125);
+ positions.fill(START);
 
- horseElements.forEach(horse=>{
-  horse.style.left="125px";
+ horseElements.forEach((item,index)=>{
+  updateLane(index);
  });
 
  Object.keys(selected).forEach(user=>{
@@ -272,7 +378,7 @@ function resetRace(){
 
 function connectLive(){
  const username=document.getElementById("username")
-  .value.trim().replace("@","");
+  .value.trim().replace(/^@/,"");
 
  if(!username){
   alert("TikTok Username ထည့်ပါ");
@@ -292,21 +398,19 @@ function connectLive(){
   socket.onopen=()=>{
    document.getElementById("status").textContent=
     "🟢 Bridge ချိတ်ဆက်ပြီး";
+
    socket.send(JSON.stringify({
     type:"connect",
     username:username
    }));
+
    log("LIVE Bridge ချိတ်ဆက်ပြီး");
   };
 
   socket.onmessage=event=>{
-   let data;
    try{
-    data=JSON.parse(event.data);
-   }catch(error){
-    return;
-   }
-   handleEvent(data);
+    handleEvent(JSON.parse(event.data));
+   }catch(error){}
   };
 
   socket.onerror=()=>{
@@ -364,7 +468,9 @@ function handleEvent(data){
   );
 
   const repeat=Number(
-   data.repeatCount||data.repeat_count||1
+   data.repeatCount||
+   data.repeat_count||
+   1
   );
 
   moveHorse(user,diamonds*repeat);
@@ -374,10 +480,17 @@ function handleEvent(data){
 createLanes();
 
 window.addEventListener("load",()=>{
- horseElements.forEach(horse=>{
-  horse.play().catch(()=>{});
+ horseElements.forEach(item=>{
+  item.horse.play().catch(()=>{});
+ });
+});
+
+window.addEventListener("resize",()=>{
+ horseElements.forEach((_,index)=>{
+  updateLane(index);
  });
 });
 </script>
+
 </body>
 </html>
