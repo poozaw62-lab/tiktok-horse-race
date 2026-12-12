@@ -57,10 +57,8 @@ header{
  from{background-position:0 0,0 0}
  to{background-position:-180px 0,0 0}
 }
-
 .lane{
- height:7.692307%;
- min-height:54px;
+ height:7.692307%;min-height:54px;
  position:relative;overflow:hidden;
  border-bottom:1px solid #c5f2a65c;
  background:transparent;z-index:1
@@ -82,8 +80,10 @@ header{
  transform:translateY(-50%);
  width:clamp(105px,29vw,155px);
  height:58px;object-fit:contain;
+ object-position:center;
  z-index:4;transition:left .45s ease;
  filter:drop-shadow(2px 3px 3px #123);
+ mix-blend-mode:multiply;
  animation:horseRun .18s ease-in-out infinite alternate
 }
 @keyframes horseRun{
@@ -144,7 +144,6 @@ input[type=range]{width:90px;accent-color:#e8bd42}
 
 <body>
 <div id="app">
-
 <header>🐎 STREAMHUB MYA · HORSE RACE</header>
 <div id="status">🔴 TikTok LIVE မချိတ်ဆက်ရသေးပါ</div>
 
@@ -184,7 +183,6 @@ input[type=range]{width:90px;accent-color:#e8bd42}
 
 <button id="panelToggle">⬇ ခလုတ်များဖျောက်</button>
 <video id="musicPlayer" playsinline preload="metadata" style="display:none"></video>
-
 </div>
 
 <script>
@@ -237,6 +235,7 @@ function makeLanes(){
   horse.playsInline=true;
   horse.preload="auto";
   horse.onerror=()=>{horse.style.display="none"};
+  horse.play().catch(()=>{});
 
   const name=document.createElement("span");
   name.className="country";
@@ -244,13 +243,10 @@ function makeLanes(){
 
   lane.append(gift,flag,horse,name);
   track.appendChild(lane);
-
   horseEls.push({gift,flag,horse,name});
 
-  // မြင်းတစ်ကောင်စီ အစနေရာ မတူစေရန်
   progress[i]=Math.floor(Math.random()*95);
  });
-
  updateAll();
 }
 
@@ -296,7 +292,6 @@ function renderWinners(){
 
 function findCountry(text){
  const s=String(text||"").toLowerCase().trim();
-
  return countries.findIndex(c=>
   c.words.some(w=>s.includes(w))||s.includes(c.flag)
  );
@@ -304,7 +299,6 @@ function findCountry(text){
 
 function onComment(user,comment){
  const i=findCountry(comment);
-
  if(i>=0){
   selected[user]=i;
   document.getElementById("status").textContent=
@@ -347,7 +341,6 @@ function handleEvent(raw){
   raw.forEach(handleEvent);
   return;
  }
-
  if(!raw||typeof raw!=="object")return;
 
  if(raw.data&&typeof raw.data==="object"){
@@ -428,7 +421,6 @@ function connectLive(){
    document.getElementById("status").textContent=
     "🔴 Connection ပိတ်သွားသည်";
   };
-
  }catch(e){
   document.getElementById("status").textContent=
    "⚠️ ချိတ်ဆက်မှု မအောင်မြင်ပါ";
