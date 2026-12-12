@@ -6,66 +6,145 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#17652c">
 <title>StreamHub Mya Horse Race</title>
+
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17652c;color:white;font-family:Arial,sans-serif}
-#app{height:100dvh;width:100%;max-width:650px;margin:auto;display:flex;flex-direction:column;background:#17652c}
-header{height:30px;flex:none;text-align:center;padding:7px;font-size:13px;font-weight:bold}
-#status{height:22px;flex:none;text-align:center;background:#124d24;font-size:10px;padding:5px}
-#topWinners{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;background:#103f20}
-.winner{text-align:center;min-width:0;padding:5px 2px;border:1px solid #ffffff55;border-radius:8px;background:#1c7132;font-size:10px}
-.winner strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html,body{
+ margin:0;width:100%;height:100%;overflow:hidden;
+ background:#17652c;color:white;font-family:Arial,sans-serif
+}
+#app{
+ height:100dvh;width:100%;max-width:650px;margin:auto;
+ display:flex;flex-direction:column;background:#17652c
+}
+header{
+ height:30px;flex:none;text-align:center;
+ padding:7px;font-size:13px;font-weight:bold
+}
+#status{
+ height:22px;flex:none;text-align:center;
+ background:#124d24;font-size:10px;padding:5px
+}
+#topWinners{
+ flex:none;display:grid;grid-template-columns:repeat(3,1fr);
+ gap:5px;padding:5px;background:#103f20
+}
+.winner{
+ text-align:center;min-width:0;padding:5px 2px;
+ border:1px solid #ffffff55;border-radius:8px;
+ background:#1c7132;font-size:10px
+}
+.winner strong{
+ display:block;font-size:12px;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
 .points{display:block;color:#ffec9a;font-size:9px}
-#track{position:relative;flex:1;min-height:0;overflow:hidden;background:#278b39}
+
+#track{
+ position:relative;flex:1;min-height:0;
+ overflow-y:auto;overflow-x:hidden;background:#278b39
+}
 #track:before{
- content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
- background-image:repeating-linear-gradient(105deg,transparent 0 12px,#c8ff8b66 13px 16px,transparent 17px 25px),repeating-linear-gradient(0deg,#ffffff12 0 2px,transparent 2px 13px);
+ content:"";position:absolute;inset:0;z-index:0;
+ pointer-events:none;
+ background-image:
+ repeating-linear-gradient(105deg,transparent 0 12px,#c8ff8b66 13px 16px,transparent 17px 25px),
+ repeating-linear-gradient(0deg,#ffffff12 0 2px,transparent 2px 13px);
  background-size:180px 100%,100% 100%;
- animation:grassMove .45s linear infinite;
+ animation:grassMove .45s linear infinite
 }
 @keyframes grassMove{
  from{background-position:0 0,0 0}
  to{background-position:-180px 0,0 0}
 }
+
 .lane{
- height:7.692307%;position:relative;overflow:hidden;
+ height:7.692307%;
+ min-height:54px;
+ position:relative;overflow:hidden;
  border-bottom:1px solid #c5f2a65c;
- background:transparent;z-index:1;
+ background:transparent;z-index:1
 }
-.gift-icon{position:absolute;left:4px;top:50%;transform:translateY(-50%);font-size:17px;width:25px;text-align:center;z-index:4}
-.flag{position:absolute;left:76px;top:50%;transform:translateY(-50%);font-size:22px;z-index:3;transition:left .4s ease}
+.gift-icon{
+ position:absolute;left:18px;top:50%;
+ transform:translateY(-50%);
+ font-size:34px;width:48px;text-align:center;
+ z-index:2;transition:left .45s ease
+}
+.flag{
+ position:absolute;left:62px;top:50%;
+ transform:translateY(-50%);
+ font-size:40px;z-index:3;
+ transition:left .45s ease
+}
 .horse{
- position:absolute;left:108px;top:50%;transform:translateY(-50%);
- width:clamp(65px,20vw,105px);height:48px;object-fit:contain;
+ position:absolute;left:108px;top:50%;
+ transform:translateY(-50%);
+ width:clamp(105px,29vw,155px);
+ height:58px;object-fit:contain;
  z-index:4;transition:left .45s ease;
- filter:drop-shadow(1px 2px 2px #123);
- animation:horseRun .22s ease-in-out infinite alternate;
+ filter:drop-shadow(2px 3px 3px #123);
+ animation:horseRun .18s ease-in-out infinite alternate
 }
-@keyframes horseRun{from{margin-top:-3px}to{margin-top:3px}}
+@keyframes horseRun{
+ from{translate:0 -3px;scale:1 1}
+ to{translate:0 3px;scale:1.025 .98}
+}
 .country{
- position:absolute;left:220px;top:50%;transform:translateY(-50%);
+ position:absolute;left:220px;top:50%;
+ transform:translateY(-50%);
  z-index:5;padding:3px 5px;border-radius:5px;
- background:#17652c;color:white;border:1px solid #c4f1a4;
- font-size:9px;font-weight:bold;white-space:nowrap;
+ background:#17652c;color:white;
+ border:1px solid #c4f1a4;
+ font-size:9px;font-weight:bold;white-space:nowrap
 }
-.finish{position:absolute;right:4px;top:0;bottom:0;width:7px;z-index:6;background:repeating-linear-gradient(0deg,#fff 0 6px,#15251a 6px 12px)}
-#bottom{flex:none;background:#17652c;padding:6px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid #ffffff40}
+.finish{
+ position:absolute;right:4px;top:0;bottom:0;
+ width:7px;z-index:6;
+ background:repeating-linear-gradient(0deg,#fff 0 6px,#15251a 6px 12px)
+}
+#bottom{
+ flex:none;background:#17652c;
+ padding:6px 8px calc(7px + env(safe-area-inset-bottom));
+ border-top:1px solid #ffffff40
+}
 #bottom.hidden{display:none}
 #musicTitle{font-size:11px;text-align:center;margin-bottom:5px}
-#musicControls{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap}
-button{border:1px solid #d4f0c4;border-radius:7px;background:#e8bd42;color:#1c2b13;font-weight:bold;padding:7px 10px;font-size:11px}
-input[type=file]{width:100%;font-size:10px;color:white;margin-bottom:5px}
+#musicControls{
+ display:flex;gap:5px;align-items:center;
+ justify-content:center;flex-wrap:wrap
+}
+button{
+ border:1px solid #d4f0c4;border-radius:7px;
+ background:#e8bd42;color:#1c2b13;
+ font-weight:bold;padding:7px 10px;font-size:11px
+}
+input[type=file]{
+ width:100%;font-size:10px;color:white;margin-bottom:5px
+}
 input[type=range]{width:90px;accent-color:#e8bd42}
 #settings{display:none;padding-top:7px}
 #settings.open{display:block}
-#settings input[type=text]{width:62%;padding:8px;border:0;border-radius:6px;font-size:12px}
-#settingsToggle{background:#245f30;color:white;border-color:#a8d99a}
-#hint{font-size:9px;text-align:center;color:#e3f6d9;margin-top:4px}
-#panelToggle{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;border-radius:22px;padding:9px 13px}
+#settings input[type=text]{
+ width:62%;padding:8px;border:0;border-radius:6px;font-size:12px
+}
+#settingsToggle{
+ background:#245f30;color:white;border-color:#a8d99a
+}
+#hint{
+ font-size:9px;text-align:center;color:#e3f6d9;margin-top:4px
+}
+#panelToggle{
+ position:fixed;right:10px;
+ bottom:calc(10px + env(safe-area-inset-bottom));
+ z-index:30;border-radius:22px;padding:9px 13px
+}
 </style>
 </head>
+
 <body>
 <div id="app">
+
 <header>🐎 STREAMHUB MYA · HORSE RACE</header>
 <div id="status">🔴 TikTok LIVE မချိတ်ဆက်ရသေးပါ</div>
 
@@ -75,27 +154,37 @@ input[type=range]{width:90px;accent-color:#e8bd42}
  <div class="winner">🥉 တတိယ<strong>—</strong><span class="points">0 Gift Points</span></div>
 </div>
 
-<div id="track"><div class="finish"></div></div>
+<div id="track">
+ <div class="finish"></div>
+</div>
 
 <div id="bottom">
  <div id="musicTitle">🎵 သီချင်းဖွင့်ရန်</div>
  <input id="musicFile" type="file" accept="audio/*,video/*">
+
  <div id="musicControls">
   <button id="playBtn">▶ ဖွင့်</button>
   <button id="pauseBtn">Ⅱ ရပ်</button>
   <button id="restartBtn">↻ အစပြန်</button>
-  <label style="font-size:10px">🔊 <input id="volume" type="range" min="0" max="1" step=".05" value=".7"></label>
+  <label style="font-size:10px">
+   🔊 <input id="volume" type="range" min="0" max="1" step=".05" value=".7">
+  </label>
   <button id="settingsToggle">⚙ LIVE ချိတ်ရန်</button>
  </div>
+
  <div id="settings">
   <input id="username" type="text" placeholder="TikTok LIVE Username">
   <button id="connectBtn">🔗 ချိတ်ဆက်</button>
  </div>
- <div id="hint">နိုင်ငံအမည် Comment ရေးပြီး ထိုနိုင်ငံကို Gift ပေးပါ။</div>
+
+ <div id="hint">
+  နိုင်ငံအမည် Comment ရေးပြီး ထိုနိုင်ငံကို Gift ပေးပါ။
+ </div>
 </div>
 
 <button id="panelToggle">⬇ ခလုတ်များဖျောက်</button>
 <video id="musicPlayer" playsinline preload="metadata" style="display:none"></video>
+
 </div>
 
 <script>
@@ -117,10 +206,11 @@ const countries=[
 
 const track=document.getElementById("track");
 const horseEls=[];
-const selected={};
+const selected=Object.create(null);
 const progress=Array(countries.length).fill(0);
 const giftTotals=Array(countries.length).fill(0);
 const START=108;
+
 let socket=null;
 let musicURL=null;
 const music=document.getElementById("musicPlayer");
@@ -129,12 +219,15 @@ function makeLanes(){
  countries.forEach((c,i)=>{
   const lane=document.createElement("div");
   lane.className="lane";
+
   const gift=document.createElement("span");
   gift.className="gift-icon";
   gift.textContent=c.gift;
+
   const flag=document.createElement("span");
   flag.className="flag";
   flag.textContent=c.flag;
+
   const horse=document.createElement("video");
   horse.className="horse";
   horse.src="video_1.mp4";
@@ -143,27 +236,39 @@ function makeLanes(){
   horse.autoplay=true;
   horse.playsInline=true;
   horse.preload="auto";
-  horse.onerror=()=>{horse.style.display="none";};
+  horse.onerror=()=>{horse.style.display="none"};
+
   const name=document.createElement("span");
   name.className="country";
   name.textContent=c.name;
+
   lane.append(gift,flag,horse,name);
   track.appendChild(lane);
-  horseEls.push({flag,horse,name});
+
+  horseEls.push({gift,flag,horse,name});
+
+  // မြင်းတစ်ကောင်စီ အစနေရာ မတူစေရန်
+  progress[i]=Math.floor(Math.random()*95);
  });
+
  updateAll();
 }
 
 function finishX(){
- return Math.max(START,track.clientWidth-150);
+ return Math.max(START,track.clientWidth-175);
 }
 
 function paintLane(i){
  const e=horseEls[i];
  const x=START+progress[i];
+
  e.horse.style.left=x+"px";
- e.flag.style.left=Math.max(38,x-32)+"px";
- e.name.style.left=Math.min(x+75,Math.max(185,track.clientWidth-90))+"px";
+ e.flag.style.left=Math.max(5,x-48)+"px";
+ e.gift.style.left=Math.max(2,x-92)+"px";
+ e.name.style.left=Math.min(
+  x+112,
+  Math.max(205,track.clientWidth-90)
+ )+"px";
 }
 
 function updateAll(){
@@ -171,27 +276,39 @@ function updateAll(){
 }
 
 function renderWinners(){
- const ranked=countries.map((country,i)=>({country,total:giftTotals[i]}))
- .sort((a,b)=>b.total-a.total).filter(x=>x.total>0).slice(0,3);
+ const ranked=countries
+  .map((country,i)=>({country,total:giftTotals[i]}))
+  .sort((a,b)=>b.total-a.total)
+  .filter(x=>x.total>0)
+  .slice(0,3);
+
  const medals=["🥇 ပထမ","🥈 ဒုတိယ","🥉 တတိယ"];
+
  document.querySelectorAll("#topWinners .winner").forEach((box,rank)=>{
   const item=ranked[rank];
+
   box.innerHTML=item
-   ? medals[rank]+"<strong>"+item.country.flag+" "+item.country.name+"</strong><span class='points'>"+item.total.toLocaleString()+" Gift Points</span>"
+   ? medals[rank]+"<strong>"+item.country.flag+" "+item.country.name+
+     "</strong><span class='points'>"+item.total.toLocaleString()+" Gift Points</span>"
    : medals[rank]+"<strong>—</strong><span class='points'>0 Gift Points</span>";
  });
 }
 
 function findCountry(text){
  const s=String(text||"").toLowerCase().trim();
- return countries.findIndex(c=>c.words.some(w=>s.includes(w))||s.includes(c.flag));
+
+ return countries.findIndex(c=>
+  c.words.some(w=>s.includes(w))||s.includes(c.flag)
+ );
 }
 
 function onComment(user,comment){
  const i=findCountry(comment);
+
  if(i>=0){
   selected[user]=i;
-  document.getElementById("status").textContent="💬 "+user+" → "+countries[i].name;
+  document.getElementById("status").textContent=
+   "💬 "+user+" → "+countries[i].name;
  }
 }
 
@@ -204,14 +321,18 @@ function onGift(user,amount){
  renderWinners();
 
  const maxProgress=Math.max(0,finishX()-START-25);
- const step=Math.min(15+Math.sqrt(value)*5,Math.max(0,maxProgress-progress[i]));
+ const step=Math.min(
+  15+Math.sqrt(value)*5,
+  Math.max(0,maxProgress-progress[i])
+ );
+
  if(step<=0)return;
 
  progress[i]+=step;
  paintLane(i);
 
  document.getElementById("status").textContent=
- "🎁 "+user+" → "+countries[i].name+" မြင်းရွေ့နေသည်";
+  "🎁 "+user+" → "+countries[i].name+" မြင်းရွေ့နေသည်";
 
  if(progress[i]>=maxProgress){
   setTimeout(()=>{
@@ -221,12 +342,12 @@ function onGift(user,amount){
  }
 }
 
-/* TikTok event ပုံစံအမျိုးမျိုးကို ဖတ်ရန် */
 function handleEvent(raw){
  if(Array.isArray(raw)){
   raw.forEach(handleEvent);
   return;
  }
+
  if(!raw||typeof raw!=="object")return;
 
  if(raw.data&&typeof raw.data==="object"){
@@ -234,92 +355,128 @@ function handleEvent(raw){
   raw={...nested,...raw};
  }
 
- const type=String(raw.type||raw.event||raw.eventType||raw.method||"").toLowerCase();
+ const type=String(
+  raw.type||raw.event||raw.eventType||raw.method||""
+ ).toLowerCase();
+
  const user=raw.uniqueId||raw.username||raw.userName||
- raw.nickname||raw.user?.uniqueId||raw.user?.unique_id||"Viewer";
+  raw.nickname||raw.user?.uniqueId||raw.user?.unique_id||"Viewer";
 
  const comment=raw.comment||raw.commentText||raw.text||
- raw.message||raw.content||raw.data?.comment||"";
+  raw.message||raw.content||raw.data?.comment||"";
 
  if(type.includes("comment")||comment){
   onComment(user,comment);
  }
 
  const isGift=type.includes("gift")||raw.giftName||
- raw.gift||raw.giftId||raw.gift_id;
+  raw.gift||raw.giftId||raw.gift_id;
 
  if(isGift){
   const g=typeof raw.gift==="object"?(raw.gift||{}):{};
+
   const diamonds=Number(
    raw.diamondCount||raw.diamond_count||raw.coins||
    g.diamondCount||g.diamond_count||g.coins||1
   );
-  const repeat=Number(raw.repeatCount||raw.repeat_count||g.repeatCount||1);
-  const finalAmount=Math.max(1,diamonds*repeat);
-  onGift(user,finalAmount);
+
+  const repeat=Number(
+   raw.repeatCount||raw.repeat_count||g.repeatCount||1
+  );
+
+  onGift(user,diamonds*repeat);
  }
 }
 
 function connectLive(){
- const username=document.getElementById("username").value.trim().replace(/^@/,"");
- if(!username){alert("TikTok Username ထည့်ပါ");return}
+ const username=document.getElementById("username")
+  .value.trim().replace(/^@/,"");
+
+ if(!username){
+  alert("TikTok Username ထည့်ပါ");
+  return;
+ }
+
  if(socket)socket.close();
 
- document.getElementById("status").textContent="⏳ LIVE ချိတ်ဆက်နေသည်...";
+ document.getElementById("status").textContent=
+  "⏳ LIVE ချိတ်ဆက်နေသည်...";
+
  try{
   socket=new WebSocket("wss://tiktok-horse-race-2.onrender.com");
+
   socket.onopen=()=>{
-   document.getElementById("status").textContent="🟢 Bridge ချိတ်ဆက်ပြီး";
+   document.getElementById("status").textContent=
+    "🟢 Bridge ချိတ်ဆက်ပြီး";
    socket.send(JSON.stringify({type:"connect",username}));
   };
+
   socket.onmessage=e=>{
-   try{handleEvent(JSON.parse(e.data))}
-   catch(err){console.log("Event parse error",err)}
+   try{
+    handleEvent(JSON.parse(e.data));
+   }catch(err){
+    console.log("Event parse error",err);
+   }
   };
+
   socket.onerror=()=>{
-   document.getElementById("status").textContent="⚠️ Connection Error";
+   document.getElementById("status").textContent=
+    "⚠️ Connection Error";
   };
+
   socket.onclose=()=>{
-   document.getElementById("status").textContent="🔴 Connection ပိတ်သွားသည်";
+   document.getElementById("status").textContent=
+    "🔴 Connection ပိတ်သွားသည်";
   };
+
  }catch(e){
-  document.getElementById("status").textContent="⚠️ ချိတ်ဆက်မှု မအောင်မြင်ပါ";
+  document.getElementById("status").textContent=
+   "⚠️ ချိတ်ဆက်မှု မအောင်မြင်ပါ";
  }
 }
 
-/* ခလုတ်များ ဖျောက်/ပြန်ဖော် */
 document.getElementById("panelToggle").onclick=()=>{
  const panel=document.getElementById("bottom");
  const hidden=panel.classList.toggle("hidden");
- const btn=document.getElementById("panelToggle");
- btn.textContent=hidden?"⬆ ခလုတ်များပြန်ဖော်":"⬇ ခလုတ်များဖျောက်";
+
+ document.getElementById("panelToggle").textContent=
+  hidden?"⬆ ခလုတ်များပြန်ဖော်":"⬇ ခလုတ်များဖျောက်";
 };
 
-/* LIVE ချိတ်ဆက်မှု */
 document.getElementById("settingsToggle").onclick=()=>{
  document.getElementById("settings").classList.toggle("open");
 };
+
 document.getElementById("connectBtn").onclick=connectLive;
 
-/* သီချင်း */
 document.getElementById("musicFile").onchange=function(){
  const file=this.files&&this.files[0];
  if(!file)return;
+
  if(musicURL)URL.revokeObjectURL(musicURL);
+
  musicURL=URL.createObjectURL(file);
  music.src=musicURL;
  music.load();
+
  document.getElementById("musicTitle").textContent="🎵 "+file.name;
  music.play().catch(()=>{});
 };
+
 document.getElementById("playBtn").onclick=()=>{
  if(music.src)music.play();
  else alert("သီချင်းဖိုင်ကို အရင်ရွေးပါ");
 };
+
 document.getElementById("pauseBtn").onclick=()=>music.pause();
+
 document.getElementById("restartBtn").onclick=()=>{
- if(music.src){music.currentTime=0;music.play();}
+ if(music.src){
+  music.currentTime=0;
+  music.play();
+ }
 };
+
 document.getElementById("volume").oninput=e=>{
  music.volume=Number(e.target.value);
 };
