@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Personal Video Dubber & Editor</title>
+  <title>Burmese Video Dubber, Voice Recorder & Editor v2</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
       padding: 12px;
       font-family: system-ui, -apple-system, sans-serif;
-      background: #0b0e14;
+      background: #090c12;
       color: #f3f5f9;
       display: flex;
       justify-content: center;
@@ -18,8 +18,8 @@
     .app {
       width: 100%;
       max-width: 540px;
-      background: #151a24;
-      border: 1px solid #283246;
+      background: #141923;
+      border: 1px solid #263145;
       border-radius: 16px;
       padding: 14px;
     }
@@ -27,20 +27,20 @@
     .stage-wrap {
       width: 100%;
       aspect-ratio: 9 / 16;
-      max-height: 400px;
+      max-height: 390px;
       margin: 0 auto 12px;
       background: #000;
       border-radius: 14px;
       overflow: hidden;
-      border: 1px solid #2e3b52;
+      border: 1px solid #2d3a52;
       display: flex;
       justify-content: center;
       align-items: center;
     }
     canvas { width: 100%; height: 100%; object-fit: contain; }
     .box {
-      background: #0f131b;
-      border: 1px solid #232c3d;
+      background: #0e121a;
+      border: 1px solid #222b3d;
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 12px;
@@ -88,12 +88,13 @@
       background: #2563eb;
       color: #fff;
     }
-    button.secondary { background: #263042; color: #e5e7eb; }
+    button.secondary { background: #252f42; color: #e5e7eb; }
+    button.purple { background: #7c3aed; color: #fff; }
     button.green { background: #059669; color: #fff; padding: 12px; font-size: 0.98rem; }
     button.amber { background: #d97706; color: #fff; }
     button.red { background: #dc2626; color: #fff; }
     .list {
-      max-height: 200px;
+      max-height: 195px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -142,21 +143,16 @@
 </head>
 <body>
   <div class="app">
-    <h1>ကိုယ်ပိုင် Video Dubber + Sensor + ကာလာ/ဘယ်ညာ Studio</h1>
+    <h1>မြန်မာအသံသွင်း + စာတန်းထိုး + Editor v2</h1>
 
     <div class="stage-wrap">
       <canvas id="canvas" width="540" height="960"></canvas>
     </div>
 
-    <!-- 1. ဗီဒီယို + အသံဖိုင် + ကာလာ + ဘယ်ညာ + Sensor -->
     <div class="box">
-      <div class="box-title">၁။ ဗီဒီယို၊ မြန်မာအသံဖိုင်၊ ကာလာ၊ ဘယ်ညာ နှင့် Sensor</div>
-
+      <div class="box-title">၁။ ဗီဒီယို၊ ကာလာ၊ ဘယ်ညာ နှင့် စာတန်း Sensor</div>
       <label for="videoFile">ဗီဒီယိုဖိုင် (မူရင်းအသံ 0% ပိတ်ထားသည်)</label>
       <input id="videoFile" type="file" accept="video/*" />
-
-      <label for="audioFile">မြန်မာအသံဖိုင် (.mp3 / .m4a / .wav / .webm)</label>
-      <input id="audioFile" type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.webm" />
 
       <div class="row">
         <button id="mirrorBtn" class="secondary" type="button">ဘယ်ညာလှည့် (Mirror): Off</button>
@@ -198,9 +194,22 @@
       </div>
     </div>
 
-    <!-- 2. မြန်မာစာတန်း နှင့် ဇာတ်ကောင် -->
     <div class="box">
-      <div class="box-title">၂။ မြန်မာစာတန်း နှင့် ဇာတ်ကောင် (မိန်းကလေး / ယောက်ျားလေး)</div>
+      <div class="box-title">၂။ မြန်မာအသံသွင်း / ထည့်သွင်းခြင်း</div>
+
+      <div class="row" style="margin-top:0;">
+        <button id="recMicBtn" class="purple" type="button">🎙️ မိုက်နဲ့ မြန်မာအသံသွင်းမည်</button>
+        <button id="stopMicBtn" class="secondary" type="button">⏹ အသံသွင်းရပ်မည်</button>
+      </div>
+
+      <label for="audioFile">သို့မဟုတ် မြန်မာအသံဖိုင် ရွေးထည့်ရန် (.mp3 / .m4a / .wav / .webm)</label>
+      <input id="audioFile" type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.webm" />
+
+      <audio id="audioPreview" controls style="width:100%; margin-top:8px; height:36px;"></audio>
+    </div>
+
+    <div class="box">
+      <div class="box-title">၃။ ဇာတ်ကောင်အလိုက် မြန်မာစာတန်း ညှိရန်</div>
 
       <div class="row" style="margin-top:0;">
         <div>
@@ -221,7 +230,7 @@
       </div>
 
       <label for="subInput">မြန်မာစာတန်း</label>
-      <textarea id="subInput" placeholder="မြန်မာစာတန်း ထည့်ပါ..."></textarea>
+      <textarea id="subInput" placeholder="မြန်မာစာတန်း ရိုက်ထည့်ပါ..."></textarea>
 
       <div class="row">
         <button id="addSubBtn" type="button">+ စာတန်းထည့်မည်</button>
@@ -231,7 +240,6 @@
       <div id="subList" class="list"></div>
     </div>
 
-    <!-- 3. ဖွင့်ကြည့်ရန် + ဗီဒီယိုပြန်ထုတ်ရန် -->
     <div class="row" style="margin-top:0;">
       <button id="playBtn" type="button">▶ ဖွင့်ကြည့်မည်</button>
       <button id="pauseBtn" class="secondary" type="button">⏸ ရပ်နားမည်</button>
@@ -239,10 +247,10 @@
 
     <div class="row">
       <button id="exportBtn" class="green" type="button">🎬 ပေါင်းပြီး ဗီဒီယိုပြန်ထုတ်မည်</button>
-      <button id="stopBtn" class="red" type="button">⏹ ရပ်မည်</button>
+      <button id="stopBtn" class="red" type="button">⏹ အားလုံးရပ်မည်</button>
     </div>
 
-    <div id="statusBox" class="status">အဆင်သင့်ဖြစ်ပါပြီ။ ဗီဒီယို နှင့် မြန်မာအသံဖိုင်ကို ထည့်ပြီး စမ်းသပ်နိုင်ပါသည်။</div>
+    <div id="statusBox" class="status">အဆင်သင့်ဖြစ်ပါပြီ။ ဗီဒီယိုထည့်ပြီး မြန်မာအသံသွင်းခြင်း သို့မဟုတ် အသံဖိုင်ထည့်ခြင်းဖြင့် စတင်နိုင်ပါသည်။</div>
 
     <video id="video" playsinline crossorigin="anonymous" style="display:none;"></video>
     <audio id="dubAudio" playsinline crossorigin="anonymous" style="display:none;"></audio>
@@ -258,6 +266,7 @@
 
     const videoFile = document.getElementById("videoFile");
     const audioFile = document.getElementById("audioFile");
+    const audioPreview = document.getElementById("audioPreview");
     const mirrorBtn = document.getElementById("mirrorBtn");
     const sensorBtn = document.getElementById("sensorBtn");
     const sensorMode = document.getElementById("sensorMode");
@@ -269,6 +278,9 @@
     const bVal = document.getElementById("bVal");
     const cVal = document.getElementById("cVal");
     const sVal = document.getElementById("sVal");
+
+    const recMicBtn = document.getElementById("recMicBtn");
+    const stopMicBtn = document.getElementById("stopMicBtn");
 
     const genderSelect = document.getElementById("genderSelect");
     const startSec = document.getElementById("startSec");
@@ -296,19 +308,32 @@
     let chunks = [];
     let exportTimer = null;
 
+    let micStream = null;
+    let micRecorder = null;
+    let micChunks = [];
+
     let audioCtx = null;
     let dubGain = null;
     let audioReady = false;
 
     let subs = [];
 
-    function updateFilterLabels() {
+    function syncFilterLabels() {
       bVal.textContent = brightRange.value;
       cVal.textContent = contrastRange.value;
       sVal.textContent = satRange.value;
     }
-    [brightRange, contrastRange, satRange].forEach((el) => el.addEventListener("input", updateFilterLabels));
-    updateFilterLabels();
+    [brightRange, contrastRange, satRange].forEach((el) => el.addEventListener("input", syncFilterLabels));
+    syncFilterLabels();
+
+    function attachAudioUrl(url, labelText) {
+      dubAudio.src = url;
+      dubAudio.load();
+      audioPreview.src = url;
+      audioPreview.load();
+      setupAudio();
+      statusBox.textContent = labelText;
+    }
 
     function setupAudio() {
       if (audioReady || !dubAudio.src) return;
@@ -323,6 +348,43 @@
       dubGain.connect(audioCtx.destination);
       audioReady = true;
     }
+
+    recMicBtn.addEventListener("click", async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        statusBox.textContent = "ဤ Browser တွင် Microphone အသံသွင်းရန် မရရှိပါ။";
+        return;
+      }
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        micChunks = [];
+        micRecorder = new MediaRecorder(micStream);
+        micRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) micChunks.push(ev.data);
+        };
+        micRecorder.onstop = () => {
+          if (micStream) {
+            micStream.getTracks().forEach((tr) => tr.stop());
+            micStream = null;
+          }
+          const mime = micRecorder.mimeType || "audio/webm";
+          const blob = new Blob(micChunks, { type: mime });
+          const url = URL.createObjectURL(blob);
+          attachAudioUrl(url, "မြန်မာအသံ သွင်းပြီးပါပြီ။ အောက်ပါ Preview ဖြင့် ပြန်နားထောင်နိုင်ပါသည်။");
+        };
+        micRecorder.start();
+        if (video.src && video.paused) await video.play().catch(() => {});
+        statusBox.textContent = "မြန်မာအသံ သွင်းနေပါသည်... ပြီးလျှင် '⏹ အသံသွင်းရပ်မည်' ကို နှိပ်ပါ။";
+      } catch (err) {
+        statusBox.textContent = `Microphone ဖွင့်ရာတွင် အခက်အခဲရှိပါသည်: ${err.message}`;
+      }
+    });
+
+    stopMicBtn.addEventListener("click", () => {
+      if (micRecorder && micRecorder.state !== "inactive") {
+        micRecorder.stop();
+      }
+      video.pause();
+    });
 
     function drawSensor() {
       if (!sensorOn) return;
@@ -398,7 +460,7 @@
     function renderSubList() {
       subList.innerHTML = "";
       if (!subs.length) {
-        subList.innerHTML = `<div style="color:#94a3b8; font-size:0.84rem;">မြန်မာစာတန်း ထည့်ထားခြင်း မရှိသေးပါ။</div>`;
+        subList.innerHTML = `<div style="color:#94a3b8; font-size:0.84rem;">စာတန်း ထည့်ထားခြင်း မရှိသေးပါ။</div>`;
         return;
       }
 
@@ -482,10 +544,7 @@
     audioFile.addEventListener("change", (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
-      dubAudio.src = URL.createObjectURL(f);
-      dubAudio.load();
-      setupAudio();
-      statusBox.textContent = `မြန်မာအသံဖိုင် ထည့်ပြီးပါပြီ: ${f.name}`;
+      attachAudioUrl(URL.createObjectURL(f), `မြန်မာအသံဖိုင် ထည့်ပြီးပါပြီ: ${f.name}`);
     });
 
     mirrorBtn.addEventListener("click", () => {
@@ -563,7 +622,7 @@
         const ext = type.includes("mp4") ? "mp4" : "webm";
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = `personal-dubbed-video.${ext}`;
+        a.download = `burmese-dubbed-v2.${ext}`;
         a.click();
         statusBox.textContent = `ဗီဒီယို (${ext.toUpperCase()}) ထုတ်ပြီးပါပြီ။`;
       };
@@ -587,6 +646,7 @@
     });
 
     stopBtn.addEventListener("click", () => {
+      if (micRecorder && micRecorder.state !== "inactive") micRecorder.stop();
       finishExport();
       video.pause();
       dubAudio.pause();
