@@ -3,36 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>9:16 Burmese Video Dubber</title>
+  <title>Auto Thai/Chinese to Burmese Video Dubber</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 16px;
+      padding: 14px;
       font-family: system-ui, -apple-system, sans-serif;
-      background: #0d1017;
+      background: #0c0f16;
       color: #f3f5f9;
       display: flex;
-      flex-direction: column;
-      align-items: center;
+      justify-content: center;
     }
     .app {
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       background: #171c26;
       border: 1px solid #283142;
       border-radius: 16px;
       padding: 16px;
     }
-    h1 {
-      font-size: 1.15rem;
-      margin: 0 0 12px;
-    }
+    h1 { font-size: 1.12rem; margin: 0 0 12px; }
     .stage-wrap {
       width: 100%;
       aspect-ratio: 9 / 16;
-      max-height: 440px;
-      margin: 0 auto 14px;
+      max-height: 420px;
+      margin: 0 auto 12px;
       background: #000;
       border-radius: 14px;
       overflow: hidden;
@@ -41,11 +37,7 @@
       justify-content: center;
       align-items: center;
     }
-    canvas {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
+    canvas { width: 100%; height: 100%; object-fit: contain; }
     .box {
       background: #10141c;
       border: 1px solid #252e3e;
@@ -53,17 +45,20 @@
       padding: 12px;
       margin-bottom: 12px;
     }
-    label {
-      display: block;
-      font-size: 0.88rem;
-      color: #cbd5e1;
-      margin-bottom: 6px;
-    }
-    input[type="file"], input[type="range"], button {
+    label { display: block; font-size: 0.85rem; color: #cbd5e1; margin: 8px 0 5px; }
+    label:first-child { margin-top: 0; }
+    input, select, button {
       width: 100%;
       border-radius: 10px;
       border: 0;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
+      font-family: inherit;
+    }
+    input[type="password"], input[type="text"], select {
+      background: #171c26;
+      color: #fff;
+      border: 1px solid #2e394e;
+      padding: 10px 12px;
     }
     input[type="file"] {
       background: #171c26;
@@ -71,11 +66,7 @@
       padding: 8px;
       border: 1px solid #2e394e;
     }
-    .row {
-      display: flex;
-      gap: 10px;
-      margin-top: 10px;
-    }
+    .row { display: flex; gap: 8px; margin-top: 10px; }
     button {
       padding: 11px 12px;
       font-weight: 600;
@@ -83,127 +74,181 @@
       background: #2563eb;
       color: #fff;
     }
-    button.secondary {
-      background: #283244;
-      color: #e5e7eb;
+    button.secondary { background: #283244; color: #e5e7eb; }
+    button.accent { background: #7c3aed; color: #fff; }
+    button.export { background: #059669; color: #fff; }
+    button.stop { background: #dc2626; color: #fff; }
+    .lines {
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
     }
-    button.export {
-      background: #059669;
-      color: #fff;
+    .line-card {
+      background: #10141c;
+      border: 1px solid #263042;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.86rem;
     }
-    button.stop {
-      background: #dc2626;
-      color: #fff;
-    }
-    .meta {
-      font-size: 0.84rem;
+    .line-top {
+      display: flex;
+      justify-content: space-between;
       color: #93c5fd;
-      margin-top: 8px;
+      font-size: 0.78rem;
+      margin-bottom: 4px;
     }
     .status {
-      font-size: 0.88rem;
-      color: #a7f3d0;
       margin-top: 10px;
-      min-height: 20px;
+      font-size: 0.86rem;
+      color: #a7f3d0;
+      line-height: 1.45;
+      min-height: 22px;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <h1>9:16 မြန်မာစကားပြော Video Dubber</h1>
+    <h1>Auto Thai/Chinese → Burmese Dubber</h1>
 
     <div class="stage-wrap">
-      <canvas id="previewCanvas" width="540" height="960"></canvas>
+      <canvas id="canvas" width="540" height="960"></canvas>
     </div>
 
     <div class="box">
-      <label for="videoFile">၁။ ဗီဒီယိုထည့်ရန် (.mp4 / .mov / .webm)</label>
-      <input id="videoFile" type="file" accept="video/*" />
+      <label for="apiKey">Gemini API Key (AIza...)</label>
+      <input id="apiKey" type="password" placeholder="AIzaSy..." />
 
-      <label for="audioFile" style="margin-top: 10px;">၂။ မြန်မာအသံဖိုင်ထည့်ရန် (.mp3 / .m4a / .wav / .ogg)</label>
-      <input id="audioFile" type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg" />
+      <label for="sourceLang">မူရင်း ဗီဒီယိုဘာသာစကား</label>
+      <select id="sourceLang">
+        <option value="Thai">ထိုင်း (Thai)</option>
+        <option value="Chinese">တရုတ် (Chinese)</option>
+      </select>
+
+      <label for="videoInput">ဗီဒီယိုတင်ရန် (.mp4 / .mov / .webm)</label>
+      <input id="videoInput" type="file" accept="video/*" />
 
       <div class="row">
         <button id="mirrorBtn" class="secondary" type="button">Mirror: Off</button>
-        <button id="coverBtn" class="secondary" type="button">စာတန်းဖုံး: Off</button>
+        <button id="subToggleBtn" class="secondary" type="button">စာတန်း: On</button>
       </div>
 
-      <label for="coverY" style="margin-top: 10px;">စာတန်းဖုံးအကွက် အမြင့်နေရာ (Y)</label>
-      <input id="coverY" type="range" min="100" max="860" value="760" />
+      <button id="autoProcessBtn" class="accent" type="button" style="margin-top:10px;">
+        ၁။ အလိုအလျောက် ဘာသာပြန် + အသံထုတ်မည်
+      </button>
+    </div>
 
-      <div class="meta">မူရင်းဗီဒီယိုအသံ: 0% • မြန်မာအသံ: 100%</div>
+    <div class="box">
+      <div style="font-size:0.88rem; color:#cbd5e1;">စာကြောင်းနှင့် မြန်မာအသံ စာရင်း</div>
+      <div id="linesList" class="lines"></div>
     </div>
 
     <div class="row">
-      <button id="playBtn" type="button">ဖွင့်ကြည့်ရန်</button>
+      <button id="previewBtn" type="button">၂။ ဖွင့်ကြည့်ရန်</button>
       <button id="pauseBtn" class="secondary" type="button">ရပ်နားရန်</button>
     </div>
 
     <div class="row">
-      <button id="exportBtn" class="export" type="button">Export ဗီဒီယိုထုတ်ရန်</button>
-      <button id="stopExportBtn" class="stop" type="button">ရပ်ရန်</button>
+      <button id="exportBtn" class="export" type="button">၃။ ဗီဒီယိုတစ်ခုတည်း Export ထုတ်ရန်</button>
+      <button id="stopBtn" class="stop" type="button">ရပ်ရန်</button>
     </div>
 
-    <div id="statusBox" class="status">ဗီဒီယိုနှင့် မြန်မာအသံဖိုင်ကို ရွေးထည့်ပါ။</div>
-
-    <video id="srcVideo" playsinline crossorigin="anonymous" style="display:none;"></video>
-    <audio id="dubAudio" playsinline crossorigin="anonymous" style="display:none;"></audio>
+    <div id="statusBox" class="status">API Key နဲ့ ဗီဒီယိုကို ရွေးထည့်ပါ။</div>
+    <video id="video" playsinline crossorigin="anonymous" style="display:none;"></video>
   </div>
 
   <script>
-    const canvas = document.getElementById("previewCanvas");
+    const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d");
-    const videoInput = document.getElementById("videoFile");
-    const audioInput = document.getElementById("audioFile");
-    const srcVideo = document.getElementById("srcVideo");
-    const dubAudio = document.getElementById("dubAudio");
-
+    const apiKeyInput = document.getElementById("apiKey");
+    const sourceLangSelect = document.getElementById("sourceLang");
+    const videoInput = document.getElementById("videoInput");
+    const video = document.getElementById("video");
     const mirrorBtn = document.getElementById("mirrorBtn");
-    const coverBtn = document.getElementById("coverBtn");
-    const coverYInput = document.getElementById("coverY");
-    const playBtn = document.getElementById("playBtn");
+    const subToggleBtn = document.getElementById("subToggleBtn");
+    const autoProcessBtn = document.getElementById("autoProcessBtn");
+    const linesList = document.getElementById("linesList");
+    const previewBtn = document.getElementById("previewBtn");
     const pauseBtn = document.getElementById("pauseBtn");
     const exportBtn = document.getElementById("exportBtn");
-    const stopExportBtn = document.getElementById("stopExportBtn");
+    const stopBtn = document.getElementById("stopBtn");
     const statusBox = document.getElementById("statusBox");
 
+    // မူရင်းအသံကို 0% ပိတ်ထားမည်
+    video.muted = true;
+    video.volume = 0;
+
+    let videoFile = null;
     let mirrorOn = false;
-    let coverOn = false;
+    let showSubtitles = true;
+    let segments = []; // { start, end, gender, burmese, audioUrl, audioEl }
+
     let audioCtx = null;
-    let dubGainNode = null;
-    let audioConnected = false;
+    let dubGain = null;
+    let mediaDest = null;
+    let audioGraphReady = false;
+    const connectedAudioEls = new WeakSet();
 
     let isExporting = false;
-    let mediaRecorder = null;
-    let recordedChunks = [];
+    let recorder = null;
+    let chunks = [];
     let exportTimer = null;
+    let syncInterval = null;
+    let triggeredIndices = new Set();
 
-    // မူရင်းဗီဒီယိုအသံကို အမြဲ 0% ထားမည်
-    srcVideo.muted = true;
-    srcVideo.volume = 0;
-
-    function setupAudioGraph() {
-      if (audioConnected || !dubAudio.src) return;
+    function ensureAudioGraph() {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!audioCtx) audioCtx = new AudioContextClass();
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (!audioGraphReady) {
+        dubGain = audioCtx.createGain();
+        dubGain.gain.value = 1.0; // မြန်မာအသံ 100%
+        mediaDest = audioCtx.createMediaStreamDestination();
+        dubGain.connect(audioCtx.destination);
+        dubGain.connect(mediaDest);
+        audioGraphReady = true;
       }
-      const source = audioCtx.createMediaElementSource(dubAudio);
-      dubGainNode = audioCtx.createGain();
-      dubGainNode.gain.value = 1.0; // မြန်မာအသံ 100%
-      source.connect(dubGainNode);
-      dubGainNode.connect(audioCtx.destination);
-      audioConnected = true;
     }
 
-    function drawFrame() {
+    function connectSegmentAudio(audioEl) {
+      ensureAudioGraph();
+      if (!connectedAudioEls.has(audioEl)) {
+        const src = audioCtx.createMediaElementSource(audioEl);
+        src.connect(dubGain);
+        connectedAudioEls.add(audioEl);
+      }
+    }
+
+    function wrapText(context, text, maxWidth) {
+      const chars = Array.from(text);
+      const lines = [];
+      let current = "";
+      for (const ch of chars) {
+        const test = current + ch;
+        if (context.measureText(test).width > maxWidth && current.length > 0) {
+          lines.push(current);
+          current = ch;
+        } else {
+          current = test;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function getActiveSegment(t) {
+      return segments.find((s) => t >= s.start && t <= s.end) || null;
+    }
+
+    function drawLoop() {
       ctx.fillStyle = "#000000";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      if (srcVideo.readyState >= 2 && srcVideo.videoWidth > 0 && srcVideo.videoHeight > 0) {
-        const vw = srcVideo.videoWidth;
-        const vh = srcVideo.videoHeight;
+      if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
         const scale = Math.min(canvas.width / vw, canvas.height / vh);
         const dw = vw * scale;
         const dh = vh * scale;
@@ -214,39 +259,219 @@
         if (mirrorOn) {
           ctx.translate(canvas.width, 0);
           ctx.scale(-1, 1);
-          ctx.drawImage(srcVideo, canvas.width - dx - dw, dy, dw, dh);
+          ctx.drawImage(video, canvas.width - dx - dw, dy, dw, dh);
         } else {
-          ctx.drawImage(srcVideo, dx, dy, dw, dh);
+          ctx.drawImage(video, dx, dy, dw, dh);
         }
         ctx.restore();
       }
 
-      if (coverOn) {
-        const y = Number(coverYInput.value) || 760;
-        ctx.fillStyle = "#000000";
-        ctx.fillRect(40, y, canvas.width - 80, 74);
+      if (showSubtitles) {
+        const active = getActiveSegment(video.currentTime || 0);
+        if (active && active.burmese) {
+          ctx.font = "bold 28px system-ui, -apple-system, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          const wrapped = wrapText(ctx, active.burmese, canvas.width - 70);
+          const lineH = 38;
+          const boxH = wrapped.length * lineH + 22;
+          const boxY = canvas.height - boxH - 95;
+
+          ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+          ctx.fillRect(28, boxY, canvas.width - 56, boxH);
+
+          ctx.fillStyle = "#ffffff";
+          wrapped.forEach((line, idx) => {
+            ctx.fillText(line, canvas.width / 2, boxY + 11 + lineH * (idx + 0.5));
+          });
+        }
       }
 
-      requestAnimationFrame(drawFrame);
+      requestAnimationFrame(drawLoop);
+    }
+
+    function renderLines() {
+      linesList.innerHTML = "";
+      if (!segments.length) {
+        linesList.innerHTML = `<div style="color:#94a3b8; font-size:0.84rem;">စာကြောင်း မရှိသေးပါ။</div>`;
+        return;
+      }
+      segments.forEach((seg, i) => {
+        const card = document.createElement("div");
+        card.className = "line-card";
+        card.innerHTML = `
+          <div class="line-top">
+            <span>#${i + 1} (${seg.gender === "female" ? "အမျိုးသမီး" : "အမျိုးသား"})</span>
+            <span>${seg.start.toFixed(1)}s - ${seg.end.toFixed(1)}s</span>
+          </div>
+          <div>${seg.burmese}</div>
+        `;
+        linesList.appendChild(card);
+      });
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = String(reader.result || "");
+          resolve(res.split(",")[1] || "");
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function pcm16ToWavBlob(base64Pcm, sampleRate = 24000) {
+      const binary = atob(base64Pcm);
+      const len = binary.length;
+      const pcmBytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) pcmBytes[i] = binary.charCodeAt(i);
+
+      const wavHeader = new ArrayBuffer(44);
+      const view = new DataView(wavHeader);
+      const writeStr = (off, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+      };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + len, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, len, true);
+
+      return new Blob([wavHeader, pcmBytes], { type: "audio/wav" });
+    }
+
+    async function translateVideoToBurmese(apiKey, file, lang) {
+      const base64Video = await fileToBase64(file);
+      const mimeType = file.type || "video/mp4";
+
+      const prompt = `Listen to the ${lang} speech in this video. Translate each spoken line naturally into clear Burmese.
+Detect speaker gender as "male" or "female".
+Return ONLY a valid JSON array (no markdown) with objects in this exact format:
+[{"start": 0.0, "end": 3.2, "gender": "male", "burmese": "မြန်မာစာကြောင်း"}]`;
+
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { inlineData: { mimeType, data: base64Video } },
+                { text: prompt }
+              ]
+            }]
+          })
+        }
+      );
+
+      const data = await resp.json();
+      if (!resp.ok) {
+        throw new Error(data?.error?.message || "Gemini API error");
+      }
+
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+      const cleaned = rawText.replace(/```json|```/gi, "").trim();
+      const parsed = JSON.parse(cleaned);
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        throw new Error("စကားပြောစာကြောင်း မတွေ့ရှိပါ။");
+      }
+
+      return parsed.map((item, idx) => ({
+        start: Number(item.start) || 0,
+        end: Number(item.end) || (Number(item.start) || 0) + 3,
+        gender: item.gender === "female" ? "female" : "male",
+        burmese: String(item.burmese || "").trim() || `စာကြောင်း ${idx + 1}`,
+        audioUrl: "",
+        audioEl: null
+      }));
+    }
+
+    async function generateBurmeseVoice(apiKey, text, gender) {
+      const voiceName = gender === "female" ? "Kore" : "Puck";
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `Read clearly in natural Burmese: ${text}` }] }],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName }
+                }
+              }
+            }
+          })
+        }
+      );
+
+      const data = await resp.json();
+      if (!resp.ok) {
+        throw new Error(data?.error?.message || "TTS error");
+      }
+
+      const inline = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+      if (!inline?.data) {
+        throw new Error("TTS audio data မရရှိပါ။");
+      }
+
+      const blob = inline.mimeType?.includes("wav")
+        ? new Blob([Uint8Array.from(atob(inline.data), (c) => c.charCodeAt(0))], { type: "audio/wav" })
+        : pcm16ToWavBlob(inline.data, 24000);
+
+      return URL.createObjectURL(blob);
+    }
+
+    function stopAllSegmentAudio() {
+      segments.forEach((s) => {
+        if (s.audioEl) {
+          s.audioEl.pause();
+          s.audioEl.currentTime = 0;
+        }
+      });
+    }
+
+    function startSyncLoop() {
+      clearInterval(syncInterval);
+      triggeredIndices = new Set();
+      syncInterval = setInterval(() => {
+        if (video.paused || video.ended) return;
+        const t = video.currentTime;
+        segments.forEach((seg, idx) => {
+          if (t >= seg.start && t <= seg.end && !triggeredIndices.has(idx)) {
+            triggeredIndices.add(idx);
+            if (seg.audioEl) {
+              connectSegmentAudio(seg.audioEl);
+              seg.audioEl.currentTime = 0;
+              seg.audioEl.play().catch(() => {});
+            }
+          }
+        });
+      }, 80);
     }
 
     videoInput.addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      srcVideo.src = URL.createObjectURL(file);
-      srcVideo.muted = true;
-      srcVideo.volume = 0;
-      srcVideo.load();
-      statusBox.textContent = `ဗီဒီယို ထည့်ပြီးပါပြီ: ${file.name}`;
-    });
-
-    audioInput.addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      dubAudio.src = URL.createObjectURL(file);
-      dubAudio.load();
-      setupAudioGraph();
-      statusBox.textContent = `မြန်မာအသံဖိုင် ထည့်ပြီးပါပြီ: ${file.name}`;
+      const f = e.target.files?.[0];
+      if (!f) return;
+      videoFile = f;
+      video.src = URL.createObjectURL(f);
+      video.muted = true;
+      video.volume = 0;
+      video.load();
+      statusBox.textContent = `ဗီဒီယို ထည့်ပြီးပါပြီ: ${f.name}`;
     });
 
     mirrorBtn.addEventListener("click", () => {
@@ -254,30 +479,64 @@
       mirrorBtn.textContent = `Mirror: ${mirrorOn ? "On" : "Off"}`;
     });
 
-    coverBtn.addEventListener("click", () => {
-      coverOn = !coverOn;
-      coverBtn.textContent = `စာတန်းဖုံး: ${coverOn ? "On" : "Off"}`;
+    subToggleBtn.addEventListener("click", () => {
+      showSubtitles = !showSubtitles;
+      subToggleBtn.textContent = `စာတန်း: ${showSubtitles ? "On" : "Off"}`;
     });
 
-    playBtn.addEventListener("click", async () => {
-      if (!srcVideo.src) {
+    autoProcessBtn.addEventListener("click", async () => {
+      const key = apiKeyInput.value.trim();
+      if (!key) {
+        statusBox.textContent = "Gemini API Key (AIza...) အရင်ထည့်ပါ။";
+        return;
+      }
+      if (!videoFile) {
+        statusBox.textContent = "ဗီဒီယိုဖိုင် အရင်တင်ပါ။";
+        return;
+      }
+
+      try {
+        ensureAudioGraph();
+        autoProcessBtn.disabled = true;
+        statusBox.textContent = "မူရင်းစကားသံကို နားထောင်ပြီး မြန်မာဘာသာပြန်နေပါသည်...";
+        segments = await translateVideoToBurmese(key, videoFile, sourceLangSelect.value);
+        renderLines();
+
+        for (let i = 0; i < segments.length; i++) {
+          statusBox.textContent = `မြန်မာအသံ ထုတ်နေပါသည် (${i + 1}/${segments.length})...`;
+          const url = await generateBurmeseVoice(key, segments[i].burmese, segments[i].gender);
+          const audioEl = new Audio(url);
+          audioEl.preload = "auto";
+          segments[i].audioUrl = url;
+          segments[i].audioEl = audioEl;
+        }
+
+        statusBox.textContent = `ပြီးပါပြီ။ စာကြောင်း ${segments.length} ခုအတွက် မြန်မာအသံနှင့် စာတန်း အဆင်သင့်ဖြစ်ပါပြီ။`;
+      } catch (err) {
+        statusBox.textContent = `မှားယွင်းမှု: ${err.message}`;
+      } finally {
+        autoProcessBtn.disabled = false;
+      }
+    });
+
+    previewBtn.addEventListener("click", async () => {
+      if (!video.src) {
         statusBox.textContent = "ဗီဒီယိုဖိုင် အရင်ထည့်ပါ။";
         return;
       }
-      setupAudioGraph();
-      if (audioCtx && audioCtx.state === "suspended") {
-        await audioCtx.resume();
-      }
-      srcVideo.currentTime = 0;
-      if (dubAudio.src) dubAudio.currentTime = 0;
-      await srcVideo.play().catch(() => {});
-      if (dubAudio.src) await dubAudio.play().catch(() => {});
-      statusBox.textContent = "ဖွင့်ကြည့်နေပါသည်...";
+      ensureAudioGraph();
+      if (audioCtx.state === "suspended") await audioCtx.resume();
+      stopAllSegmentAudio();
+      video.currentTime = 0;
+      startSyncLoop();
+      await video.play().catch(() => {});
+      statusBox.textContent = "မူရင်းအသံပိတ်ပြီး မြန်မာအသံ + စာတန်းဖြင့် ဖွင့်နေပါသည်...";
     });
 
     pauseBtn.addEventListener("click", () => {
-      srcVideo.pause();
-      dubAudio.pause();
+      video.pause();
+      stopAllSegmentAudio();
+      clearInterval(syncInterval);
       statusBox.textContent = "ရပ်နားထားပါသည်။";
     });
 
@@ -285,96 +544,72 @@
       if (!isExporting) return;
       isExporting = false;
       clearTimeout(exportTimer);
-      srcVideo.pause();
-      dubAudio.pause();
-      if (mediaRecorder && mediaRecorder.state !== "inactive") {
-        mediaRecorder.stop();
+      clearInterval(syncInterval);
+      video.pause();
+      stopAllSegmentAudio();
+      if (recorder && recorder.state !== "inactive") {
+        recorder.stop();
       }
     }
 
     exportBtn.addEventListener("click", async () => {
-      if (isExporting) return;
-      if (!srcVideo.src) {
-        statusBox.textContent = "ဗီဒီယိုဖိုင် အရင်ထည့်ပါ။";
-        return;
-      }
+      if (isExporting || !video.src) return;
       if (typeof MediaRecorder === "undefined") {
         statusBox.textContent = "ဤ Browser တွင် MediaRecorder မရရှိပါ။";
         return;
       }
 
-      setupAudioGraph();
-      if (audioCtx && audioCtx.state === "suspended") {
-        await audioCtx.resume();
-      }
+      ensureAudioGraph();
+      if (audioCtx.state === "suspended") await audioCtx.resume();
+      segments.forEach((s) => { if (s.audioEl) connectSegmentAudio(s.audioEl); });
 
       const canvasStream = canvas.captureStream(30);
-      const combinedTracks = [...canvasStream.getVideoTracks()];
+      const tracks = [
+        ...canvasStream.getVideoTracks(),
+        ...(mediaDest ? mediaDest.stream.getAudioTracks() : [])
+      ];
+      const stream = new MediaStream(tracks);
+      chunks = [];
 
-      if (audioCtx && dubGainNode) {
-        const dest = audioCtx.createMediaStreamDestination();
-        dubGainNode.connect(dest);
-        combinedTracks.push(...dest.stream.getAudioTracks());
-      }
+      const mimeType = ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm"]
+        .find((m) => MediaRecorder.isTypeSupported(m)) || "";
 
-      const outputStream = new MediaStream(combinedTracks);
-      recordedChunks = [];
-
-      const mimeCandidates = ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
-      const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || "";
-
-      try {
-        mediaRecorder = mimeType
-          ? new MediaRecorder(outputStream, { mimeType })
-          : new MediaRecorder(outputStream);
-      } catch {
-        mediaRecorder = new MediaRecorder(outputStream);
-      }
-
-      mediaRecorder.ondataavailable = (ev) => {
-        if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
-      };
-
-      mediaRecorder.onstop = () => {
-        const blobType = mediaRecorder.mimeType || "video/mp4";
-        const blob = new Blob(recordedChunks, { type: blobType });
-        const ext = blobType.includes("mp4") ? "mp4" : "webm";
-        const url = URL.createObjectURL(blob);
+      recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const type = recorder.mimeType || "video/mp4";
+        const blob = new Blob(chunks, { type });
+        const ext = type.includes("mp4") ? "mp4" : "webm";
         const a = document.createElement("a");
-        a.href = url;
-        a.download = `burmese-dubbed.${ext}`;
+        a.href = URL.createObjectURL(blob);
+        a.download = `burmese-auto-dubbed.${ext}`;
         a.click();
-        URL.revokeObjectURL(url);
-        statusBox.textContent = `Export ပြီးပါပြီ (${ext.toUpperCase()})။ Download ဖိုင်ကို စစ်ဆေးပါ။`;
+        statusBox.textContent = `ဗီဒီယိုတစ်ခုတည်း Export ထုတ်ပြီးပါပြီ (${ext.toUpperCase()})။`;
       };
 
       isExporting = true;
-      mediaRecorder.start(250);
-      srcVideo.currentTime = 0;
-      if (dubAudio.src) dubAudio.currentTime = 0;
+      recorder.start(250);
+      stopAllSegmentAudio();
+      video.currentTime = 0;
+      startSyncLoop();
+      await video.play().catch(() => {});
 
-      await srcVideo.play().catch(() => {});
-      if (dubAudio.src) await dubAudio.play().catch(() => {});
-
-      const durMs = (Number.isFinite(srcVideo.duration) && srcVideo.duration > 0)
-        ? srcVideo.duration * 1000
+      const durMs = (Number.isFinite(video.duration) && video.duration > 0)
+        ? video.duration * 1000
         : 15000;
-
       statusBox.textContent = "ဗီဒီယို Export ထုတ်နေပါသည်...";
 
-      srcVideo.onended = () => {
-        exportTimer = setTimeout(finishExport, 800);
-      };
-
+      video.onended = () => { exportTimer = setTimeout(finishExport, 800); };
       exportTimer = setTimeout(finishExport, durMs + 800);
     });
 
-    stopExportBtn.addEventListener("click", () => {
+    stopBtn.addEventListener("click", () => {
       finishExport();
       statusBox.textContent = "Export ရပ်တန့်လိုက်ပါပြီ။";
     });
 
-    drawFrame();
+    renderLines();
+    drawLoop();
   </script>
 </body>
 </html>
