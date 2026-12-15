@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Burmese Script & Direct Audio Exporter</title>
+  <title>Video Audio to Burmese Script & Copy All</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -24,39 +24,20 @@
       padding: 16px;
     }
     h1 { font-size: 1.12rem; margin: 0 0 12px; }
-    .stage-wrap {
+    video {
       width: 100%;
-      aspect-ratio: 9 / 16;
-      max-height: 360px;
-      margin: 0 auto 12px;
+      max-height: 260px;
+      border-radius: 12px;
       background: #000;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid #2d374b;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      margin-bottom: 12px;
+      display: block;
     }
-    canvas { width: 100%; height: 100%; object-fit: contain; }
     .box {
       background: #10141c;
       border: 1px solid #252e3e;
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 12px;
-    }
-    .audio-export-box {
-      background: #131c2e;
-      border: 2px solid #8b5cf6;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .audio-export-title {
-      font-size: 0.96rem;
-      font-weight: 700;
-      color: #ddd6fe;
-      margin-bottom: 8px;
     }
     label { display: block; font-size: 0.85rem; color: #cbd5e1; margin: 8px 0 5px; }
     label:first-child { margin-top: 0; }
@@ -73,7 +54,7 @@
       border: 1px solid #2e394e;
       padding: 9px 11px;
     }
-    textarea { min-height: 64px; resize: vertical; }
+    textarea { min-height: 68px; resize: vertical; }
     input[type="file"] {
       background: #171c26;
       color: #e2e8f0;
@@ -89,17 +70,15 @@
       color: #fff;
     }
     button.secondary { background: #283244; color: #e5e7eb; }
-    button.voice { background: #7c3aed; color: #fff; }
-    button.audio-dl {
-      background: #9333ea;
+    button.copy-all {
+      background: #059669;
       color: #fff;
       padding: 13px 14px;
       font-size: 1rem;
     }
-    button.export { background: #059669; color: #fff; }
     button.stop { background: #dc2626; color: #fff; }
     .list {
-      max-height: 190px;
+      max-height: 210px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -111,594 +90,214 @@
       border: 1px solid #2a3447;
       border-radius: 10px;
       padding: 9px 10px;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
     }
     .card-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 5px;
-    }
-    .badge-f {
-      background: #be185d;
-      color: #fff;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
-    }
-    .badge-m {
-      background: #1d4ed8;
-      color: #fff;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
+      font-size: 0.78rem;
+      color: #93c5fd;
     }
     .mini-actions { display: flex; gap: 6px; margin-top: 7px; }
     .mini-actions button { padding: 6px 8px; font-size: 0.8rem; }
+    .all-text-box {
+      width: 100%;
+      min-height: 120px;
+      background: #0b0e14;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      margin-top: 8px;
+    }
     .status {
       margin-top: 10px;
       font-size: 0.86rem;
       color: #a7f3d0;
       min-height: 22px;
-      line-height: 1.45;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <h1>မြန်မာစာ ထုတ် + အသံဖိုင် တိုက်ရိုက် Export Dubber</h1>
+    <h1>ဗီဒီယိုထဲက အသံကို မြန်မာစာပြန်ရေး + Copy Tool</h1>
 
-    <div class="stage-wrap">
-      <canvas id="canvas" width="540" height="960"></canvas>
-    </div>
+    <label for="videoInput">၁။ ဗီဒီယိုထည့်ရန် (.mp4 / .mov / .webm)</label>
+    <input id="videoInput" type="file" accept="video/*" style="margin-bottom: 10px;" />
+
+    <video id="videoPlayer" controls playsinline></video>
 
     <div class="box">
-      <label for="videoFile">၁။ တခြားဘာသာ ဗီဒီယိုထည့်ရန် (.mp4 / .mov / .webm)</label>
-      <input id="videoFile" type="file" accept="video/*" />
-
-      <div class="row">
+      <div class="row" style="margin-top:0;">
         <div>
-          <label for="genderSelect">၂။ အသံခွဲရန်</label>
-          <select id="genderSelect">
-            <option value="female">မိန်းကလေး အသံ</option>
-            <option value="male">ယောက်ျားလေး အသံ</option>
+          <label for="speakerSelect">ပြောသူ</label>
+          <select id="speakerSelect">
+            <option value="မိန်းကလေး">မိန်းကလေး</option>
+            <option value="ယောက်ျားလေး">ယောက်ျားလေး</option>
           </select>
         </div>
         <div>
-          <label for="voiceSelect">၃။ Voice</label>
-          <select id="voiceSelect"></select>
-        </div>
-      </div>
-
-      <div class="row">
-        <div>
-          <label for="startSec">စတင်ချိန် (စက္ကန့်)</label>
-          <input id="startSec" type="number" step="0.1" value="0" />
+          <label for="startTime">စတင် (စက္ကန့်)</label>
+          <input id="startTime" type="number" step="0.1" value="0" />
         </div>
         <div>
-          <label for="endSec">ပြီးဆုံးချိန် (စက္ကန့်)</label>
-          <input id="endSec" type="number" step="0.1" value="5" />
+          <label for="endTime">ပြီးဆုံး (စက္ကန့်)</label>
+          <input id="endTime" type="number" step="0.1" value="4" />
         </div>
       </div>
 
-      <label for="burmeseText">၄။ မြန်မာစာကြောင်း</label>
-      <textarea id="burmeseText" placeholder="ဗီဒီယိုထဲက စကားသံကို မြန်မာစာနဲ့ ရိုက်ထည့်ပါ..."></textarea>
+      <label for="currentTimeBtn" style="margin-top:10px;">လက်ရှိ ဗီဒီယိုအချိန် ယူရန်</label>
+      <button id="setStartBtn" class="secondary" type="button">လက်ရှိအချိန်ကို စတင်ချိန် (Start) အဖြစ် ထည့်မည်</button>
+
+      <label for="burmeseLine">၂။ ဗီဒီယိုထဲက စကားသံကို မြန်မာစာနဲ့ ရေးပါ</label>
+      <textarea id="burmeseLine" placeholder="ဗီဒီယိုထဲက ပြောတဲ့စကားကို မြန်မာလို ရိုက်ထည့်ပါ..."></textarea>
 
       <div class="row">
-        <button id="addLineBtn" type="button">+ မြန်မာစာ ထည့်မည်</button>
-        <button id="copyScriptBtn" class="secondary" type="button">မြန်မာစာအားလုံး Copy</button>
-      </div>
-
-      <div class="row">
-        <button id="mirrorBtn" class="secondary" type="button">Mirror: Off</button>
-        <button id="subBtn" class="secondary" type="button">စာတန်း: On</button>
-      </div>
-    </div>
-
-    <!-- အသံဖိုင် တိုက်ရိုက်ထုတ်ယူရန် သီးခြားနေရာ -->
-    <div class="audio-export-box">
-      <div class="audio-export-title">🎙️ မြန်မာအသံဖိုင် တိုက်ရိုက်ထုတ်ယူရန်</div>
-      <div style="font-size:0.84rem; color:#cbd5e1; margin-bottom:8px;">
-        စာကြောင်းအားလုံး (သို့မဟုတ် လက်ရှိစာကြောင်း) ကို မြန်မာအသံဖြင့် ဖတ်ပြပြီး အသံဖိုင်အဖြစ် တိုက်ရိုက် Download ထုတ်ယူနိုင်ပါသည်။
-      </div>
-
-      <label for="audioFile">ကိုယ်ပိုင် အသံဖိုင်တင်ရန် (ရှိလျှင် .mp3 / .m4a / .wav / .ogg)</label>
-      <input id="audioFile" type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg" />
-
-      <div class="row">
-        <button id="speakAllBtn" class="voice" type="button">စာကြောင်းအားလုံး စမ်းဖတ်မည်</button>
-        <button id="stopSpeakBtn" class="secondary" type="button">အသံရပ်မည်</button>
-      </div>
-
-      <div class="row">
-        <button id="exportAudioDirectBtn" class="audio-dl" type="button">
-          ⬇ မြန်မာအသံဖိုင် တိုက်ရိုက် Export / Download ထုတ်ရန်
-        </button>
-      </div>
-      <div id="audioExportInfo" style="font-size:0.8rem; color:#c4b5fd; margin-top:8px;">
-        အသံဖိုင် မထုတ်ရသေးပါ။
+        <button id="addLineBtn" type="button">+ စာကြောင်း ထည့်မည်</button>
+        <button id="clearInputBtn" class="secondary" type="button">စာသားရှင်းမည်</button>
       </div>
     </div>
 
     <div class="box">
-      <div style="font-size:0.88rem; color:#cbd5e1;">ထွက်လာသော မြန်မာစာ စာရင်း</div>
-      <div id="linesBox" class="list"></div>
+      <div style="font-size:0.9rem; font-weight:600; color:#e2e8f0;">ရေးထားသော မြန်မာစာကြောင်းများ</div>
+      <div id="linesList" class="list"></div>
     </div>
 
-    <div class="row">
-      <button id="playBtn" type="button">ဗီဒီယို + အသံ စမ်းဖွင့်ရန်</button>
-      <button id="pauseBtn" class="secondary" type="button">ရပ်နားရန်</button>
+    <div class="box">
+      <div style="font-size:0.92rem; font-weight:700; color:#a7f3d0; margin-bottom:8px;">
+        ၃။ မြန်မာစာသားအားလုံး တစ်ချက်တည်း Copy ကူးရန်
+      </div>
+      <button id="copyAllBtn" class="copy-all" type="button">📋 မြန်မာစာသားအားလုံး Copy ကူးမည်</button>
+      <label for="allTextPreview">စာသားအားလုံး စုစည်းထားသော နေရာ</label>
+      <textarea id="allTextPreview" class="all-text-box" readonly></textarea>
     </div>
 
-    <div class="row">
-      <button id="exportVideoBtn" class="export" type="button">ဗီဒီယိုတစ်ခုတည်း Export ထုတ်ရန်</button>
-      <button id="stopBtn" class="stop" type="button">ရပ်ရန်</button>
-    </div>
-
-    <div id="statusBox" class="status">ဗီဒီယိုတစ်ပုဒ် ထည့်ပြီး မြန်မာစာနှင့် အသံဖိုင်ကို စတင်ထုတ်ယူနိုင်ပါသည်။</div>
-
-    <video id="video" playsinline crossorigin="anonymous" style="display:none;"></video>
-    <audio id="dubAudio" playsinline crossorigin="anonymous" style="display:none;"></audio>
+    <div id="statusBox" class="status">ဗီဒီယိုတစ်ပုဒ် ထည့်ပြီး မြန်မာစာကြောင်းများ စတင်ရေးသားနိုင်ပါသည်။</div>
   </div>
 
   <script>
-    const canvas = document.getElementById("canvas");
-    const ctx = canvas.getContext("2d");
-    const videoFileInput = document.getElementById("videoFile");
-    const audioFileInput = document.getElementById("audioFile");
-    const genderSelect = document.getElementById("genderSelect");
-    const voiceSelect = document.getElementById("voiceSelect");
-    const startSecInput = document.getElementById("startSec");
-    const endSecInput = document.getElementById("endSec");
-    const burmeseTextInput = document.getElementById("burmeseText");
+    const videoInput = document.getElementById("videoInput");
+    const videoPlayer = document.getElementById("videoPlayer");
+    const speakerSelect = document.getElementById("speakerSelect");
+    const startTimeInput = document.getElementById("startTime");
+    const endTimeInput = document.getElementById("endTime");
+    const setStartBtn = document.getElementById("setStartBtn");
+    const burmeseLineInput = document.getElementById("burmeseLine");
     const addLineBtn = document.getElementById("addLineBtn");
-    const copyScriptBtn = document.getElementById("copyScriptBtn");
-    const mirrorBtn = document.getElementById("mirrorBtn");
-    const subBtn = document.getElementById("subBtn");
-    const speakAllBtn = document.getElementById("speakAllBtn");
-    const stopSpeakBtn = document.getElementById("stopSpeakBtn");
-    const exportAudioDirectBtn = document.getElementById("exportAudioDirectBtn");
-    const audioExportInfo = document.getElementById("audioExportInfo");
-    const linesBox = document.getElementById("linesBox");
-    const playBtn = document.getElementById("playBtn");
-    const pauseBtn = document.getElementById("pauseBtn");
-    const exportVideoBtn = document.getElementById("exportVideoBtn");
-    const stopBtn = document.getElementById("stopBtn");
+    const clearInputBtn = document.getElementById("clearInputBtn");
+    const linesList = document.getElementById("linesList");
+    const copyAllBtn = document.getElementById("copyAllBtn");
+    const allTextPreview = document.getElementById("allTextPreview");
     const statusBox = document.getElementById("statusBox");
-    const video = document.getElementById("video");
-    const dubAudio = document.getElementById("dubAudio");
 
-    video.muted = true;
-    video.volume = 0;
+    let entries = [];
 
-    let mirrorOn = false;
-    let subOn = true;
-    let lines = [
-      { start: 0, end: 4, gender: "female", text: "မင်္ဂလာပါရှင်၊ အခု မြန်မာစာနဲ့ အသံ စတင်ပါပြီ။" }
-    ];
-
-    let audioCtx = null;
-    let dubGain = null;
-    let audioConnected = false;
-
-    let isExporting = false;
-    let recorder = null;
-    let chunks = [];
-    let exportTimer = null;
-    let syncTimer = null;
-    let spokenSet = new Set();
-
-    let voicesList = [];
-
-    function loadVoices() {
-      if (!("speechSynthesis" in window)) return;
-      voicesList = window.speechSynthesis.getVoices();
-      voiceSelect.innerHTML = "";
-      const myVoices = voicesList.filter((v) => /my/i.test(v.lang));
-      const pool = myVoices.length ? myVoices : voicesList;
-
-      if (!pool.length) {
-        const opt = document.createElement("option");
-        opt.value = "";
-        opt.textContent = "Default (my-MM)";
-        voiceSelect.appendChild(opt);
-        return;
-      }
-
-      pool.forEach((v, i) => {
-        const opt = document.createElement("option");
-        opt.value = String(i);
-        opt.textContent = `${v.name} (${v.lang})`;
-        voiceSelect.appendChild(opt);
-      });
+    function buildAllText() {
+      return entries
+        .map((item, idx) => `${idx + 1}. [${item.speaker} | ${item.start.toFixed(1)}s - ${item.end.toFixed(1)}s] ${item.text}`)
+        .join("\n");
     }
 
-    if ("speechSynthesis" in window) {
-      loadVoices();
-      window.speechSynthesis.onvoiceschanged = loadVoices;
-    }
-
-    function makeUtterance(text, gender) {
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "my-MM";
-      const myVoices = voicesList.filter((v) => /my/i.test(v.lang));
-      const pool = myVoices.length ? myVoices : voicesList;
-      const chosen = pool[Number(voiceSelect.value)];
-      if (chosen) utter.voice = chosen;
-
-      if (gender === "female") {
-        utter.pitch = 1.22;
-        utter.rate = 1.02;
+    function renderAll() {
+      linesList.innerHTML = "";
+      if (!entries.length) {
+        linesList.innerHTML = `<div style="color:#94a3b8; font-size:0.85rem;">မြန်မာစာကြောင်း မထည့်ရသေးပါ။</div>`;
       } else {
-        utter.pitch = 0.85;
-        utter.rate = 0.98;
-      }
-      return utter;
-    }
+        entries.forEach((item, idx) => {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="card-top">
+              <span>#${idx + 1} • ${item.speaker}</span>
+              <span>${item.start.toFixed(1)}s - ${item.end.toFixed(1)}s</span>
+            </div>
+            <div>${item.text}</div>
+            <div class="mini-actions">
+              <button type="button" class="secondary jump-btn">ဒီအချိန်ကို သွားမည်</button>
+              <button type="button" class="stop del-btn">ဖျက်မည်</button>
+            </div>
+          `;
 
-    function speakLine(item) {
-      if (!("speechSynthesis" in window) || !item.text) return;
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(makeUtterance(item.text, item.gender));
-    }
+          card.querySelector(".jump-btn").addEventListener("click", () => {
+            videoPlayer.currentTime = item.start;
+            videoPlayer.play().catch(() => {});
+          });
 
-    function speakAllLines() {
-      if (!("speechSynthesis" in window)) {
-        statusBox.textContent = "ဤ Browser တွင် Speech Synthesis မရရှိပါ။";
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const draft = burmeseTextInput.value.trim();
-      const queue = lines.length ? lines : (draft ? [{ gender: genderSelect.value, text: draft }] : []);
-      if (!queue.length) {
-        statusBox.textContent = "ဖတ်ပြရန် မြန်မာစာ ထည့်ပါ။";
-        return;
-      }
-      queue.forEach((item) => {
-        window.speechSynthesis.speak(makeUtterance(item.text, item.gender));
-      });
-      statusBox.textContent = `စာကြောင်း ${queue.length} ခုကို မြန်မာအသံဖြင့် ဖတ်ပြနေပါသည်...`;
-    }
+          card.querySelector(".del-btn").addEventListener("click", () => {
+            entries.splice(idx, 1);
+            renderAll();
+            statusBox.textContent = "စာကြောင်း ဖျက်ပြီးပါပြီ။";
+          });
 
-    function getCombinedScriptText() {
-      if (lines.length) {
-        return lines.map((l) => l.text).join("။ ");
-      }
-      return burmeseTextInput.value.trim();
-    }
-
-    function setupAudio() {
-      if (audioConnected || !dubAudio.src) return;
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!audioCtx) audioCtx = new AudioContextClass();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const src = audioCtx.createMediaElementSource(dubAudio);
-      dubGain = audioCtx.createGain();
-      dubGain.gain.value = 1.0;
-      src.connect(dubGain);
-      dubGain.connect(audioCtx.destination);
-      audioConnected = true;
-    }
-
-    function getActiveLine(t) {
-      return lines.find((l) => t >= l.start && t <= l.end) || null;
-    }
-
-    function drawLoop() {
-      ctx.fillStyle = "#000000";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
-        const vw = video.videoWidth;
-        const vh = video.videoHeight;
-        const scale = Math.min(canvas.width / vw, canvas.height / vh);
-        const dw = vw * scale;
-        const dh = vh * scale;
-        const dx = (canvas.width - dw) / 2;
-        const dy = (canvas.height - dh) / 2;
-
-        ctx.save();
-        if (mirrorOn) {
-          ctx.translate(canvas.width, 0);
-          ctx.scale(-1, 1);
-          ctx.drawImage(video, canvas.width - dx - dw, dy, dw, dh);
-        } else {
-          ctx.drawImage(video, dx, dy, dw, dh);
-        }
-        ctx.restore();
-      }
-
-      const active = getActiveLine(video.currentTime || 0);
-      if (subOn && active && active.text) {
-        const label = active.gender === "female" ? "[မိန်းကလေး]" : "[ယောက်ျားလေး]";
-        const fullSub = `${label} ${active.text}`;
-        ctx.font = "bold 25px system-ui, -apple-system, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        const boxY = canvas.height - 150;
-        ctx.fillStyle = "rgba(0,0,0,0.74)";
-        ctx.fillRect(24, boxY - 26, canvas.width - 48, 56);
-        ctx.fillStyle = active.gender === "female" ? "#fbcfe8" : "#bfdbfe";
-        ctx.fillText(fullSub, canvas.width / 2, boxY + 2, canvas.width - 68);
-      }
-
-      requestAnimationFrame(drawLoop);
-    }
-
-    function renderLines() {
-      linesBox.innerHTML = "";
-      if (!lines.length) {
-        linesBox.innerHTML = `<div style="color:#94a3b8; font-size:0.84rem;">စာကြောင်း မရှိသေးပါ။</div>`;
-        return;
-      }
-      lines.forEach((item, idx) => {
-        const card = document.createElement("div");
-        card.className = "card";
-        const badgeClass = item.gender === "female" ? "badge-f" : "badge-m";
-        const badgeText = item.gender === "female" ? "မိန်းကလေး" : "ယောက်ျားလေး";
-
-        card.innerHTML = `
-          <div class="card-top">
-            <span class="${badgeClass}">${badgeText}</span>
-            <span style="color:#93c5fd; font-size:0.78rem;">${item.start.toFixed(1)}s - ${item.end.toFixed(1)}s</span>
-          </div>
-          <div>${item.text}</div>
-          <div class="mini-actions">
-            <button type="button" class="voice speak-one">အသံစမ်းဖတ်</button>
-            <button type="button" class="stop del-one">ဖျက်</button>
-          </div>
-        `;
-
-        card.querySelector(".speak-one").addEventListener("click", () => {
-          speakLine(item);
-          statusBox.textContent = `${badgeText} အသံဖြင့် ဖတ်ပြနေပါသည်...`;
+          linesList.appendChild(card);
         });
+      }
 
-        card.querySelector(".del-one").addEventListener("click", () => {
-          lines.splice(idx, 1);
-          renderLines();
-        });
-
-        linesBox.appendChild(card);
-      });
+      allTextPreview.value = buildAllText();
     }
+
+    videoInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      videoPlayer.src = URL.createObjectURL(file);
+      videoPlayer.load();
+      statusBox.textContent = `ဗီဒီယို ထည့်ပြီးပါပြီ: ${file.name}`;
+    });
+
+    setStartBtn.addEventListener("click", () => {
+      const now = Number((videoPlayer.currentTime || 0).toFixed(1));
+      startTimeInput.value = String(now);
+      endTimeInput.value = String((now + 4).toFixed(1));
+      statusBox.textContent = `စတင်ချိန်ကို ${now}s အဖြစ် ထည့်ပြီးပါပြီ။`;
+    });
 
     addLineBtn.addEventListener("click", () => {
-      const text = burmeseTextInput.value.trim();
+      const text = burmeseLineInput.value.trim();
       if (!text) {
         statusBox.textContent = "မြန်မာစာကြောင်း အရင်ရိုက်ထည့်ပါ။";
         return;
       }
-      const start = Number(startSecInput.value) || 0;
-      const end = Math.max(start + 0.5, Number(endSecInput.value) || start + 4);
-      const gender = genderSelect.value === "male" ? "male" : "female";
+      const start = Number(startTimeInput.value) || 0;
+      const end = Math.max(start + 0.5, Number(endTimeInput.value) || start + 4);
+      const speaker = speakerSelect.value;
 
-      lines.push({ start, end, gender, text });
-      lines.sort((a, b) => a.start - b.start);
-      burmeseTextInput.value = "";
-      startSecInput.value = String(end);
-      endSecInput.value = String((end + 4).toFixed(1));
-      renderLines();
-      statusBox.textContent = "မြန်မာစာ ထည့်ပြီးပါပြီ။";
+      entries.push({ speaker, start, end, text });
+      entries.sort((a, b) => a.start - b.start);
+
+      burmeseLineInput.value = "";
+      startTimeInput.value = String(end.toFixed(1));
+      endTimeInput.value = String((end + 4).toFixed(1));
+      renderAll();
+      statusBox.textContent = "မြန်မာစာကြောင်း ထည့်ပြီးပါပြီ။";
     });
 
-    copyScriptBtn.addEventListener("click", async () => {
-      if (!lines.length) return;
-      const txt = lines
-        .map((l, i) => `${i + 1}. [${l.gender === "female" ? "မိန်းကလေး" : "ယောက်ျားလေး"} | ${l.start}s-${l.end}s] ${l.text}`)
-        .join("\n");
-      try {
-        await navigator.clipboard.writeText(txt);
-        statusBox.textContent = "မြန်မာစာအားလုံး Copy ကူးပြီးပါပြီ။";
-      } catch {
-        statusBox.textContent = "Copy ကူးရန် Browser ခွင့်ပြုချက် လိုအပ်ပါသည်။";
-      }
+    clearInputBtn.addEventListener("click", () => {
+      burmeseLineInput.value = "";
+      statusBox.textContent = "စာသားကွက် ရှင်းလင်းပြီးပါပြီ။";
     });
 
-    speakAllBtn.addEventListener("click", speakAllLines);
-
-    stopSpeakBtn.addEventListener("click", () => {
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      statusBox.textContent = "မြန်မာအသံ ရပ်တန့်လိုက်ပါပြီ။";
-    });
-
-    // အသံဖိုင် တိုက်ရိုက် Export / Download ထုတ်ရန်
-    exportAudioDirectBtn.addEventListener("click", async () => {
-      const fullText = getCombinedScriptText();
+    copyAllBtn.addEventListener("click", async () => {
+      const fullText = buildAllText();
       if (!fullText) {
-        statusBox.textContent = "အသံဖိုင်ထုတ်ရန် မြန်မာစာ အရင်ထည့်ပါ။";
+        statusBox.textContent = "Copy ကူးရန် မြန်မာစာကြောင်း အရင်ထည့်ပါ။";
         return;
       }
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
-        statusBox.textContent = "ဤ Browser တွင် အသံဖိုင် တိုက်ရိုက် Export လုပ်ရန် Recorder မရရှိပါ။";
-        return;
-      }
-
+      allTextPreview.value = fullText;
       try {
-        statusBox.textContent = "မြန်မာအသံဖိုင် တိုက်ရိုက် Export ထုတ်နေပါသည်...";
-        audioExportInfo.textContent = "Recording စတင်နေပါသည်...";
-
-        const micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-        const audioChunks = [];
-        const audioRec = new MediaRecorder(micStream);
-
-        audioRec.ondataavailable = (ev) => {
-          if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
-        };
-
-        audioRec.onstop = () => {
-          micStream.getTracks().forEach((tr) => tr.stop());
-          const mime = audioRec.mimeType || "audio/webm";
-          const ext = mime.includes("mp4") || mime.includes("m4a") ? "m4a" : "webm";
-          const blob = new Blob(audioChunks, { type: mime });
-          const url = URL.createObjectURL(blob);
-
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = `burmese-voice-export.${ext}`;
-          a.click();
-
-          // ထွက်လာတဲ့ အသံဖိုင်ကို Dubber ထဲ တစ်ခါတည်း ထည့်ပေးမည်
-          dubAudio.src = url;
-          dubAudio.load();
-          setupAudio();
-
-          audioExportInfo.textContent = `Download ပြီးပါပြီ: burmese-voice-export.${ext} (Dubber ထဲလည်း ထည့်ထားပါပြီ)`;
-          statusBox.textContent = `မြန်မာအသံဖိုင် (${ext.toUpperCase()}) တိုက်ရိုက် Export ထုတ်ပြီးပါပြီ။`;
-        };
-
-        audioRec.start();
-        speakAllLines();
-
-        const durationMs = Math.max(3000, Math.min(25000, fullText.length * 145));
-        setTimeout(() => {
-          if (audioRec.state !== "inactive") audioRec.stop();
-        }, durationMs);
-      } catch (err) {
-        audioExportInfo.textContent = "အသံဖိုင် Export မအောင်မြင်ပါ။";
-        statusBox.textContent = `အသံဖိုင်ထုတ်ရာတွင် မှားယွင်းမှု: ${err.message}`;
+        await navigator.clipboard.writeText(fullText);
+        statusBox.textContent = "မြန်မာစာသားအားလုံးကို Copy ကူးပြီးပါပြီ။";
+      } catch {
+        allTextPreview.select();
+        document.execCommand("copy");
+        statusBox.textContent = "စာသားအားလုံးကို Select / Copy လုပ်ပြီးပါပြီ။";
       }
     });
 
-    videoFileInput.addEventListener("change", (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      video.src = URL.createObjectURL(f);
-      video.muted = true;
-      video.volume = 0;
-      video.load();
-      statusBox.textContent = `ဗီဒီယို ထည့်ပြီးပါပြီ: ${f.name}`;
-    });
-
-    audioFileInput.addEventListener("change", (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      dubAudio.src = URL.createObjectURL(f);
-      dubAudio.load();
-      setupAudio();
-      audioExportInfo.textContent = `ရွေးထားသော အသံဖိုင်: ${f.name}`;
-      statusBox.textContent = `မြန်မာအသံဖိုင် ထည့်ပြီးပါပြီ: ${f.name}`;
-    });
-
-    mirrorBtn.addEventListener("click", () => {
-      mirrorOn = !mirrorOn;
-      mirrorBtn.textContent = `Mirror: ${mirrorOn ? "On" : "Off"}`;
-    });
-
-    subBtn.addEventListener("click", () => {
-      subOn = !subOn;
-      subBtn.textContent = `စာတန်း: ${subOn ? "On" : "Off"}`;
-    });
-
-    function startSync() {
-      clearInterval(syncTimer);
-      spokenSet = new Set();
-      syncTimer = setInterval(() => {
-        if (video.paused || video.ended) return;
-        const t = video.currentTime;
-        lines.forEach((l, idx) => {
-          if (t >= l.start && t <= l.end && !spokenSet.has(idx)) {
-            spokenSet.add(idx);
-            if (!dubAudio.src) speakLine(l);
-          }
-        });
-      }, 100);
-    }
-
-    playBtn.addEventListener("click", async () => {
-      if (!video.src) {
-        statusBox.textContent = "ဗီဒီယိုဖိုင် အရင်ထည့်ပါ။";
-        return;
-      }
-      setupAudio();
-      if (audioCtx && audioCtx.state === "suspended") await audioCtx.resume();
-      video.currentTime = 0;
-      if (dubAudio.src) dubAudio.currentTime = 0;
-      startSync();
-      await video.play().catch(() => {});
-      if (dubAudio.src) await dubAudio.play().catch(() => {});
-      statusBox.textContent = "မူရင်းအသံပိတ်ပြီး ဖွင့်ကြည့်နေပါသည်...";
-    });
-
-    pauseBtn.addEventListener("click", () => {
-      video.pause();
-      dubAudio.pause();
-      clearInterval(syncTimer);
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      statusBox.textContent = "ရပ်နားထားပါသည်။";
-    });
-
-    function finishExport() {
-      if (!isExporting) return;
-      isExporting = false;
-      clearTimeout(exportTimer);
-      clearInterval(syncTimer);
-      video.pause();
-      dubAudio.pause();
-      if (recorder && recorder.state !== "inactive") recorder.stop();
-    }
-
-    exportVideoBtn.addEventListener("click", async () => {
-      if (isExporting || !video.src) return;
-      if (typeof MediaRecorder === "undefined") {
-        statusBox.textContent = "ဤ Browser တွင် MediaRecorder မရရှိပါ။";
-        return;
-      }
-      setupAudio();
-      if (audioCtx && audioCtx.state === "suspended") await audioCtx.resume();
-
-      const canvasStream = canvas.captureStream(30);
-      const tracks = [...canvasStream.getVideoTracks()];
-      if (audioCtx && dubGain) {
-        const dest = audioCtx.createMediaStreamDestination();
-        dubGain.connect(dest);
-        tracks.push(...dest.stream.getAudioTracks());
-      }
-
-      const stream = new MediaStream(tracks);
-      chunks = [];
-      const mimeType = ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm"]
-        .find((m) => MediaRecorder.isTypeSupported(m)) || "";
-
-      recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
-      recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-      recorder.onstop = () => {
-        const type = recorder.mimeType || "video/mp4";
-        const blob = new Blob(chunks, { type });
-        const ext = type.includes("mp4") ? "mp4" : "webm";
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = `burmese-dubbed-video.${ext}`;
-        a.click();
-        statusBox.textContent = `ဗီဒီယို Export ပြီးပါပြီ (${ext.toUpperCase()})။`;
-      };
-
-      isExporting = true;
-      recorder.start(250);
-      video.currentTime = 0;
-      if (dubAudio.src) dubAudio.currentTime = 0;
-      startSync();
-      await video.play().catch(() => {});
-      if (dubAudio.src) await dubAudio.play().catch(() => {});
-
-      const durMs = (Number.isFinite(video.duration) && video.duration > 0)
-        ? video.duration * 1000
-        : 15000;
-      statusBox.textContent = "ဗီဒီယို Export ထုတ်နေပါသည်...";
-
-      video.onended = () => { exportTimer = setTimeout(finishExport, 800); };
-      exportTimer = setTimeout(finishExport, durMs + 800);
-    });
-
-    stopBtn.addEventListener("click", () => {
-      finishExport();
-      statusBox.textContent = "Export ရပ်တန့်လိုက်ပါပြီ။";
-    });
-
-    renderLines();
-    drawLoop();
+    renderAll();
   </script>
 </body>
 </html>
