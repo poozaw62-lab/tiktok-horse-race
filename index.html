@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Any-Language Video to Burmese Auto Script & Copy</title>
+  <title>Any-Language Video to Burmese Voice & Script App</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -24,13 +24,38 @@
       padding: 16px;
     }
     h1 { font-size: 1.12rem; margin: 0 0 12px; line-height: 1.35; }
+    .stage-wrap {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      max-height: 360px;
+      margin: 0 auto 12px;
+      background: #000;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #2d374b;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
     video {
       width: 100%;
-      max-height: 250px;
-      border-radius: 12px;
-      background: #000;
-      margin-bottom: 12px;
-      display: block;
+      height: 100%;
+      object-fit: contain;
+    }
+    .live-sub {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 16px;
+      background: rgba(0, 0, 0, 0.78);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      text-align: center;
+      line-height: 1.4;
+      pointer-events: none;
     }
     .box {
       background: #10141c;
@@ -71,7 +96,7 @@
       color: #fff;
     }
     button.secondary { background: #283244; color: #e5e7eb; }
-    button.auto-btn {
+    button.speak-auto {
       background: #7c3aed;
       color: #fff;
       padding: 13px 14px;
@@ -81,11 +106,11 @@
     button.copy-all {
       background: #059669;
       color: #fff;
-      padding: 13px 14px;
-      font-size: 1rem;
+      padding: 12px 14px;
+      font-size: 0.96rem;
     }
     .list {
-      max-height: 220px;
+      max-height: 200px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -112,20 +137,20 @@
       margin-top: 4px;
     }
     .all-box {
-      min-height: 130px;
+      min-height: 115px;
       background: #0b0e14;
       color: #f8fafc;
       border: 1px solid #334155;
       border-radius: 10px;
       padding: 10px;
-      font-size: 0.9rem;
-      line-height: 1.55;
+      font-size: 0.88rem;
+      line-height: 1.5;
       margin-top: 8px;
       resize: vertical;
     }
     .status {
       margin-top: 10px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: #a7f3d0;
       min-height: 22px;
       line-height: 1.45;
@@ -134,12 +159,15 @@
 </head>
 <body>
   <div class="app">
-    <h1>ဘာသာစကားမျိုးစုံ ဗီဒီယိုမှ မြန်မာစာ အော်တိုထုတ် + Copy</h1>
+    <h1>ဘာသာစကားမျိုးစုံ ဗီဒီယိုကို မြန်မာစကားနဲ့ ပြောပေးမယ့် App</h1>
 
     <label for="videoInput">၁။ ဗီဒီယိုဖိုင် ထည့်ရန်</label>
     <input id="videoInput" type="file" accept="video/*" style="margin-bottom: 10px;" />
 
-    <video id="videoPlayer" controls playsinline></video>
+    <div class="stage-wrap">
+      <video id="videoPlayer" playsinline></video>
+      <div id="liveSubBox" class="live-sub">မြန်မာစာတန်း နှင့် မြန်မာစကားသံ အဆင်သင့်ဖြစ်ပါပြီ</div>
+    </div>
 
     <div class="box">
       <div class="row" style="margin-top:0;">
@@ -157,26 +185,27 @@
           </select>
         </div>
         <div>
-          <label for="speakerSelect">ပြောသူ</label>
-          <select id="speakerSelect">
-            <option value="မိန်းကလေး">မိန်းကလေး</option>
-            <option value="ယောက်ျားလေး">ယောက်ျားလေး</option>
+          <label for="voiceGender">မြန်မာအသံ (ပြောသူ)</label>
+          <select id="voiceGender">
+            <option value="female">မိန်းကလေး အသံ</option>
+            <option value="male">ယောက်ျားလေး အသံ</option>
           </select>
         </div>
       </div>
 
       <div class="row">
-        <button id="startAutoBtn" class="auto-btn" type="button">⚡ မြန်မာစာ အော်တိုထုတ်မည်</button>
-        <button id="stopAutoBtn" class="stop" type="button">ရပ်မည်</button>
+        <button id="muteOrigBtn" class="secondary" type="button">မူရင်းအသံ: ပိတ်ထားသည် (0%)</button>
+        <button id="clearListBtn" class="secondary" type="button">စာရင်းရှင်းမည်</button>
       </div>
 
       <div class="row">
-        <button id="clearBtn" class="secondary" type="button">စာရင်းရှင်းမည်</button>
+        <button id="startSpeakBtn" class="speak-auto" type="button">🔊 စတင်၍ မြန်မာစကားနဲ့ ပြောခိုင်းမည်</button>
+        <button id="stopSpeakBtn" class="stop" type="button">ရပ်မည်</button>
       </div>
     </div>
 
     <div class="box">
-      <div style="font-size:0.9rem; font-weight:600; color:#e2e8f0;">ထွက်လာသော မြန်မာစာကြောင်းများ</div>
+      <div style="font-size:0.9rem; font-weight:600; color:#e2e8f0;">မြန်မာဘာသာပြန် စာကြောင်းများ</div>
       <div id="subList" class="list"></div>
     </div>
 
@@ -185,31 +214,64 @@
         ၃။ မြန်မာစာသားအားလုံး Copy ကူးရန်
       </div>
       <button id="copyAllBtn" class="copy-all" type="button">📋 မြန်မာစာသားအားလုံး Copy ကူးမည်</button>
-      <textarea id="allTextArea" class="all-box" readonly placeholder="မြန်မာစာသားများ ဒီမှာ အော်တိုစုစည်းလာပါမည်..."></textarea>
+      <textarea id="allTextArea" class="all-box" readonly></textarea>
     </div>
 
     <div id="statusBox" class="status">
-      ဗီဒီယိုတင်ပြီး ဘာသာစကားရွေးကာ "မြန်မာစာ အော်တိုထုတ်မည်" ကို နှိပ်ပါ။
+      ဗီဒီယိုတစ်ပုဒ် ထည့်ပြီး "စတင်၍ မြန်မာစကားနဲ့ ပြောခိုင်းမည်" ကို နှိပ်ပါ။
     </div>
   </div>
 
   <script>
     const videoInput = document.getElementById("videoInput");
     const videoPlayer = document.getElementById("videoPlayer");
+    const liveSubBox = document.getElementById("liveSubBox");
     const sourceLangSelect = document.getElementById("sourceLang");
-    const speakerSelect = document.getElementById("speakerSelect");
-    const startAutoBtn = document.getElementById("startAutoBtn");
-    const stopAutoBtn = document.getElementById("stopAutoBtn");
-    const clearBtn = document.getElementById("clearBtn");
+    const voiceGenderSelect = document.getElementById("voiceGender");
+    const muteOrigBtn = document.getElementById("muteOrigBtn");
+    const clearListBtn = document.getElementById("clearListBtn");
+    const startSpeakBtn = document.getElementById("startSpeakBtn");
+    const stopSpeakBtn = document.getElementById("stopSpeakBtn");
     const subList = document.getElementById("subList");
     const copyAllBtn = document.getElementById("copyAllBtn");
     const allTextArea = document.getElementById("allTextArea");
     const statusBox = document.getElementById("statusBox");
 
+    videoPlayer.muted = true;
+    videoPlayer.volume = 0;
+    let origMuted = true;
+
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
-    let isListening = false;
-    let items = [];
+    let isRunning = false;
+    let entries = [];
+    let voices = [];
+
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return;
+      voices = window.speechSynthesis.getVoices();
+    }
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakBurmese(text, gender) {
+      if (!("speechSynthesis" in window) || !text) return;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "my-MM";
+      const myVoice = voices.find((v) => /my/i.test(v.lang));
+      if (myVoice) utter.voice = myVoice;
+
+      if (gender === "female") {
+        utter.pitch = 1.24;
+        utter.rate = 1.03;
+      } else {
+        utter.pitch = 0.84;
+        utter.rate = 0.98;
+      }
+      window.speechSynthesis.speak(utter);
+    }
 
     async function translateToBurmese(text, trLang) {
       try {
@@ -217,58 +279,71 @@
         const res = await fetch(url);
         const data = await res.json();
         const translated = data?.responseData?.translatedText;
-        if (translated && translated.trim()) {
-          return translated.trim();
-        }
+        if (translated && translated.trim()) return translated.trim();
       } catch (e) {}
       return text;
     }
 
-    function buildCopyText() {
-      return items
-        .map((it, idx) => `${idx + 1}. [${it.langLabel} | ${it.speaker} | ${it.time}] ${it.burmese}`)
+    function buildAllText() {
+      return entries
+        .map((e, i) => `${i + 1}. [${e.langName} | ${e.speakerLabel} | ${e.time}] ${e.burmese}`)
         .join("\n");
     }
 
-    function renderItems() {
+    function renderEntries() {
       subList.innerHTML = "";
-      if (!items.length) {
-        subList.innerHTML = `<div style="color:#94a3b8; font-size:0.85rem;">မြန်မာစာ မထွက်သေးပါ။</div>`;
+      if (!entries.length) {
+        subList.innerHTML = `<div style="color:#94a3b8; font-size:0.85rem;">စာကြောင်း မထွက်သေးပါ။</div>`;
       } else {
-        items.forEach((it, idx) => {
-          const div = document.createElement("div");
-          div.className = "card";
-          div.innerHTML = `
+        entries.forEach((e, idx) => {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
             <div class="card-top">
-              <span>#${idx + 1} • ${it.langLabel} • ${it.speaker}</span>
-              <span>${it.time}</span>
+              <span>#${idx + 1} • ${e.langName} • ${e.speakerLabel}</span>
+              <span>${e.time}</span>
             </div>
-            <div>${it.burmese}</div>
-            <div class="orig">မူရင်း: ${it.original}</div>
+            <div>${e.burmese}</div>
+            <div class="orig">မူရင်း: ${e.original}</div>
           `;
-          subList.appendChild(div);
+          subList.appendChild(card);
         });
       }
-      allTextArea.value = buildCopyText();
+      allTextArea.value = buildAllText();
     }
 
     videoInput.addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      videoPlayer.src = URL.createObjectURL(file);
+      const f = e.target.files?.[0];
+      if (!f) return;
+      videoPlayer.src = URL.createObjectURL(f);
       videoPlayer.load();
-      statusBox.textContent = `ဗီဒီယို ထည့်ပြီးပါပြီ: ${file.name}`;
+      statusBox.textContent = `ဗီဒီယို ထည့်ပြီးပါပြီ: ${f.name}`;
     });
 
-    startAutoBtn.addEventListener("click", async () => {
+    muteOrigBtn.addEventListener("click", () => {
+      origMuted = !origMuted;
+      videoPlayer.muted = origMuted;
+      videoPlayer.volume = origMuted ? 0 : 1;
+      muteOrigBtn.textContent = origMuted ? "မူရင်းအသံ: ပိတ်ထားသည် (0%)" : "မူရင်းအသံ: ဖွင့်ထားသည် (100%)";
+    });
+
+    clearListBtn.addEventListener("click", () => {
+      entries = [];
+      renderEntries();
+      liveSubBox.textContent = "စာရင်းရှင်းလင်းပြီးပါပြီ။";
+      statusBox.textContent = "စာရင်းရှင်းလင်းပြီးပါပြီ။";
+    });
+
+    startSpeakBtn.addEventListener("click", async () => {
       if (!SpeechRecognition) {
         statusBox.textContent = "ဤ Browser တွင် Auto Speech Recognition မရရှိပါ (Chrome / Edge ဖြင့် စမ်းကြည့်ပါ)။";
         return;
       }
 
       const [recLang, trLang] = sourceLangSelect.value.split("|");
-      const langLabel = sourceLangSelect.options[sourceLangSelect.selectedIndex].text;
-      const speaker = speakerSelect.value;
+      const langName = sourceLangSelect.options[sourceLangSelect.selectedIndex].text;
+      const gender = voiceGenderSelect.value === "male" ? "male" : "female";
+      const speakerLabel = gender === "male" ? "ယောက်ျားလေး" : "မိန်းကလေး";
 
       if (recognition) {
         try { recognition.stop(); } catch (e) {}
@@ -278,9 +353,9 @@
       recognition.lang = recLang;
       recognition.continuous = true;
       recognition.interimResults = false;
-      isListening = true;
+      isRunning = true;
 
-      statusBox.textContent = `${langLabel} အသံကို အော်တိုနားထောင်နေပါသည်... ဗီဒီယိုကို ဖွင့်ထားပါ။`;
+      statusBox.textContent = `${langName} စကားသံကို နားထောင်ပြီး မြန်မာစကားနဲ့ ပြောပေးနေပါသည်...`;
       if (videoPlayer.src && videoPlayer.paused) {
         await videoPlayer.play().catch(() => {});
       }
@@ -292,18 +367,20 @@
             if (!spoken) continue;
 
             const sec = (videoPlayer.currentTime || 0).toFixed(1) + "s";
-            statusBox.textContent = `မြန်မာစာသို့ ပြန်ဆိုနေပါသည်: "${spoken}"`;
             const burmese = await translateToBurmese(spoken, trLang);
 
-            items.push({
-              langLabel,
-              speaker,
+            liveSubBox.textContent = `[${speakerLabel}] ${burmese}`;
+            speakBurmese(burmese, gender);
+
+            entries.push({
+              langName,
+              speakerLabel,
               time: sec,
               original: spoken,
               burmese
             });
-            renderItems();
-            statusBox.textContent = `မြန်မာစာ ထည့်ပြီးပါပြီ (${items.length} ကြောင်း)။`;
+            renderEntries();
+            statusBox.textContent = `မြန်မာစကားနဲ့ ပြောပေးနေပါသည် (${entries.length} ကြောင်း)။`;
           }
         }
       };
@@ -313,7 +390,7 @@
       };
 
       recognition.onend = () => {
-        if (isListening) {
+        if (isRunning) {
           try { recognition.start(); } catch (e) {}
         }
       };
@@ -325,30 +402,25 @@
       }
     });
 
-    stopAutoBtn.addEventListener("click", () => {
-      isListening = false;
+    stopSpeakBtn.addEventListener("click", () => {
+      isRunning = false;
       if (recognition) {
         try { recognition.stop(); } catch (e) {}
       }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       videoPlayer.pause();
-      statusBox.textContent = "အော်တို မြန်မာစာထုတ်ခြင်းကို ရပ်တန့်လိုက်ပါပြီ။";
-    });
-
-    clearBtn.addEventListener("click", () => {
-      items = [];
-      renderItems();
-      statusBox.textContent = "စာရင်းရှင်းလင်းပြီးပါပြီ။";
+      statusBox.textContent = "မြန်မာစကားနဲ့ ပြောခြင်းကို ရပ်တန့်လိုက်ပါပြီ။";
     });
 
     copyAllBtn.addEventListener("click", async () => {
-      const text = buildCopyText();
-      if (!text) {
+      const txt = buildAllText();
+      if (!txt) {
         statusBox.textContent = "Copy ကူးရန် မြန်မာစာ မရှိသေးပါ။";
         return;
       }
-      allTextArea.value = text;
+      allTextArea.value = txt;
       try {
-        await navigator.clipboard.writeText(text);
+        await navigator.clipboard.writeText(txt);
         statusBox.textContent = "မြန်မာစာသားအားလုံးကို Copy ကူးပြီးပါပြီ။";
       } catch {
         allTextArea.select();
@@ -357,7 +429,7 @@
       }
     });
 
-    renderItems();
+    renderEntries();
   </script>
 </body>
 </html>
