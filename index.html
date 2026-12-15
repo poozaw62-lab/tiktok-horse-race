@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Video Audio to Burmese Script & Copy All</title>
+  <title>Multi-Language Video to Burmese Script & Copy All</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -124,7 +124,7 @@
 </head>
 <body>
   <div class="app">
-    <h1>ဗီဒီယိုထဲက အသံကို မြန်မာစာပြန်ရေး + Copy Tool</h1>
+    <h1>ဘာသာစကားမျိုးစုံ ဗီဒီယိုမှ မြန်မာစာထုတ် + Copy Tool</h1>
 
     <label for="videoInput">၁။ ဗီဒီယိုထည့်ရန် (.mp4 / .mov / .webm)</label>
     <input id="videoInput" type="file" accept="video/*" style="margin-bottom: 10px;" />
@@ -134,12 +134,26 @@
     <div class="box">
       <div class="row" style="margin-top:0;">
         <div>
+          <label for="langSelect">မူရင်း ဘာသာစကား</label>
+          <select id="langSelect">
+            <option value="ထိုင်း">ထိုင်း (Thai)</option>
+            <option value="တရုတ်">တရုတ် (Chinese)</option>
+            <option value="အင်္ဂလိပ်">အင်္ဂလိပ် (English)</option>
+            <option value="ကိုရီးယား">ကိုရီးယား (Korean)</option>
+            <option value="ဂျပန်">ဂျပန် (Japanese)</option>
+            <option value="အခြားဘာသာ">အခြားဘာသာ</option>
+          </select>
+        </div>
+        <div>
           <label for="speakerSelect">ပြောသူ</label>
           <select id="speakerSelect">
             <option value="မိန်းကလေး">မိန်းကလေး</option>
             <option value="ယောက်ျားလေး">ယောက်ျားလေး</option>
           </select>
         </div>
+      </div>
+
+      <div class="row">
         <div>
           <label for="startTime">စတင် (စက္ကန့်)</label>
           <input id="startTime" type="number" step="0.1" value="0" />
@@ -150,11 +164,12 @@
         </div>
       </div>
 
-      <label for="currentTimeBtn" style="margin-top:10px;">လက်ရှိ ဗီဒီယိုအချိန် ယူရန်</label>
-      <button id="setStartBtn" class="secondary" type="button">လက်ရှိအချိန်ကို စတင်ချိန် (Start) အဖြစ် ထည့်မည်</button>
+      <button id="setStartBtn" class="secondary" type="button" style="margin-top:10px;">
+        လက်ရှိအချိန်ကို စတင်ချိန် (Start) အဖြစ် ထည့်မည်
+      </button>
 
       <label for="burmeseLine">၂။ ဗီဒီယိုထဲက စကားသံကို မြန်မာစာနဲ့ ရေးပါ</label>
-      <textarea id="burmeseLine" placeholder="ဗီဒီယိုထဲက ပြောတဲ့စကားကို မြန်မာလို ရိုက်ထည့်ပါ..."></textarea>
+      <textarea id="burmeseLine" placeholder="ဘာသာစကားမျိုးစုံ ဗီဒီယိုထဲက ပြောတဲ့စကားကို မြန်မာလို ရိုက်ထည့်ပါ..."></textarea>
 
       <div class="row">
         <button id="addLineBtn" type="button">+ စာကြောင်း ထည့်မည်</button>
@@ -163,7 +178,7 @@
     </div>
 
     <div class="box">
-      <div style="font-size:0.9rem; font-weight:600; color:#e2e8f0;">ရေးထားသော မြန်မာစာကြောင်းများ</div>
+      <div style="font-size:0.9rem; font-weight:600; color:#e2e8f0;">ထုတ်ထားသော မြန်မာစာကြောင်းများ</div>
       <div id="linesList" class="list"></div>
     </div>
 
@@ -176,12 +191,13 @@
       <textarea id="allTextPreview" class="all-text-box" readonly></textarea>
     </div>
 
-    <div id="statusBox" class="status">ဗီဒီယိုတစ်ပုဒ် ထည့်ပြီး မြန်မာစာကြောင်းများ စတင်ရေးသားနိုင်ပါသည်။</div>
+    <div id="statusBox" class="status">ဗီဒီယိုတစ်ပုဒ် ထည့်ပြီး ဘာသာစကားရွေးကာ မြန်မာစာများ စတင်ထုတ်ယူနိုင်ပါသည်။</div>
   </div>
 
   <script>
     const videoInput = document.getElementById("videoInput");
     const videoPlayer = document.getElementById("videoPlayer");
+    const langSelect = document.getElementById("langSelect");
     const speakerSelect = document.getElementById("speakerSelect");
     const startTimeInput = document.getElementById("startTime");
     const endTimeInput = document.getElementById("endTime");
@@ -198,7 +214,7 @@
 
     function buildAllText() {
       return entries
-        .map((item, idx) => `${idx + 1}. [${item.speaker} | ${item.start.toFixed(1)}s - ${item.end.toFixed(1)}s] ${item.text}`)
+        .map((item, idx) => `${idx + 1}. [${item.lang} | ${item.speaker} | ${item.start.toFixed(1)}s - ${item.end.toFixed(1)}s] ${item.text}`)
         .join("\n");
     }
 
@@ -212,7 +228,7 @@
           card.className = "card";
           card.innerHTML = `
             <div class="card-top">
-              <span>#${idx + 1} • ${item.speaker}</span>
+              <span>#${idx + 1} • ${item.lang} • ${item.speaker}</span>
               <span>${item.start.toFixed(1)}s - ${item.end.toFixed(1)}s</span>
             </div>
             <div>${item.text}</div>
@@ -263,16 +279,17 @@
       }
       const start = Number(startTimeInput.value) || 0;
       const end = Math.max(start + 0.5, Number(endTimeInput.value) || start + 4);
+      const lang = langSelect.value;
       const speaker = speakerSelect.value;
 
-      entries.push({ speaker, start, end, text });
+      entries.push({ lang, speaker, start, end, text });
       entries.sort((a, b) => a.start - b.start);
 
       burmeseLineInput.value = "";
       startTimeInput.value = String(end.toFixed(1));
       endTimeInput.value = String((end + 4).toFixed(1));
       renderAll();
-      statusBox.textContent = "မြန်မာစာကြောင်း ထည့်ပြီးပါပြီ။";
+      statusBox.textContent = `${lang} ဗီဒီယိုမှ မြန်မာစာကြောင်း ထည့်ပြီးပါပြီ။`;
     });
 
     clearInputBtn.addEventListener("click", () => {
