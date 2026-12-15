@@ -3,86 +3,96 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thai Character Voice to Burmese Script & Copy App</title>
+  <title>Thai-to-Burmese Dubber, Sensor, Color & Mirror Studio</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 14px;
+      padding: 12px;
       font-family: system-ui, -apple-system, sans-serif;
-      background: #0c0f16;
+      background: #0b0e14;
       color: #f3f5f9;
       display: flex;
       justify-content: center;
     }
     .app {
       width: 100%;
-      max-width: 520px;
-      background: #171c26;
-      border: 1px solid #283142;
+      max-width: 540px;
+      background: #151a24;
+      border: 1px solid #283246;
       border-radius: 16px;
-      padding: 16px;
+      padding: 14px;
     }
-    h1 { font-size: 1.12rem; margin: 0 0 12px; }
-    video {
+    h1 { font-size: 1.08rem; margin: 0 0 10px; line-height: 1.35; }
+    .stage-wrap {
       width: 100%;
-      max-height: 260px;
-      border-radius: 12px;
+      aspect-ratio: 9 / 16;
+      max-height: 410px;
+      margin: 0 auto 12px;
       background: #000;
-      margin-bottom: 12px;
-      display: block;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #2e3b52;
+      display: flex;
+      justify-content: center;
+      align-items: center;
     }
+    canvas { width: 100%; height: 100%; object-fit: contain; }
     .box {
-      background: #10141c;
-      border: 1px solid #252e3e;
+      background: #0f131b;
+      border: 1px solid #232c3d;
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 12px;
     }
-    label { display: block; font-size: 0.85rem; color: #cbd5e1; margin: 8px 0 5px; }
+    .box-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #93c5fd;
+      margin-bottom: 8px;
+    }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin: 8px 0 4px;
+    }
     label:first-child { margin-top: 0; }
     input, textarea, select, button {
       width: 100%;
       border-radius: 10px;
       border: 0;
-      font-size: 0.94rem;
+      font-size: 0.9rem;
       font-family: inherit;
     }
-    select, textarea {
-      background: #171c26;
+    input[type="text"], input[type="number"], select, textarea {
+      background: #161c28;
       color: #fff;
-      border: 1px solid #2e394e;
-      padding: 9px 11px;
+      border: 1px solid #2d384e;
+      padding: 8px 10px;
     }
+    input[type="range"] { padding: 4px 0; accent-color: #3b82f6; }
     input[type="file"] {
-      background: #171c26;
+      background: #161c28;
       color: #e2e8f0;
-      padding: 8px;
-      border: 1px solid #2e394e;
-      border-radius: 10px;
+      padding: 7px;
+      border: 1px solid #2d384e;
     }
-    .row { display: flex; gap: 8px; margin-top: 10px; }
+    textarea { min-height: 58px; resize: vertical; }
+    .row { display: flex; gap: 8px; margin-top: 8px; }
+    .row > div { flex: 1; }
     button {
-      padding: 11px 12px;
+      padding: 10px 12px;
       font-weight: 600;
       cursor: pointer;
       background: #2563eb;
       color: #fff;
     }
-    button.secondary { background: #283244; color: #e5e7eb; }
-    button.auto-btn {
-      background: #7c3aed;
-      color: #fff;
-      padding: 13px 14px;
-      font-size: 0.98rem;
-    }
-    button.stop { background: #dc2626; color: #fff; }
-    button.copy-all {
-      background: #059669;
-      color: #fff;
-      padding: 13px 14px;
-      font-size: 1rem;
-    }
+    button.secondary { background: #263042; color: #e5e7eb; }
+    button.purple { background: #7c3aed; color: #fff; }
+    button.green { background: #059669; color: #fff; }
+    button.amber { background: #d97706; color: #fff; }
+    button.red { background: #dc2626; color: #fff; }
     .list {
       max-height: 220px;
       overflow-y: auto;
@@ -92,11 +102,11 @@
       margin-top: 8px;
     }
     .card {
-      background: #171c26;
-      border: 1px solid #2a3447;
+      background: #161c28;
+      border: 1px solid #293449;
       border-radius: 10px;
       padding: 9px 10px;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
     }
     .card-top {
       display: flex;
@@ -110,7 +120,7 @@
       color: #fff;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
     }
     .badge-m {
@@ -118,31 +128,15 @@
       color: #fff;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
     }
-    .orig {
-      font-size: 0.78rem;
-      color: #94a3b8;
-      margin-top: 4px;
-    }
-    .mini-actions { display: flex; gap: 6px; margin-top: 7px; }
-    .mini-actions button { padding: 6px 8px; font-size: 0.78rem; }
-    .all-box {
-      min-height: 130px;
-      background: #0b0e14;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 0.9rem;
-      line-height: 1.55;
-      margin-top: 8px;
-      resize: vertical;
-    }
+    .thai-line { font-size: 0.78rem; color: #94a3b8; margin-top: 3px; }
+    .mini-row { display: flex; gap: 6px; margin-top: 6px; }
+    .mini-row button { padding: 6px 8px; font-size: 0.78rem; }
     .status {
       margin-top: 10px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       color: #a7f3d0;
       min-height: 22px;
       line-height: 1.45;
@@ -151,216 +145,456 @@
 </head>
 <body>
   <div class="app">
-    <h1>ထိုင်းဇာတ်ကောင်အလိုက် မြန်မာစာထုတ် + Copy App</h1>
+    <h1>ထိုင်း-မြန်မာ ဘာသာပြန် Dubber + Sensor + ကာလာ/ဘယ်ညာ</h1>
 
-    <label for="videoInput">၁။ ဗီဒီယိုဖိုင်ထည့်ရန်</label>
-    <input id="videoInput" type="file" accept="video/*" style="margin-bottom: 10px;" />
+    <div class="stage-wrap">
+      <canvas id="canvas" width="540" height="960"></canvas>
+    </div>
 
-    <video id="videoPlayer" controls playsinline></video>
-
+    <!-- 1. ဗီဒီယို + ကာလာ + ဘယ်ညာလှည့် + စာတန်း Sensor -->
     <div class="box">
-      <div class="row" style="margin-top:0;">
+      <div class="box-title">၁။ ဗီဒီယို၊ ကာလာပြောင်း၊ ဘယ်ညာလှည့် နှင့် စာတန်း Sensor</div>
+      <label for="videoFile">ထိုင်းဗီဒီယိုဖိုင် တင်ရန်</label>
+      <input id="videoFile" type="file" accept="video/*" />
+
+      <div class="row">
+        <button id="mirrorBtn" class="secondary" type="button">ဘယ်ညာလှည့် (Mirror): Off</button>
+        <button id="sensorToggleBtn" class="amber" type="button">စာတန်း Sensor: On</button>
+      </div>
+
+      <div class="row">
         <div>
-          <label for="charSelect">၂။ လက်ရှိစကားပြော ဇာတ်ကောင်</label>
-          <select id="charSelect">
-            <option value="မိန်းကလေး">မိန်းကလေး</option>
-            <option value="ယောက်ျားလေး">ယောက်ျားလေး</option>
+          <label for="sensorStyle">Sensor ပုံစံ</label>
+          <select id="sensorStyle">
+            <option value="blur">Blur (မှုန်ဝါးဖျက်)</option>
+            <option value="mosaic">Mosaic (စတုရန်းကွက်ဖျက်)</option>
+            <option value="black">Black Bar (အနက်တန်းဖုံး)</option>
           </select>
         </div>
         <div>
-          <label for="langSelect">ဘာသာစကား</label>
-          <select id="langSelect">
-            <option value="th-TH|th">ထိုင်း (Thai)</option>
-            <option value="zh-CN|zh">တရုတ် (Chinese)</option>
-            <option value="en-US|en">အင်္ဂလိပ် (English)</option>
-          </select>
+          <label for="sensorY">Sensor အမြင့် vị trí (Y %)</label>
+          <input id="sensorY" type="number" min="5" max="95" step="1" value="80" />
+        </div>
+        <div>
+          <label for="sensorH">Sensor အထူ (H px)</label>
+          <input id="sensorH" type="number" min="20" max="240" step="5" value="75" />
         </div>
       </div>
 
       <div class="row">
-        <button id="startAutoBtn" class="auto-btn" type="button">⚡ ထိုင်းအသံနားထောင်ပြီး မြန်မာစာထုတ်မည်</button>
-        <button id="stopAutoBtn" class="stop" type="button">ရပ်မည်</button>
-      </div>
-
-      <div class="row">
-        <button id="clearAllBtn" class="secondary" type="button">စာရင်းအားလုံး ရှင်းမည်</button>
+        <div>
+          <label for="brightnessRange">အလင်း (Brightness: <span id="bVal">100</span>%)</label>
+          <input id="brightnessRange" type="range" min="60" max="150" value="100" />
+        </div>
+        <div>
+          <label for="contrastRange">အပြတ်အသား (Contrast: <span id="cVal">100</span>%)</label>
+          <input id="contrastRange" type="range" min="60" max="160" value="100" />
+        </div>
+        <div>
+          <label for="saturateRange">အရောင် (Saturate: <span id="sVal">105</span>%)</label>
+          <input id="saturateRange" type="range" min="0" max="200" value="105" />
+        </div>
       </div>
     </div>
 
+    <!-- 2. ထိုင်းအသံ အော်တိုနားထောင် + မြန်မာစာ + မိန်းကလေး/ယောက်ျားလေး အသံခွဲ -->
     <div class="box">
-      <div style="font-size:0.9rem; font-weight:600; color:#e2e8f0;">ဇာတ်ကောင်အလိုက် ခွဲထားသော မြန်မာစာများ</div>
+      <div class="box-title">၂။ ထိုင်းအသံ အော်တိုနားထောင် → မြန်မာစာ + မိန်းကလေး/ယောက်ျားလေး အသံခွဲ</div>
+
+      <div class="row" style="margin-top:0;">
+        <div>
+          <label for="speakerSelect">ဇာတ်ကောင် / အသံ</label>
+          <select id="speakerSelect">
+            <option value="female">မိန်းကလေး (Female Voice)</option>
+            <option value="male">ယောက်ျားလေး (Male Voice)</option>
+          </select>
+        </div>
+        <div>
+          <label for="startSec">စတင်ချိန် (s)</label>
+          <input id="startSec" type="number" step="0.1" value="0" />
+        </div>
+        <div>
+          <label for="endSec">ပြီးဆုံးချိန် (s)</label>
+          <input id="endSec" type="number" step="0.1" value="3.5" />
+        </div>
+      </div>
+
+      <label for="thaiInput">ထိုင်းမူရင်း စကားသံ (Source)</label>
+      <input id="thaiInput" type="text" placeholder="ထိုင်းစကားသံ..." />
+
+      <label for="burmeseInput">မြန်မာဘာသာပြန် စာကြောင်း (Burmese)</label>
+      <textarea id="burmeseInput" placeholder="မြန်မာဘာသာပြန် စာသားကို ဒီမှာ ရိုက်ထည့်ပါ သို့မဟုတ် အော်တိုထုတ်ပါ..."></textarea>
+
+      <div class="row">
+        <button id="addLineBtn" type="button">+ စာကြောင်းထည့် / ညှိမည်</button>
+        <button id="autoListenBtn" class="purple" type="button">⚡ ထိုင်းအသံ အော်တိုထုတ်မည်</button>
+      </div>
+
+      <div class="row">
+        <button id="exportVoiceBtn" class="purple" type="button">🎙️ မြန်မာအသံဖိုင် အော်တိုထုတ်မည်</button>
+        <button id="copyAllBtn" class="green" type="button">📋 မြန်မာစာအားလုံး Copy</button>
+      </div>
+
+      <label for="audioFile">ကိုယ်ပိုင်/ထွက်လာသော မြန်မာအသံဖိုင် (.wav/.mp3/.m4a/.webm)</label>
+      <input id="audioFile" type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.webm" />
+    </div>
+
+    <!-- 3. ကိုက်ညီအောင် ညှိထားသော စာရင်း -->
+    <div class="box">
+      <div class="box-title">၃။ ဗီဒီယို + အသံ ကိုက်ညီအောင် ညှိထားသော စာရင်း</div>
       <div id="linesList" class="list"></div>
     </div>
 
-    <div class="box">
-      <div style="font-size:0.92rem; font-weight:700; color:#a7f3d0; margin-bottom:6px;">
-        ၃။ မြန်မာစာသားအားလုံး Copy ကူးရန်
-      </div>
-      <button id="copyAllBtn" class="copy-all" type="button">📋 မြန်မာစာသားအားလုံး Copy ကူးမည်</button>
-      <textarea id="allTextArea" class="all-box" readonly></textarea>
+    <!-- 4. ဖွင့်ကြည့်ရန် + ဗီဒီယိုပေါင်းပြီး ပြန်ထုတ်ရန် -->
+    <div class="row" style="margin-top:0;">
+      <button id="playBtn" type="button">▶ ကိုက်ညီမှု ဖွင့်ကြည့်မည်</button>
+      <button id="pauseBtn" class="secondary" type="button">⏸ ရပ်နားမည်</button>
     </div>
 
-    <div id="statusBox" class="status">
-      ဗီဒီယိုထည့်ပြီး စကားပြောနေတဲ့ ဇာတ်ကောင် (မိန်းကလေး / ယောက်ျားလေး) ရွေးကာ အော်တိုနားထောင်နိုင်ပါသည်။
+    <div class="row">
+      <button id="exportMergedBtn" class="green" type="button">🎬 ပေါင်းပြီး ဗီဒီယိုပြန်ထုတ်မည်</button>
+      <button id="stopAllBtn" class="red" type="button">⏹ အားလုံးရပ်မည်</button>
     </div>
+
+    <div id="statusBox" class="status">အသင့်ဖြစ်ပါပြီ။ ဗီဒီယိုတင်ပြီး စမ်းသပ်နိုင်ပါသည်။</div>
+
+    <video id="video" playsinline crossorigin="anonymous" style="display:none;"></video>
+    <audio id="dubAudio" playsinline crossorigin="anonymous" style="display:none;"></audio>
   </div>
 
   <script>
-    const videoInput = document.getElementById("videoInput");
-    const videoPlayer = document.getElementById("videoPlayer");
-    const charSelect = document.getElementById("charSelect");
-    const langSelect = document.getElementById("langSelect");
-    const startAutoBtn = document.getElementById("startAutoBtn");
-    const stopAutoBtn = document.getElementById("stopAutoBtn");
-    const clearAllBtn = document.getElementById("clearAllBtn");
-    const linesList = document.getElementById("linesList");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const mosaicCanvas = document.createElement("canvas");
+    mosaicCanvas.width = 90;
+    mosaicCanvas.height = 40;
+    const mosaicCtx = mosaicCanvas.getContext("2d");
+
+    const videoFileInput = document.getElementById("videoFile");
+    const audioFileInput = document.getElementById("audioFile");
+    const mirrorBtn = document.getElementById("mirrorBtn");
+    const sensorToggleBtn = document.getElementById("sensorToggleBtn");
+    const sensorStyleSelect = document.getElementById("sensorStyle");
+    const sensorYInput = document.getElementById("sensorY");
+    const sensorHInput = document.getElementById("sensorH");
+    const brightnessRange = document.getElementById("brightnessRange");
+    const contrastRange = document.getElementById("contrastRange");
+    const saturateRange = document.getElementById("saturateRange");
+    const bVal = document.getElementById("bVal");
+    const cVal = document.getElementById("cVal");
+    const sVal = document.getElementById("sVal");
+
+    const speakerSelect = document.getElementById("speakerSelect");
+    const startSecInput = document.getElementById("startSec");
+    const endSecInput = document.getElementById("endSec");
+    const thaiInput = document.getElementById("thaiInput");
+    const burmeseInput = document.getElementById("burmeseInput");
+    const addLineBtn = document.getElementById("addLineBtn");
+    const autoListenBtn = document.getElementById("autoListenBtn");
+    const exportVoiceBtn = document.getElementById("exportVoiceBtn");
     const copyAllBtn = document.getElementById("copyAllBtn");
-    const allTextArea = document.getElementById("allTextArea");
+    const linesList = document.getElementById("linesList");
+
+    const playBtn = document.getElementById("playBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const exportMergedBtn = document.getElementById("exportMergedBtn");
+    const stopAllBtn = document.getElementById("stopAllBtn");
     const statusBox = document.getElementById("statusBox");
 
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition = null;
-    let isListening = false;
+    const video = document.getElementById("video");
+    const dubAudio = document.getElementById("dubAudio");
+    video.muted = true;
+    video.volume = 0;
 
-    let items = [
+    let mirrorOn = false;
+    let sensorOn = true;
+    let isListening = false;
+    let isExporting = false;
+    let recorder = null;
+    let chunks = [];
+    let exportTimer = null;
+    let syncTimer = null;
+    let spokenIndices = new Set();
+
+    let audioCtx = null;
+    let dubGain = null;
+    let audioConnected = false;
+
+    let cues = [
       {
-        character: "မိန်းကလေး",
-        time: "0.0s - 3.0s",
-        original: "ฉันเสิร์ฟเนื้อโกเบนะจานละ 20,000 เลยนะ",
+        start: 0.0,
+        end: 3.0,
+        gender: "female",
+        thai: "ฉันเสิร์ฟเนื้อโกเบนะจานละ 20,000 เลยนะ",
         burmese: "ဒါ ကိုဘဲအမဲသားပါရှင်၊ တစ်ပွဲကို ၂၀,၀၀၀ တောင် ကျပါတယ်ရှင်။"
       },
       {
-        character: "ယောက်ျားလေး",
-        time: "3.0s - 5.0s",
-        original: "ผมดูไม่ออกมันก็เนื้อเหมือนกันไม่ใช่เหรอ",
+        start: 3.0,
+        end: 5.0,
+        gender: "male",
+        thai: "ผมดูไม่ออกมันก็เนื้อเหมือนกันไม่ใช่เหรอ",
         burmese: "ကျွန်တော် မခွဲတတ်ပါဘူး၊ အသားချင်း အတူတူပဲ မဟုတ်လား။"
       },
       {
-        character: "မိန်းကလေး",
-        time: "5.0s - 10.0s",
-        original: "อ๋อแหละคุณดูออกแน่ๆกะจะเอาเปรียบเลยรีบกินหน้าด้านนักนะรอเดี๋ยว",
+        start: 5.0,
+        end: 10.0,
+        gender: "female",
+        thai: "อ๋อแหละคุณดูออกแน่ๆกะจะเอาเปรียบเลยรีบกินหน้าด้านนักนะรอเดี๋ยว",
         burmese: "သိတာပေါ့ရှင်၊ ခင်ဗျား သေချာပေါက် သိမှာပါ၊ အမြတ်ထုတ်ချင်လို့ မြန်မြန်စားနေတာမလား၊ မျက်နှာပြောင်လိုက်တာ၊ ခဏစောင့်နေပါဦး။"
       },
       {
-        character: "ယောက်ျားလေး",
-        time: "13.0s - 14.6s",
-        original: "พี่จาง ผมจำได้ว่าเราห้ามนำเข้า",
+        start: 13.0,
+        end: 14.6,
+        gender: "male",
+        thai: "พี่จาง ผมจำได้ว่าเราห้ามนำเข้า",
         burmese: "ကိုကျန်း၊ ကျွန်တော် မှတ်မိသလောက်ဆိုရင် ကျွန်တော်တို့ တင်သွင်းခွင့် မရှိဘူးလေ။"
       }
     ];
 
-    async function translateText(text, trLang) {
+    function updateFilterLabels() {
+      bVal.textContent = brightnessRange.value;
+      cVal.textContent = contrastRange.value;
+      sVal.textContent = saturateRange.value;
+    }
+    [brightnessRange, contrastRange, saturateRange].forEach((el) => {
+      el.addEventListener("input", updateFilterLabels);
+    });
+    updateFilterLabels();
+
+    function getVideoFilterString() {
+      return `brightness(${brightnessRange.value}%) contrast(${contrastRange.value}%) saturate(${saturateRange.value}%)`;
+    }
+
+    function speakCue(cue) {
+      if (!("speechSynthesis" in window) || !cue.burmese) return;
+      const utter = new SpeechSynthesisUtterance(cue.burmese);
+      utter.lang = "my-MM";
+      if (cue.gender === "female") {
+        utter.pitch = 1.24;
+        utter.rate = 1.02;
+      } else {
+        utter.pitch = 0.84;
+        utter.rate = 0.98;
+      }
+      window.speechSynthesis.speak(utter);
+    }
+
+    function setupAudioGraph() {
+      if (audioConnected || !dubAudio.src) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const src = audioCtx.createMediaElementSource(dubAudio);
+      dubGain = audioCtx.createGain();
+      dubGain.gain.value = 1.0;
+      src.connect(dubGain);
+      dubGain.connect(audioCtx.destination);
+      audioConnected = true;
+    }
+
+    function drawSensorBar() {
+      if (!sensorOn) return;
+      const yPct = Math.max(5, Math.min(95, Number(sensorYInput.value) || 80));
+      const hPx = Math.max(20, Math.min(240, Number(sensorHInput.value) || 75));
+      const sy = Math.round((canvas.height * yPct) / 100 - hPx / 2);
+      const sx = 24;
+      const sw = canvas.width - 48;
+
+      const style = sensorStyleSelect.value;
+      if (style === "black") {
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(sx, sy, sw, hPx);
+      } else if (style === "mosaic") {
+        mosaicCtx.clearRect(0, 0, mosaicCanvas.width, mosaicCanvas.height);
+        mosaicCtx.drawImage(canvas, sx, sy, sw, hPx, 0, 0, mosaicCanvas.width, mosaicCanvas.height);
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(mosaicCanvas, 0, 0, mosaicCanvas.width, mosaicCanvas.height, sx, sy, sw, hPx);
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.filter = "blur(14px)";
+        ctx.drawImage(canvas, sx, sy, sw, hPx, sx, sy, sw, hPx);
+        ctx.restore();
+      }
+    }
+
+    function drawLoop() {
+      ctx.filter = "none";
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        const scale = Math.min(canvas.width / vw, canvas.height / vh);
+        const dw = vw * scale;
+        const dh = vh * scale;
+        const dx = (canvas.width - dw) / 2;
+        const dy = (canvas.height - dh) / 2;
+
+        ctx.save();
+        ctx.filter = getVideoFilterString();
+        if (mirrorOn) {
+          ctx.translate(canvas.width, 0);
+          ctx.scale(-1, 1);
+          ctx.drawImage(video, canvas.width - dx - dw, dy, dw, dh);
+        } else {
+          ctx.drawImage(video, dx, dy, dw, dh);
+        }
+        ctx.restore();
+      }
+
+      drawSensorBar();
+
+      const t = video.currentTime || 0;
+      const active = cues.find((c) => t >= c.start && t <= c.end);
+      if (active && active.burmese) {
+        const tag = active.gender === "female" ? "[မိန်းကလေး]" : "[ယောက်ျားလေး]";
+        const lineText = `${tag} ${active.burmese}`;
+        ctx.font = "bold 24px system-ui, -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const boxY = canvas.height - 155;
+        ctx.fillStyle = "rgba(0,0,0,0.78)";
+        ctx.fillRect(24, boxY - 26, canvas.width - 48, 54);
+        ctx.fillStyle = active.gender === "female" ? "#fbcfe8" : "#bfdbfe";
+        ctx.fillText(lineText, canvas.width / 2, boxY + 1, canvas.width - 68);
+      }
+
+      requestAnimationFrame(drawLoop);
+    }
+
+    function renderCues() {
+      linesList.innerHTML = "";
+      if (!cues.length) {
+        linesList.innerHTML = `<div style="color:#94a3b8; font-size:0.84rem;">စာကြောင်း မရှိသေးပါ။</div>`;
+        return;
+      }
+
+      cues.forEach((c, idx) => {
+        const isF = c.gender === "female";
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="${isF ? "badge-f" : "badge-m"}">${isF ? "မိန်းကလေး" : "ယောက်ျားလေး"}</span>
+            <span style="font-size:0.78rem; color:#93c5fd;">${c.start.toFixed(1)}s - ${c.end.toFixed(1)}s</span>
+          </div>
+          <div><strong>မြန်မာ:</strong> ${c.burmese}</div>
+          <div class="thai-line"><strong>ထိုင်း:</strong> ${c.thai || "-"}</div>
+          <div class="mini-row">
+            <button type="button" class="secondary edit-btn">ညှိမည်</button>
+            <button type="button" class="purple speak-btn">အသံစမ်းဖတ်</button>
+            <button type="button" class="red del-btn">ဖျက်</button>
+          </div>
+        `;
+
+        card.querySelector(".edit-btn").addEventListener("click", () => {
+          speakerSelect.value = c.gender;
+          startSecInput.value = String(c.start);
+          endSecInput.value = String(c.end);
+          thaiInput.value = c.thai || "";
+          burmeseInput.value = c.burmese;
+          cues.splice(idx, 1);
+          renderCues();
+          statusBox.textContent = "ညှိရန် အပေါ်ကွက်ထဲ ထည့်ပေးထားပါပြီ။";
+        });
+
+        card.querySelector(".speak-btn").addEventListener("click", () => {
+          window.speechSynthesis.cancel();
+          speakCue(c);
+        });
+
+        card.querySelector(".del-btn").addEventListener("click", () => {
+          cues.splice(idx, 1);
+          renderCues();
+        });
+
+        linesList.appendChild(card);
+      });
+    }
+
+    addLineBtn.addEventListener("click", () => {
+      const burmese = burmeseInput.value.trim();
+      if (!burmese) {
+        statusBox.textContent = "မြန်မာဘာသာပြန် စာသား အရင်ထည့်ပါ။";
+        return;
+      }
+      const start = Number(startSecInput.value) || 0;
+      const end = Math.max(start + 0.4, Number(endSecInput.value) || start + 3);
+      const gender = speakerSelect.value === "male" ? "male" : "female";
+      const thai = thaiInput.value.trim();
+
+      cues.push({ start, end, gender, thai, burmese });
+      cues.sort((a, b) => a.start - b.start);
+
+      thaiInput.value = "";
+      burmeseInput.value = "";
+      startSecInput.value = String(end.toFixed(1));
+      endSecInput.value = String((end + 3.5).toFixed(1));
+      renderCues();
+      statusBox.textContent = "မြန်မာစာ + ထိုင်းစာ + အချိန် ကိုက်ညီအောင် ထည့်ပြီးပါပြီ။";
+    });
+
+    async function translateThaiToBurmese(thText) {
       try {
-        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${trLang}|my`;
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(thText)}&langpair=th|my`;
         const res = await fetch(url);
         const data = await res.json();
         const out = data?.responseData?.translatedText;
         if (out && out.trim()) return out.trim();
       } catch (e) {}
-      return text;
+      return thText;
     }
 
-    function buildAllText() {
-      return items
-        .map((it, i) => `${i + 1}. [${it.character} | ${it.time}] ${it.burmese}`)
-        .join("\n");
-    }
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
 
-    function renderItems() {
-      linesList.innerHTML = "";
-      if (!items.length) {
-        linesList.innerHTML = `<div style="color:#94a3b8; font-size:0.85rem;">စာကြောင်း မရှိသေးပါ။</div>`;
-      } else {
-        items.forEach((it, idx) => {
-          const isFemale = it.character === "မိန်းကလေး";
-          const badgeCls = isFemale ? "badge-f" : "badge-m";
-
-          const card = document.createElement("div");
-          card.className = "card";
-          card.innerHTML = `
-            <div class="card-top">
-              <span class="${badgeCls}">${it.character}</span>
-              <span style="font-size:0.78rem; color:#93c5fd;">${it.time}</span>
-            </div>
-            <div>${it.burmese}</div>
-            <div class="orig">ထိုင်းမူရင်း: ${it.original}</div>
-            <div class="mini-actions">
-              <button type="button" class="secondary switch-btn">ဇာတ်ကောင် ပြောင်းမည်</button>
-              <button type="button" class="stop del-btn">ဖျက်မည်</button>
-            </div>
-          `;
-
-          card.querySelector(".switch-btn").addEventListener("click", () => {
-            items[idx].character = items[idx].character === "မိန်းကလေး" ? "ယောက်ျားလေး" : "မိန်းကလေး";
-            renderItems();
-          });
-
-          card.querySelector(".del-btn").addEventListener("click", () => {
-            items.splice(idx, 1);
-            renderItems();
-          });
-
-          linesList.appendChild(card);
-        });
-      }
-      allTextArea.value = buildAllText();
-    }
-
-    videoInput.addEventListener("change", (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      videoPlayer.src = URL.createObjectURL(f);
-      videoPlayer.load();
-      statusBox.textContent = `ဗီဒီယို ထည့်ပြီးပါပြီ: ${f.name}`;
-    });
-
-    startAutoBtn.addEventListener("click", async () => {
+    autoListenBtn.addEventListener("click", async () => {
       if (!SpeechRecognition) {
-        statusBox.textContent = "ဤ Browser တွင် Auto Speech Recognition မရရှိပါ (Chrome / Edge ဖြင့် စမ်းကြည့်ပါ)။";
+        statusBox.textContent = "ဤ Browser တွင် Auto Speech Recognition မရရှိပါ (Chrome / Edge ဖြင့် စမ်းပါ)။";
         return;
       }
-
-      const [recLang, trLang] = langSelect.value.split("|");
       if (recognition) {
         try { recognition.stop(); } catch (e) {}
       }
-
       recognition = new SpeechRecognition();
-      recognition.lang = recLang;
+      recognition.lang = "th-TH";
       recognition.continuous = true;
       recognition.interimResults = false;
       isListening = true;
 
-      statusBox.textContent = "ထိုင်းအသံ နားထောင်နေပါသည်... ဗီဒီယိုကို ဖွင့်ထားပါ။";
-      if (videoPlayer.src && videoPlayer.paused) {
-        await videoPlayer.play().catch(() => {});
+      statusBox.textContent = "ထိုင်းစကားသံကို နားထောင်ပြီး မြန်မာစာ အော်တိုထုတ်နေပါသည်...";
+      if (video.src && video.paused) {
+        await video.play().catch(() => {});
       }
 
       recognition.onresult = async (event) => {
         for (let i = event.resultIndex; i < event.results.length; i++) {
           if (event.results[i].isFinal) {
-            const spoken = event.results[i][0].transcript.trim();
-            if (!spoken) continue;
+            const spokenThai = event.results[i][0].transcript.trim();
+            if (!spokenThai) continue;
+            const now = Number((video.currentTime || 0).toFixed(1));
+            const gender = speakerSelect.value === "male" ? "male" : "female";
+            const burmese = await translateThaiToBurmese(spokenThai);
 
-            const character = charSelect.value;
-            const sec = (videoPlayer.currentTime || 0).toFixed(1) + "s";
-            statusBox.textContent = `[${character}] စကားသံကို မြန်မာစာ ပြန်ဆိုနေပါသည်...`;
-
-            const burmese = await translateText(spoken, trLang);
-            items.push({
-              character,
-              time: sec,
-              original: spoken,
+            cues.push({
+              start: now,
+              end: Number((now + 3.5).toFixed(1)),
+              gender,
+              thai: spokenThai,
               burmese
             });
-            renderItems();
-            statusBox.textContent = `မြန်မာစာ ထည့်ပြီးပါပြီ (${items.length} ကြောင်း)။`;
+            cues.sort((a, b) => a.start - b.start);
+            renderCues();
+            statusBox.textContent = `မြန်မာစာ ထည့်ပြီးပါပြီ (${cues.length} ကြောင်း)။`;
           }
         }
       };
 
       recognition.onerror = (err) => {
-        statusBox.textContent = `နားထောင်ရာတွင် မှားယွင်းမှု: ${err.error}`;
+        statusBox.textContent = `အော်တိုနားထောင်မှု အမှား: ${err.error}`;
       };
 
       recognition.onend = () => {
@@ -376,39 +610,216 @@
       }
     });
 
-    stopAutoBtn.addEventListener("click", () => {
+    exportVoiceBtn.addEventListener("click", async () => {
+      const fullBurmese = cues.map((c) => c.burmese).join("။ ");
+      if (!fullBurmese) {
+        statusBox.textContent = "မြန်မာအသံဖိုင်ထုတ်ရန် မြန်မာစာကြောင်း အရင်ထည့်ပါ။";
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        statusBox.textContent = "ဤ Browser တွင် အသံဖိုင် အော်တိုထုတ်ရန် Recorder မရရှိပါ။";
+        return;
+      }
+
+      try {
+        statusBox.textContent = "မိန်းကလေး/ယောက်ျားလေး အသံခွဲ၍ မြန်မာအသံဖိုင် အော်တိုထုတ်နေပါသည်...";
+        const micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        const audioChunks = [];
+        const voiceRec = new MediaRecorder(micStream);
+
+        voiceRec.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+        };
+
+        voiceRec.onstop = () => {
+          micStream.getTracks().forEach((tr) => tr.stop());
+          const mime = voiceRec.mimeType || "audio/webm";
+          const ext = mime.includes("mp4") || mime.includes("m4a") ? "m4a" : "webm";
+          const blob = new Blob(audioChunks, { type: mime });
+          const url = URL.createObjectURL(blob);
+
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `burmese-gender-voice.${ext}`;
+          a.click();
+
+          dubAudio.src = url;
+          dubAudio.load();
+          setupAudioGraph();
+          statusBox.textContent = `မြန်မာအသံဖိုင် (${ext.toUpperCase()}) ထုတ်ပြီး Dubber ထဲ ချိတ်ဆက်ထားပါပြီ။`;
+        };
+
+        voiceRec.start();
+        window.speechSynthesis.cancel();
+        cues.forEach((c) => speakCue(c));
+
+        const estMs = Math.max(3500, Math.min(25000, fullBurmese.length * 145));
+        setTimeout(() => {
+          if (voiceRec.state !== "inactive") voiceRec.stop();
+        }, estMs);
+      } catch (err) {
+        statusBox.textContent = `အသံဖိုင်ထုတ်ရာတွင် အဆင်မပြေပါ: ${err.message}`;
+      }
+    });
+
+    copyAllBtn.addEventListener("click", async () => {
+      if (!cues.length) return;
+      const text = cues
+        .map((c, i) => `${i + 1}. [${c.gender === "female" ? "မိန်းကလေး" : "ယောက်ျားလေး"} | ${c.start.toFixed(1)}s-${c.end.toFixed(1)}s] ${c.burmese}`)
+        .join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        statusBox.textContent = "မြန်မာစာအားလုံး Copy ကူးပြီးပါပြီ။";
+      } catch {
+        statusBox.textContent = "Copy ကူးရန် Browser ခွင့်ပြုချက် လိုအပ်ပါသည်။";
+      }
+    });
+
+    videoFileInput.addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      video.src = URL.createObjectURL(f);
+      video.muted = true;
+      video.volume = 0;
+      video.load();
+      statusBox.textContent = `ဗီဒီယို ထည့်ပြီးပါပြီ: ${f.name}`;
+    });
+
+    audioFileInput.addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      dubAudio.src = URL.createObjectURL(f);
+      dubAudio.load();
+      setupAudioGraph();
+      statusBox.textContent = `မြန်မာအသံဖိုင် ထည့်ပြီးပါပြီ: ${f.name}`;
+    });
+
+    mirrorBtn.addEventListener("click", () => {
+      mirrorOn = !mirrorOn;
+      mirrorBtn.textContent = `ဘယ်ညာလှည့် (Mirror): ${mirrorOn ? "On" : "Off"}`;
+    });
+
+    sensorToggleBtn.addEventListener("click", () => {
+      sensorOn = !sensorOn;
+      sensorToggleBtn.textContent = `စာတန်း Sensor: ${sensorOn ? "On" : "Off"}`;
+    });
+
+    function beginSync() {
+      clearInterval(syncTimer);
+      spokenIndices = new Set();
+      syncTimer = setInterval(() => {
+        if (video.paused || video.ended) return;
+        const t = video.currentTime;
+        cues.forEach((c, idx) => {
+          if (t >= c.start && t <= c.end && !spokenIndices.has(idx)) {
+            spokenIndices.add(idx);
+            if (!dubAudio.src) speakCue(c);
+          }
+        });
+      }, 100);
+    }
+
+    playBtn.addEventListener("click", async () => {
+      if (!video.src) {
+        statusBox.textContent = "ဗီဒီယိုဖိုင် အရင်ထည့်ပါ။";
+        return;
+      }
+      setupAudioGraph();
+      if (audioCtx && audioCtx.state === "suspended") await audioCtx.resume();
+      video.currentTime = 0;
+      if (dubAudio.src) dubAudio.currentTime = 0;
+      beginSync();
+      await video.play().catch(() => {});
+      if (dubAudio.src) await dubAudio.play().catch(() => {});
+      statusBox.textContent = "ဗီဒီယို + အသံ + စာတန်း ကိုက်ညီမှု ဖွင့်ကြည့်နေပါသည်...";
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      video.pause();
+      dubAudio.pause();
+      clearInterval(syncTimer);
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      statusBox.textContent = "ရပ်နားထားပါသည်။";
+    });
+
+    function finishMergedExport() {
+      if (!isExporting) return;
+      isExporting = false;
+      clearTimeout(exportTimer);
+      clearInterval(syncTimer);
+      video.pause();
+      dubAudio.pause();
+      if (recorder && recorder.state !== "inactive") recorder.stop();
+    }
+
+    exportMergedBtn.addEventListener("click", async () => {
+      if (isExporting || !video.src) {
+        statusBox.textContent = "ဗီဒီယိုဖိုင် အရင်ထည့်ပါ။";
+        return;
+      }
+      if (typeof MediaRecorder === "undefined") {
+        statusBox.textContent = "ဤ Browser တွင် MediaRecorder မရရှိပါ။";
+        return;
+      }
+
+      setupAudioGraph();
+      if (audioCtx && audioCtx.state === "suspended") await audioCtx.resume();
+
+      const canvasStream = canvas.captureStream(30);
+      const tracks = [...canvasStream.getVideoTracks()];
+      if (audioCtx && dubGain) {
+        const dest = audioCtx.createMediaStreamDestination();
+        dubGain.connect(dest);
+        tracks.push(...dest.stream.getAudioTracks());
+      }
+
+      const stream = new MediaStream(tracks);
+      chunks = [];
+      const mimeType = ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm"]
+        .find((m) => MediaRecorder.isTypeSupported(m)) || "";
+
+      recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const type = recorder.mimeType || "video/mp4";
+        const blob = new Blob(chunks, { type });
+        const ext = type.includes("mp4") ? "mp4" : "webm";
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `thai-burmese-merged.${ext}`;
+        a.click();
+        statusBox.textContent = `ပေါင်းပြီး ဗီဒီယို (${ext.toUpperCase()}) ထုတ်ပြီးပါပြီ။`;
+      };
+
+      isExporting = true;
+      recorder.start(250);
+      video.currentTime = 0;
+      if (dubAudio.src) dubAudio.currentTime = 0;
+      beginSync();
+      await video.play().catch(() => {});
+      if (dubAudio.src) await dubAudio.play().catch(() => {});
+
+      const durMs = (Number.isFinite(video.duration) && video.duration > 0)
+        ? video.duration * 1000
+        : 15000;
+      statusBox.textContent = "ကာလာ၊ ဘယ်ညာလှည့်၊ Sensor နှင့် အသံတို့ကို ပေါင်းပြီး ဗီဒီယိုထုတ်နေပါသည်...";
+
+      video.onended = () => { exportTimer = setTimeout(finishMergedExport, 800); };
+      exportTimer = setTimeout(finishMergedExport, durMs + 800);
+    });
+
+    stopAllBtn.addEventListener("click", () => {
       isListening = false;
       if (recognition) {
         try { recognition.stop(); } catch (e) {}
       }
-      videoPlayer.pause();
-      statusBox.textContent = "နားထောင်ခြင်း ရပ်တန့်လိုက်ပါပြီ။";
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      finishMergedExport();
+      statusBox.textContent = "လုပ်ဆောင်ချက်အားလုံး ရပ်တန့်လိုက်ပါပြီ။";
     });
 
-    clearAllBtn.addEventListener("click", () => {
-      items = [];
-      renderItems();
-      statusBox.textContent = "စာရင်းအားလုံး ရှင်းလင်းပြီးပါပြီ။";
-    });
-
-    copyAllBtn.addEventListener("click", async () => {
-      const txt = buildAllText();
-      if (!txt) {
-        statusBox.textContent = "Copy ကူးရန် စာသား မရှိသေးပါ။";
-        return;
-      }
-      allTextArea.value = txt;
-      try {
-        await navigator.clipboard.writeText(txt);
-        statusBox.textContent = "မြန်မာစာသားအားလုံးကို Copy ကူးပြီးပါပြီ။";
-      } catch {
-        allTextArea.select();
-        document.execCommand("copy");
-        statusBox.textContent = "မြန်မာစာသားအားလုံးကို Select / Copy လုပ်ပြီးပါပြီ။";
-      }
-    });
-
-    renderItems();
+    renderCues();
+    drawLoop();
   </script>
 </body>
 </html>
